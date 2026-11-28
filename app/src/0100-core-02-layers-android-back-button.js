@@ -74,14 +74,35 @@ const safeImg = u => {
     : '';
 };
 function skinPacks() {
-  if (skinPacks.v) return skinPacks.v;
-  let a = [];
+  if (!skinPacks.v) {
+    let a = [];
+    try {
+      a = JSON.parse(document.getElementById('kx-skin-packs').textContent);
+    } catch (e) {}
+    skinPacks.v = (Array.isArray(a) ? a : [])
+      .filter(x => x && x.id && safeImg(x.img) && SKIN_T.some(t => t[0] === x.type))
+      .map(x => ({ id: 'p:' + x.id, type: x.type, name: String(x.name || ''), img: x.img, pre: 1 }));
+  }
+  // exclusive skins unlocked with a code (v81, module premium-codes): theirs while the code lasts
+  return [...skinPacks.v, ...skinExclusive()];
+}
+/** Exclusive skins (app/premium-codes.json → "skins") that a redeemed code has unlocked on this device, now. */
+function skinExclusive() {
+  const cat = ((window.KX_CODES || {}).skins || []).filter(
+    x => x && x.id && safeImg(x.img) && SKIN_T.some(t => t[0] === x.type)
+  );
+  if (!cat.length) return [];
+  let got = [];
   try {
-    a = JSON.parse(document.getElementById('kx-skin-packs').textContent);
+    got = JSON.parse(localStorage.getItem('kx_skin_codes') || '[]');
   } catch (e) {}
-  return (skinPacks.v = (Array.isArray(a) ? a : [])
-    .filter(x => x && x.id && safeImg(x.img) && SKIN_T.some(t => t[0] === x.type))
-    .map(x => ({ id: 'p:' + x.id, type: x.type, name: String(x.name || ''), img: x.img, pre: 1 })));
+  const now = Date.now(),
+    on = new Set();
+  for (const g of Array.isArray(got) ? got : [])
+    if (g && (!g.end || now < g.end)) for (const id of g.skins || []) on.add(id);
+  return cat
+    .filter(x => on.has(x.id))
+    .map(x => ({ id: 'x:' + x.id, type: x.type, name: String(x.name || ''), img: x.img, pre: 1, exc: 1 }));
 }
 function skinsOwn() {
   try {
@@ -102,10 +123,10 @@ function skinsSave(a) {
 }
 const skinSel = () => S.g('skin_sel', {});
 function skinImg(t) {
-  if (!PREMIUM) return '';
   const id = skinSel()[t];
   if (!id) return '';
-  const s = [...skinPacks(), ...skinsOwn()].find(x => x.id === id && x.type === t);
+  // Premium: every skin; the free edition: an exclusive skin unlocked with a code
+  const s = (PREMIUM ? [...skinPacks(), ...skinsOwn()] : skinExclusive()).find(x => x.id === id && x.type === t);
   return s ? safeImg(s.img) : '';
 }
 const FIELD0 = { zoom: 100, x: 50, y: 50, dim: 35 };

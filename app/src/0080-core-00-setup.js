@@ -507,7 +507,7 @@ const norm = x => ({
   ban: x.ban_ocg || '',
   banO: x.ban_ocg || '',
   banT: x.ban_tcg || '',
-  banG: x.ban_goat || '',
+  banA: x.ban_ae || '',
   arch: x.archetype || '',
   img: x.image || x.image_url || x.card_images?.[0]?.image_url || '',
   sm: x.image_small || x.image_url_small || x.card_images?.[0]?.image_url_small || '',
@@ -517,12 +517,17 @@ const norm = x => ({
     .sort()
     .pop()
 });
-/* ---------- banlists: OCG (default), TCG or Goat; c.ban is the status on the list you chose ---------- */
-const KX_BAN_NAME = { ocg: 'OCG', tcg: 'TCG', goat: 'Goat format' };
-const kxBanList = () => (KX_BAN_NAME[S.g('banlist', 'ocg')] ? S.g('banlist', 'ocg') : 'ocg');
+/* ---------- banlists: OCG (default), TCG or Asian-English; c.ban is the status on the list you chose ----------
+   Asian-English (AE): Konami Asia's list for English cards in Asia (the index carries it as ban_ae, by Konami id).
+   It took the place of Goat format (v81): a saved Goat choice becomes AE. */
+const KX_BAN_NAME = { ocg: 'OCG', tcg: 'TCG', ae: 'Asian-English' };
+const kxBanList = () => {
+  if (S.g('banlist', 'ocg') === 'goat') S.s('banlist', 'ae');
+  return KX_BAN_NAME[S.g('banlist', 'ocg')] ? S.g('banlist', 'ocg') : 'ocg';
+};
 function kxApplyBanlist() {
   const k = kxBanList(),
-    f = { ocg: 'banO', tcg: 'banT', goat: 'banG' }[k];
+    f = { ocg: 'banO', tcg: 'banT', ae: 'banA' }[k];
   for (const c of cards) c.ban = (f in c ? c[f] : k === 'ocg' ? c.ban : '') || '';
 }
 function index() {

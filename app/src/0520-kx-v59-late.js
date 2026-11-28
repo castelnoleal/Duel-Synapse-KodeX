@@ -794,7 +794,11 @@ const KXH = [
       if (b) b.click();
     }
   ],
-  ['Forbidden & Limited list', 'banlist banned limited semi-limited ocg tcg goat legality format', () => kxBanlist()],
+  [
+    'Forbidden & Limited list',
+    'banlist banned limited semi-limited ocg tcg ae asian english legality format',
+    () => kxBanlist()
+  ],
   ['Combos', 'combo lines generator sheet image practice replay', () => kxCombos()],
   [
     'Deck statistics',
@@ -1029,7 +1033,7 @@ function kxBanlist() {
    .join('')}</div>
  <div class="kb-tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-kb="${k}" class="l${BANMAX[k]}">${l}<i>${g[k].length}</i></button>`).join('')}</div>
  <div class="kh-s">${ic('search', 18)}<input id="kbQ" type="search" placeholder="Search the list" autocomplete="off" aria-label="Search the list"></div>
- <div id="kbL" class="kb-l"></div><p class="kh-f">From KodeX's card database; it updates with each card data refresh.</p>`,
+ <div id="kbL" class="kb-l"></div><p class="kh-f">${kxBanList() === 'ae' ? "The Asian-English list is Konami's Forbidden &amp; Limited List (AE), for Asian English-language events. " : ''}From KodeX's card database; it updates with each card data refresh.</p>`,
     'big kb-dlg'
   );
   const list = m.querySelector('#kbL'),

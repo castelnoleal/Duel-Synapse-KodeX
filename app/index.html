@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KodeX">
 <link rel="apple-touch-icon" href="icons/kodex-180.png">
-<meta name="kodex-build" content="KODEX-10.4.1">
+<meta name="kodex-build" content="KODEX-10.4.2">
 <meta name="kodex-edition" content="free">
 <meta name="copyright" content="© 2023-2026 Meta Insider OCG (MEIOCG). All rights reserved. Permission required: metainsiderocg@gmail.com">
 <link rel="license" href="https://kodex.meiocg.org/license">
@@ -4378,7 +4378,7 @@ const norm = x => ({
   ban: x.ban_ocg || '',
   banO: x.ban_ocg || '',
   banT: x.ban_tcg || '',
-  banG: x.ban_goat || '',
+  banA: x.ban_ae || '',
   arch: x.archetype || '',
   img: x.image || x.image_url || x.card_images?.[0]?.image_url || '',
   sm: x.image_small || x.image_url_small || x.card_images?.[0]?.image_url_small || '',
@@ -4388,12 +4388,17 @@ const norm = x => ({
     .sort()
     .pop()
 });
-/* ---------- banlists: OCG (default), TCG or Goat; c.ban is the status on the list you chose ---------- */
-const KX_BAN_NAME = { ocg: 'OCG', tcg: 'TCG', goat: 'Goat format' };
-const kxBanList = () => (KX_BAN_NAME[S.g('banlist', 'ocg')] ? S.g('banlist', 'ocg') : 'ocg');
+/* ---------- banlists: OCG (default), TCG or Asian-English; c.ban is the status on the list you chose ----------
+   Asian-English (AE): Konami Asia's list for English cards in Asia (the index carries it as ban_ae, by Konami id).
+   It took the place of Goat format (v81): a saved Goat choice becomes AE. */
+const KX_BAN_NAME = { ocg: 'OCG', tcg: 'TCG', ae: 'Asian-English' };
+const kxBanList = () => {
+  if (S.g('banlist', 'ocg') === 'goat') S.s('banlist', 'ae');
+  return KX_BAN_NAME[S.g('banlist', 'ocg')] ? S.g('banlist', 'ocg') : 'ocg';
+};
 function kxApplyBanlist() {
   const k = kxBanList(),
-    f = { ocg: 'banO', tcg: 'banT', goat: 'banG' }[k];
+    f = { ocg: 'banO', tcg: 'banT', ae: 'banA' }[k];
   for (const c of cards) c.ban = (f in c ? c[f] : k === 'ocg' ? c.ban : '') || '';
 }
 function index() {
@@ -4773,14 +4778,35 @@ const safeImg = u => {
     : '';
 };
 function skinPacks() {
-  if (skinPacks.v) return skinPacks.v;
-  let a = [];
+  if (!skinPacks.v) {
+    let a = [];
+    try {
+      a = JSON.parse(document.getElementById('kx-skin-packs').textContent);
+    } catch (e) {}
+    skinPacks.v = (Array.isArray(a) ? a : [])
+      .filter(x => x && x.id && safeImg(x.img) && SKIN_T.some(t => t[0] === x.type))
+      .map(x => ({ id: 'p:' + x.id, type: x.type, name: String(x.name || ''), img: x.img, pre: 1 }));
+  }
+  // exclusive skins unlocked with a code (v81, module premium-codes): theirs while the code lasts
+  return [...skinPacks.v, ...skinExclusive()];
+}
+/** Exclusive skins (app/premium-codes.json → "skins") that a redeemed code has unlocked on this device, now. */
+function skinExclusive() {
+  const cat = ((window.KX_CODES || {}).skins || []).filter(
+    x => x && x.id && safeImg(x.img) && SKIN_T.some(t => t[0] === x.type)
+  );
+  if (!cat.length) return [];
+  let got = [];
   try {
-    a = JSON.parse(document.getElementById('kx-skin-packs').textContent);
+    got = JSON.parse(localStorage.getItem('kx_skin_codes') || '[]');
   } catch (e) {}
-  return (skinPacks.v = (Array.isArray(a) ? a : [])
-    .filter(x => x && x.id && safeImg(x.img) && SKIN_T.some(t => t[0] === x.type))
-    .map(x => ({ id: 'p:' + x.id, type: x.type, name: String(x.name || ''), img: x.img, pre: 1 })));
+  const now = Date.now(),
+    on = new Set();
+  for (const g of Array.isArray(got) ? got : [])
+    if (g && (!g.end || now < g.end)) for (const id of g.skins || []) on.add(id);
+  return cat
+    .filter(x => on.has(x.id))
+    .map(x => ({ id: 'x:' + x.id, type: x.type, name: String(x.name || ''), img: x.img, pre: 1, exc: 1 }));
 }
 function skinsOwn() {
   try {
@@ -4801,10 +4827,10 @@ function skinsSave(a) {
 }
 const skinSel = () => S.g('skin_sel', {});
 function skinImg(t) {
-  if (!PREMIUM) return '';
   const id = skinSel()[t];
   if (!id) return '';
-  const s = [...skinPacks(), ...skinsOwn()].find(x => x.id === id && x.type === t);
+  // Premium: every skin; the free edition: an exclusive skin unlocked with a code
+  const s = (PREMIUM ? [...skinPacks(), ...skinsOwn()] : skinExclusive()).find(x => x.id === id && x.type === t);
   return s ? safeImg(s.img) : '';
 }
 const FIELD0 = { zoom: 100, x: 50, y: 50, dim: 35 };
@@ -16432,7 +16458,11 @@ const KXH = [
       if (b) b.click();
     }
   ],
-  ['Forbidden & Limited list', 'banlist banned limited semi-limited ocg tcg goat legality format', () => kxBanlist()],
+  [
+    'Forbidden & Limited list',
+    'banlist banned limited semi-limited ocg tcg ae asian english legality format',
+    () => kxBanlist()
+  ],
   ['Combos', 'combo lines generator sheet image practice replay', () => kxCombos()],
   [
     'Deck statistics',
@@ -16667,7 +16697,7 @@ function kxBanlist() {
    .join('')}</div>
  <div class="kb-tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-kb="${k}" class="l${BANMAX[k]}">${l}<i>${g[k].length}</i></button>`).join('')}</div>
  <div class="kh-s">${ic('search', 18)}<input id="kbQ" type="search" placeholder="Search the list" autocomplete="off" aria-label="Search the list"></div>
- <div id="kbL" class="kb-l"></div><p class="kh-f">From KodeX's card database; it updates with each card data refresh.</p>`,
+ <div id="kbL" class="kb-l"></div><p class="kh-f">${kxBanList() === 'ae' ? "The Asian-English list is Konami's Forbidden &amp; Limited List (AE), for Asian English-language events. " : ''}From KodeX's card database; it updates with each card data refresh.</p>`,
     'big kb-dlg'
   );
   const list = m.querySelector('#kbL'),
@@ -26312,9 +26342,10 @@ window.cbSettings = cbSettings;
   box-shadow: inset 0 0 0 2px #ff5a7a99;
 }
 </style><script id="kx-codes">window.KX_CODES = {
-  "about": "KodeX Premium by code. pub: the public key that checks Premium keys (scripts/kodex_keys.mjs; the private key is kept by MEIOCG, never here). promos: SHA-256 hashes of promo codes. revoked: ids of keys that no longer work.",
+  "about": "KodeX Premium by code. pub: the public key that checks Premium keys (scripts/kodex_keys.mjs; the private key is kept by MEIOCG, never here). promos: SHA-256 hashes of promo codes ({h, days, until, note; premium:false = no Premium, skins: [skin ids], skinDays: how long the skins last, 0 = for good}). skins: the exclusive skins a promo code can unlock ({id, type: sleeve|xsleeve|field, name, img: data URL, hidden}). revoked: ids of keys that no longer work.",
   "pub": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAESQFP6Gc8z4lDzxtQgnddiWKS8A2et67QazJ72Xs/7lTE9mVk+L0+OSfAAk7DCWoS60dps4FIIP/fIao8lx1LLg==",
   "promos": [],
+  "skins": [],
   "revoked": []
 }
 ;</script><script id="kx-v79-late">/* ===================================================================================================================
@@ -26390,16 +26421,55 @@ async function kxCodeRead(input, redeeming) {
   if (!p) return { ok: false, why: 'That code is not valid.' };
   if (redeeming && p.until && Date.now() > Date.parse(p.until + 'T23:59:59'))
     return { ok: false, why: 'That code has ended.' };
-  return { ok: true, kind: 'promo', h, days: +p.days || 0, code: 'P:' + h };
+  // v81: a promo code can unlock exclusive skins too (app/premium-codes.json "skins"), for good or for skinDays days
+  const skins = (Array.isArray(p.skins) ? p.skins : []).map(String).filter(Boolean);
+  return {
+    ok: true,
+    kind: 'promo',
+    h,
+    days: +p.days || 0,
+    code: 'P:' + h,
+    premium: p.premium !== false,
+    skins,
+    skinDays: p.skinDays == null ? +p.days || 0 : +p.skinDays || 0
+  };
 }
-/** Every start: the code that unlocked Premium is checked again; one that no longer checks out is removed. */
+/** The exclusive skins redeemed on this device: [{ h, skins: [ids], end, at }] (end 0: for good). */
+function kxSkinCodes() {
+  try {
+    const a = JSON.parse(localStorage.getItem('kx_skin_codes') || '[]');
+    return Array.isArray(a) ? a.filter(x => x && x.h && Array.isArray(x.skins)) : [];
+  } catch (e) {
+    return [];
+  }
+}
+function kxSkinCodesSave(a) {
+  try {
+    localStorage.setItem('kx_skin_codes', JSON.stringify(a));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+/** Every start: the code that unlocked Premium is checked again; one that no longer checks out is removed. So are
+ *  exclusive skins whose code MEIOCG has removed, and ones that ended. */
 async function kxKeyCheck() {
+  {
+    const live = new Set((kxCodes().promos || []).map(x => x.h)),
+      now = Date.now(),
+      had = kxSkinCodes(),
+      keep = had.filter(x => live.has(x.h) && (!x.end || now < x.end));
+    if (keep.length !== had.length) {
+      kxSkinCodesSave(keep);
+      if (typeof skinsToArena === 'function') setTimeout(skinsToArena, 400);
+    }
+  }
   if (!KX_KEY.active) return;
   let ok = false;
   try {
     if (KX_KEY.kind === 'promo') {
       const h = KX_KEY.code.replace(/^P:/, '');
-      ok = (kxCodes().promos || []).some(x => x.h === h);
+      ok = (kxCodes().promos || []).some(x => x.h === h && x.premium !== false);
     } else ok = (await kxCodeRead(KX_KEY.code)).ok;
   } catch (e) {
     ok = false;
@@ -26412,12 +26482,21 @@ async function kxKeyCheck() {
   setTimeout(() => location.reload(), 1600);
 }
 setTimeout(kxKeyCheck, 60);
+/** The names of exclusive skins (catalog ids → "Name (Sleeves)"). */
+function kxSkinNames(ids) {
+  const cat = kxCodes().skins || [],
+    tl = { field: 'Field', sleeve: 'Sleeves', xsleeve: 'Extra Deck sleeves' };
+  return ids
+    .map(id => cat.find(x => x && x.id === id))
+    .filter(Boolean)
+    .map(x => (x.name || 'Skin') + ' (' + (tl[x.type] || x.type) + ')');
+}
 function kxRedeem() {
-  if (kxIsEdPremium()) return;
+  const ed = kxIsEdPremium();
   const m = openModal(
-    `<div class="dk-hd"><h3>Redeem a Premium code</h3><button class="ibtn" data-close aria-label="Close">${ic('x')}</button></div>
- <p class="note">Type or paste the code or key you got from MEIOCG. It unlocks every KodeX Premium feature on this device, with no ads.</p>
- <textarea class="kx-code" rows="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KX1-… or your promo code" aria-label="Premium code or key"></textarea>
+    `<div class="dk-hd"><h3>Redeem a code</h3><button class="ibtn" data-close aria-label="Close">${ic('x')}</button></div>
+ <p class="note">Type or paste the code or key you got from MEIOCG. ${ed ? 'It unlocks exclusive skins on this device.' : 'It unlocks KodeX Premium (every feature, no ads), exclusive skins, or both, on this device.'}</p>
+ <textarea class="kx-code" rows="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KX1-… or your promo code" aria-label="Code or key"></textarea>
  <p class="note kx-code-msg" role="status"></p>
  <div class="dact"><button class="btn" data-close>Cancel</button><button class="btn p" data-redeem-go>Redeem</button></div>`,
     '',
@@ -26436,19 +26515,63 @@ function kxRedeem() {
       msg.textContent = r.why;
       return;
     }
-    const end = r.kind === 'promo' ? (r.days ? Date.now() + r.days * KX_DAY : 0) : r.end;
-    try {
-      localStorage.setItem('kx_key', JSON.stringify({ code: r.code, kind: r.kind, end, at: Date.now(), v: 1 }));
-    } catch (e) {
-      msg.textContent = 'Could not save it (storage is full or blocked).';
+    const now = Date.now(),
+      cat = new Set((kxCodes().skins || []).map(x => x && x.id)),
+      skins = r.kind === 'promo' ? r.skins.filter(id => cat.has(id)) : [],
+      prem = r.kind === 'key' || r.premium;
+    // the skins: theirs for good, or for skinDays days from now (one code counts once on a device)
+    let gotSkins = false;
+    if (skins.length) {
+      const had = kxSkinCodes();
+      if (!had.some(x => x.h === r.h)) {
+        had.push({ h: r.h, skins, end: r.skinDays ? now + r.skinDays * KX_DAY : 0, at: now });
+        if (!kxSkinCodesSave(had)) {
+          msg.textContent = 'Could not save it (storage is full or blocked).';
+          return;
+        }
+        gotSkins = true;
+      } else if (!prem || ed) {
+        msg.textContent = 'That code is already redeemed on this device.';
+        return;
+      }
+    }
+    // Premium: in the free app only; a longer code replaces a shorter one
+    let gotPrem = false,
+      end = 0;
+    if (prem && !ed) {
+      end = r.kind === 'promo' ? (r.days ? now + r.days * KX_DAY : 0) : r.end;
+      const better = !KX_KEY.active || (KX_KEY.end && (!end || end > KX_KEY.end));
+      if (better) {
+        try {
+          localStorage.setItem('kx_key', JSON.stringify({ code: r.code, kind: r.kind, end, at: now, v: 1 }));
+          gotPrem = true;
+        } catch (e) {
+          msg.textContent = 'Could not save it (storage is full or blocked).';
+          return;
+        }
+      }
+    }
+    if (!gotSkins && !gotPrem) {
+      msg.textContent = ed || KX_KEY.active ? 'You have KodeX Premium already.' : 'That code has nothing to unlock.';
       return;
     }
     closeModal();
-    toast(
-      'KodeX Premium unlocked' + (end ? ' until ' + new Date(end).toLocaleDateString() : '') + ' · restarting…',
-      3000
-    );
-    setTimeout(() => location.reload(), 900);
+    const sk = gotSkins ? kxSkinNames(skins) : [],
+      skEnd = gotSkins && r.skinDays ? ' until ' + new Date(now + r.skinDays * KX_DAY).toLocaleDateString() : '';
+    if (gotPrem) {
+      toast(
+        'KodeX Premium unlocked' +
+          (end ? ' until ' + new Date(end).toLocaleDateString() : '') +
+          (sk.length ? ' · plus ' + sk.length + ' exclusive skin' + (sk.length === 1 ? '' : 's') : '') +
+          ' · restarting…',
+        3000
+      );
+      setTimeout(() => location.reload(), 900);
+      return;
+    }
+    toast('Exclusive skin' + (sk.length === 1 ? '' : 's') + ' unlocked' + skEnd + ': ' + sk.join(', '), 4200);
+    if (typeof skinsToArena === 'function') skinsToArena();
+    if (typeof kxExclusiveRefresh === 'function') kxExclusiveRefresh();
   };
 }
 function kxCodeInfo() {
@@ -26456,8 +26579,12 @@ function kxCodeInfo() {
   const m = openModal(
     `<div class="dk-hd"><h3>Premium by code</h3><button class="ibtn" data-close aria-label="Close">${ic('x')}</button></div>
  <p class="note">KodeX Premium is unlocked on this device by a ${KX_KEY.kind === 'promo' ? 'promo code' : 'Premium key'}${end ? `, until <b>${esc(end)}</b>` : ', with no end'}.</p>
- <div class="dact"><button class="btn" data-kxkey-off>Remove the code</button><button class="btn p" data-close>OK</button></div>`
+ <div class="dact"><button class="btn" data-kxkey-off>Remove the code</button><button class="btn" data-kxkey-more>Redeem another code</button><button class="btn p" data-close>OK</button></div>`
   );
+  m.querySelector('[data-kxkey-more]').onclick = () => {
+    closeModal();
+    setTimeout(kxRedeem, 200);
+  };
   m.querySelector('[data-kxkey-off]').onclick = () => {
     try {
       localStorage.removeItem('kx_key');
@@ -26467,16 +26594,17 @@ function kxCodeInfo() {
     setTimeout(() => location.reload(), 800);
   };
 }
-/* Settings: "Redeem a code" (free edition), or what the code gives while it runs */
+/* Settings: "Redeem a code" (every edition: exclusive skins come by code too), or what the code gives while it runs */
 (function () {
-  if (kxIsEdPremium()) return;
   const bp = $('bPrem');
   if (!bp || $('bRedeem')) return;
   const b = bp.cloneNode(true);
   b.id = 'bRedeem';
   b.querySelector('span').textContent = KX_KEY.active
     ? 'Premium by code' + (KX_KEY.end ? ' · until ' + new Date(KX_KEY.end).toLocaleDateString() : '')
-    : 'Have a Premium code or key? Redeem it';
+    : kxIsEdPremium()
+      ? 'Have a code for exclusive skins? Redeem it'
+      : 'Have a Premium code or key? Redeem it';
   b.onclick = () => (KX_KEY.active ? kxCodeInfo() : kxRedeem());
   bp.parentNode.insertBefore(b, bp.nextSibling);
 })();
@@ -26855,6 +26983,191 @@ function cbTurnsUi(c, box) {
     return out;
   };
 }
+</script><style id="kx-v81">/* KodeX 10.4.2 (v81): exclusive skins (Duelist Studio › Look) */
+.xs-card {
+  border-color: #f0b42955;
+  background: linear-gradient(160deg, #f0b42912, transparent 55%), var(--panel);
+}
+.xs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 12px 10px;
+  margin: 4px 0 12px;
+}
+.xs-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  text-align: center;
+}
+.xs-item b {
+  font-size: 0.8rem;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xs-item small {
+  font-size: 0.68rem;
+  color: var(--muted);
+  line-height: 1.25;
+}
+.xs-item:has(.xs-field) {
+  grid-column: span 2;
+}
+.xs-t {
+  width: 86px;
+}
+.xs-t.xs-field {
+  width: 100%;
+  max-width: 220px;
+  aspect-ratio: 7/2.6;
+}
+.xs-locked .xs-t {
+  filter: grayscale(0.7) brightness(0.55);
+}
+.xs-locked .xs-t::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.xs-lock {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #000a;
+  color: #ffd77a;
+  border: 1px solid #f0b42977;
+}
+.xs-sub {
+  margin: 4px 0 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sk-t.xs-mark::after {
+  content: '★';
+  position: absolute;
+  right: 5px;
+  bottom: 4px;
+  font-size: 0.8rem;
+  color: #ffd77a;
+  text-shadow: 0 1px 3px #000;
+}
+</style><script id="kx-v81-late">/* ===================================================================================================================
+   KodeX 10.4 · module: exclusive-skins
+   Blueprint: app/BLUEPRINT.md. KodeX is created by Castel Noleal, creator of MEIOCG (Meta Insider OCG).
+   - Exclusive skins: sleeves, Extra Deck sleeves and fields that only a promo code from MEIOCG unlocks (catalog:
+     app/premium-codes.json → "skins"; the code's "skins" and "skinDays" say which and for how long, 0 = for good).
+     They work in the free edition too, in the Arena and online, while the code lasts (module premium-codes).
+   - Duelist Studio › Look: an "Exclusive skins" card in every edition, with the unlocked skins, how long they last,
+     the ones still to unlock, and Redeem a code.
+   =================================================================================================================== */
+/** Every exclusive skin of the catalog (the ones marked hidden are only shown once unlocked). */
+const kxExcCatalog = () =>
+  ((window.KX_CODES || {}).skins || []).filter(x => x && x.id && safeImg(x.img) && SKIN_T.some(t => t[0] === x.type));
+/** When each unlocked exclusive skin ends: { id: end } (0: for good; the longest code wins). */
+function kxExcEnds() {
+  const now = Date.now(),
+    out = {};
+  for (const g of kxSkinCodes())
+    if (!g.end || now < g.end)
+      for (const id of g.skins) {
+        const e = +g.end || 0;
+        if (!(id in out) || (out[id] && (!e || e > out[id]))) out[id] = e;
+      }
+  return out;
+}
+/* The free edition sends its exclusive skins to the Arena (sleeves and field only; the rest stays Premium) */
+{
+  const s2a = skinsToArena;
+  skinsToArena = function () {
+    if (PREMIUM) return s2a.apply(this, arguments);
+    const f = $('arenaFrame');
+    if (!f || !f.contentWindow) return;
+    const sleeve = skinImg('sleeve'),
+      xsleeve = skinImg('xsleeve'),
+      field = fieldSkin();
+    // nothing exclusive chosen: leave the Arena as it is (a free duelist's default look)
+    if (!sleeve && !xsleeve && !field && !s2a.sent) return;
+    s2a.sent = !!(sleeve || xsleeve || field);
+    try {
+      f.contentWindow.postMessage({ kx: 'skin', premium: false, sleeve, xsleeve, field }, '*');
+    } catch (e) {}
+  };
+  // the Arena gets them when it opens (it also asks with "ready", which calls skinsToArena)
+  const af = $('arenaFrame');
+  if (af) af.addEventListener('load', () => !PREMIUM && setTimeout(skinsToArena, 60));
+}
+function kxExclusiveCard() {
+  const cat = kxExcCatalog(),
+    ends = kxExcEnds(),
+    sel = skinSel(),
+    tl = { field: 'Field', sleeve: 'Sleeves', xsleeve: 'Extra Deck sleeves' },
+    chk =
+      '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+    lock =
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  const got = cat.filter(x => x.id in ends),
+    locked = cat.filter(x => !(x.id in ends) && !x.hidden);
+  const till = id => (ends[id] ? 'until ' + new Date(ends[id]).toLocaleDateString() : 'yours for good');
+  const tile = x => {
+    const id = 'x:' + x.id,
+      on = sel[x.type] === id;
+    return `<div class="xs-item"><button type="button" class="sk-t xs-t xs-${x.type}${on ? ' on' : ''}" data-xskin="${esc(id)}" data-xskt="${x.type}" aria-pressed="${on}" style="background-image:url('${safeImg(x.img)}')" aria-label="${esc(x.name || 'Skin')}, ${tl[x.type]}">${on ? `<em>${chk}</em>` : ''}</button><b>${esc(x.name || 'Skin')}</b><small>${tl[x.type]} · ${till(x.id)}</small></div>`;
+  };
+  const teaser = x =>
+    `<div class="xs-item xs-locked"><button type="button" class="sk-t xs-t xs-${x.type}" data-xredeem style="background-image:url('${safeImg(x.img)}')" aria-label="${esc(x.name || 'Skin')}, ${tl[x.type]}: unlock it with a code"><span class="xs-lock">${lock}</span></button><b>${esc(x.name || 'Skin')}</b><small>${tl[x.type]} · with a code</small></div>`;
+  const body = `${got.length ? `<div class="xs-grid">${got.map(tile).join('')}</div>` : ''}${locked.length ? `${got.length ? '<p class="xs-sub">Still to unlock</p>' : ''}<div class="xs-grid">${locked.map(teaser).join('')}</div>` : ''}${!cat.length ? '<div class="st-empty"><b>No exclusive skins yet</b><span>MEIOCG gives exclusive sleeves and fields with promo codes at events and giveaways.</span></div>' : ''}<button type="button" class="btn st-wide" data-xredeem>${ic('star', 16)}Redeem a code</button>`;
+  return `<section class="st-card xs-card" data-free="1"><div class="st-hd"><h4>Exclusive skins</h4><p>Sleeves and fields that only a MEIOCG promo code unlocks, for good or for a while. ${PREMIUM ? 'They also appear with your other skins below.' : 'They work in the free edition too: tap one to use it.'}</p></div>${body}</section>`;
+}
+function kxExclusiveBind(root) {
+  root.querySelectorAll('[data-xredeem]').forEach(b => (b.onclick = kxRedeem));
+  root.querySelectorAll('[data-xskin]').forEach(
+    b =>
+      (b.onclick = () => {
+        const s = skinSel(),
+          t = b.dataset.xskt,
+          was = s[t];
+        if (was === b.dataset.xskin) delete s[t];
+        else s[t] = b.dataset.xskin;
+        S.s('skin_sel', s);
+        skinsToArena();
+        openSkins();
+        if (t === 'field' && s[t] && was !== s[t]) openFieldEditor();
+      })
+  );
+}
+/** After a code: the Studio shows the new skins at once. */
+function kxExclusiveRefresh() {
+  const tb = $('tb');
+  if (tb && tb.querySelector('.studio') && !tb.closest('[hidden]')) openSkins();
+}
+{
+  const os = openSkins;
+  openSkins = function () {
+    os.apply(this, arguments);
+    const p = $('tb').querySelector('.studio [data-spane="look"]');
+    if (!p || p.querySelector('.xs-card')) return;
+    // Premium edition with no catalog yet: nothing to show
+    if (kxIsEdPremium() && !kxExcCatalog().length && !kxSkinCodes().length) return;
+    p.insertAdjacentHTML('afterbegin', kxExclusiveCard());
+    kxExclusiveBind(p.querySelector('.xs-card'));
+    // Premium: the exclusive skins in the rows below carry a star
+    p.querySelectorAll('.sk-t[data-skin^="x:"]').forEach(t => t.classList.add('xs-mark'));
+  };
+}
+setTimeout(skinsToArena, 900);
 </script>
 </body>
 </html>

@@ -65,8 +65,29 @@ button.ghost { background: transparent; border: 1px solid var(--line); }
   <div><label for="pdays">Premium for (days, 0 = no end)</label><input id="pdays" type="number" min="0" value="30"></div>
   <div><label for="puntil">Redeem by (optional)</label><input id="puntil" type="date"></div>
 </div>
+<div class="row">
+  <div><label for="pskins">Exclusive skins it unlocks (ids, comma-separated; optional)</label><input id="pskins" placeholder="gold-dragon, neon-field"></div>
+  <div><label for="psdays">Skins for (days, 0 = for good)</label><input id="psdays" type="number" min="0" value="0"></div>
+  <div><label for="pprem">KodeX Premium too</label><select id="pprem"><option value="1">Yes</option><option value="0">No, only the skins</option></select></div>
+</div>
 <button class="ghost" id="promo">Make the line</button>
 <div class="out" id="promoOut"></div>
+</section>
+
+<section>
+<h2>Exclusive skins</h2>
+<p>Sleeves, Extra Deck sleeves and fields that only a promo code unlocks (they work in the free edition too). Choose a picture: it is shrunk here and the line goes into <code>app/premium-codes.json</code> → <code>"skins"</code> (or on a computer: <code>node scripts/kodex_keys.mjs skin add ID picture.jpg --type sleeve --name "Name"</code>). Then give it with a promo code above and rebuild.</p>
+<div class="row">
+  <div><label for="sid">Id (letters, digits, - or _)</label><input id="sid" placeholder="gold-dragon"></div>
+  <div><label for="sname">Name</label><input id="sname" placeholder="Gold Dragon"></div>
+  <div><label for="stype">Type</label><select id="stype"><option value="sleeve">Sleeves (Main Deck)</option><option value="xsleeve">Extra Deck sleeves</option><option value="field">Field</option></select></div>
+</div>
+<div class="row">
+  <div><label for="simg">Picture</label><input id="simg" type="file" accept="image/*"></div>
+  <div><label for="shidden">Show it as "still to unlock"</label><select id="shidden"><option value="0">Yes</option><option value="1">No, a surprise</option></select></div>
+</div>
+<button class="ghost" id="skin">Make the line</button>
+<div class="out" id="skinOut"></div>
 </section>
 </main>
 <script>
@@ -116,7 +137,24 @@ $("promo").onclick = async () => {
   if (code.length < 6) { $("promoOut").innerHTML = '<span class="bad">At least 6 letters or digits.</span>'; return; }
   const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("kodex-promo|" + code)))].map((x) => x.toString(16).padStart(2, "0")).join("");
   const e = { h, days: Number($("pdays").value) || 0 }; if ($("puntil").value) e.until = $("puntil").value;
+  const skins = $("pskins").value.split(",").map((x) => x.trim()).filter(Boolean);
+  if ($("pprem").value === "0") { if (!skins.length) { $("promoOut").innerHTML = '<span class="bad">A code with no Premium needs at least one skin.</span>'; return; } e.premium = false; }
+  if (skins.length) { e.skins = skins; e.skinDays = Math.max(0, Number($("psdays").value) || 0); }
   $("promoOut").textContent = JSON.stringify(e);
+};
+$("skin").onclick = async () => {
+  const id = $("sid").value.trim(), type = $("stype").value, f = $("simg").files[0];
+  if (!/^[a-z0-9][a-z0-9_-]{1,39}$/i.test(id)) { $("skinOut").innerHTML = '<span class="bad">The id: 2 to 40 letters, digits, - or _.</span>'; return; }
+  if (!f) { $("skinOut").innerHTML = '<span class="bad">Choose a picture.</span>'; return; }
+  const im = new Image(); im.src = URL.createObjectURL(f); await im.decode();
+  const [W, H] = type === "field" ? [1400, 520] : [600, 875];
+  const k = Math.min(1, W / im.naturalWidth, H / im.naturalHeight), cv = document.createElement("canvas");
+  cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+  cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+  let q = 0.86, img = cv.toDataURL("image/jpeg", q);
+  while (img.length > 420000 && q > 0.4) { q -= 0.08; img = cv.toDataURL("image/jpeg", q); }
+  const e = { id, type, name: $("sname").value.trim() || id, img }; if ($("shidden").value === "1") e.hidden = true;
+  $("skinOut").textContent = JSON.stringify(e);
 };
 </script>
 </body>
