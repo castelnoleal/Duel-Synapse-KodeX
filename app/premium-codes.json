@@ -1,6 +1,7 @@
 {
-  "about": "KodeX Premium by code. pub: the public key that checks Premium keys (scripts/kodex_keys.mjs; the private key is kept by MEIOCG, never here). promos: SHA-256 hashes of promo codes. revoked: ids of keys that no longer work.",
+  "about": "KodeX Premium by code. pub: the public key that checks Premium keys (scripts/kodex_keys.mjs; the private key is kept by MEIOCG, never here). promos: SHA-256 hashes of promo codes ({h, days, until, note; premium:false = no Premium, skins: [skin ids], skinDays: how long the skins last, 0 = for good}). skins: the exclusive skins a promo code can unlock ({id, type: sleeve|xsleeve|field, name, img: data URL, hidden}). revoked: ids of keys that no longer work.",
   "pub": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAESQFP6Gc8z4lDzxtQgnddiWKS8A2et67QazJ72Xs/7lTE9mVk+L0+OSfAAk7DCWoS60dps4FIIP/fIao8lx1LLg==",
   "promos": [],
+  "skins": [],
   "revoked": []
 }

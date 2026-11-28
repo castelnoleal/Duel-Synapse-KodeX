@@ -13,6 +13,16 @@
 //     node scripts/kodex_keys.mjs promo remove <CODE>   (Premium from that code ends with the next app update)
 //     node scripts/kodex_keys.mjs promo list
 //
+//   Exclusive skins: sleeves, Extra Deck sleeves and fields that only a promo code unlocks (free edition too).
+//     node scripts/kodex_keys.mjs skin add <id> <image.jpg|png|webp> --type sleeve|xsleeve|field --name "Name" [--hidden]
+//       The picture is built into the app (keep it small: about 600x875 for sleeves, 1400x520 for a field, under
+//       300 KB; scripts/keymaker.html can shrink it). --hidden: not shown as "still to unlock" in Duelist Studio.
+//     node scripts/kodex_keys.mjs skin remove <id>      node scripts/kodex_keys.mjs skin list
+//     A promo code that unlocks skins:
+//     node scripts/kodex_keys.mjs promo add <CODE> --skins id1,id2 [--skin-days 0] [--no-premium] [--days 30]
+//       --skins: the skins it unlocks; --skin-days: how long they last (0 = for good; default: the same as --days);
+//       --no-premium: the code gives only the skins, not KodeX Premium.
+//
 //   Revoke a key (with the next app update): node scripts/kodex_keys.mjs revoke <key or its id>
 //   Check a key or code:                     node scripts/kodex_keys.mjs check <key>
 //   A new signing key pair (only if the old private key is lost; every key made before stops working):
@@ -104,12 +114,38 @@ if (cmd === "init") {
     if (code.length < 6) throw new Error("a promo code needs at least 6 letters or digits");
     const h = promoHash(code); c.promos = c.promos.filter((x) => x.h !== h);
     const e = { h, days: Number(arg("days", 30)) || 0 }; const until = arg("until", ""); if (until) e.until = until; const note = arg("note", ""); if (note) e.note = note;
+    const skins = String(arg("skins", "")).split(",").map((x) => x.trim()).filter(Boolean);
+    const known = new Set((c.skins || []).map((x) => x.id)), miss = skins.filter((x) => !known.has(x));
+    if (miss.length) throw new Error("no such skin: " + miss.join(", ") + " (add it first: skin add)");
+    if (process.argv.includes("--no-premium")) { if (!skins.length) throw new Error("--no-premium needs --skins"); e.premium = false; }
+    if (skins.length) { e.skins = skins; const sd = arg("skin-days", null); if (sd !== null) e.skinDays = Number(sd) || 0; }
     c.promos.push(e); saveCfg(c);
-    console.log(`Added ${code}: ${e.days ? e.days + " days of Premium" : "Premium with no end"}${e.until ? ", redeem by " + e.until : ""}. Rebuild the app.`);
+    const sdays = e.skinDays == null ? e.days : e.skinDays;
+    console.log(`Added ${code}: ${e.premium === false ? "no Premium" : e.days ? e.days + " days of Premium" : "Premium with no end"}${skins.length ? `, skins ${skins.join(", ")} ${sdays ? "for " + sdays + " days" : "for good"}` : ""}${e.until ? ", redeem by " + e.until : ""}. Rebuild the app.`);
   } else if (a1 === "remove") {
     const h = promoHash(a2), n = c.promos.length; c.promos = c.promos.filter((x) => x.h !== h); saveCfg(c);
     console.log(n === c.promos.length ? "No such code." : "Removed. Rebuild the app.");
-  } else for (const p of c.promos) console.log(`${p.h.slice(0, 12)}…  ${p.days ? p.days + " days" : "no end"}${p.until ? "  until " + p.until : ""}${p.note ? "  " + p.note : ""}`);
+  } else for (const p of c.promos) console.log(`${p.h.slice(0, 12)}…  ${p.premium === false ? "skins only" : p.days ? p.days + " days" : "no end"}${p.skins ? "  skins " + p.skins.join(",") + " (" + ((p.skinDays == null ? p.days : p.skinDays) ? (p.skinDays == null ? p.days : p.skinDays) + " days)" : "for good)") : ""}${p.until ? "  until " + p.until : ""}${p.note ? "  " + p.note : ""}`);
+} else if (cmd === "skin") {
+  const c = cfg(); c.skins = c.skins || [];
+  if (a1 === "add") {
+    const id = String(a2 || "").trim(), file = process.argv[5], type = arg("type", ""), name = arg("name", id);
+    if (!/^[a-z0-9][a-z0-9_-]{1,39}$/i.test(id)) throw new Error("usage: skin add <id> <image> --type sleeve|xsleeve|field --name \"Name\" (id: letters, digits, - or _)");
+    if (!["sleeve", "xsleeve", "field"].includes(type)) throw new Error("--type sleeve, xsleeve or field");
+    if (!file || !fs.existsSync(file)) throw new Error("no such picture: " + file);
+    const mime = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif" }[path.extname(file).toLowerCase()];
+    if (!mime) throw new Error("the picture must be JPG, PNG, WebP or GIF");
+    const buf = fs.readFileSync(file);
+    if (buf.length > 340000) throw new Error(`the picture is ${Math.round(buf.length / 1024)} KB: make it smaller than 330 KB (scripts/keymaker.html can shrink it)`);
+    const e = { id, type, name, img: `data:${mime};base64,` + buf.toString("base64") };
+    if (process.argv.includes("--hidden")) e.hidden = true;
+    c.skins = c.skins.filter((x) => x.id !== id); c.skins.push(e); saveCfg(c);
+    console.log(`Added skin ${id} (${type}, ${Math.round(buf.length / 1024)} KB). Give it with: promo add <CODE> --skins ${id}. Rebuild the app.`);
+  } else if (a1 === "remove") {
+    const n = c.skins.length; c.skins = c.skins.filter((x) => x.id !== a2); saveCfg(c);
+    const used = (c.promos || []).filter((p) => (p.skins || []).includes(a2)).length;
+    console.log(n === c.skins.length ? "No such skin." : `Removed. Rebuild the app${used ? ` (${used} promo code(s) still name it; they unlock nothing for it now)` : ""}.`);
+  } else for (const x of c.skins) console.log(`${x.id}  ${x.type}  ${x.name}${x.hidden ? "  (hidden)" : ""}  ${Math.round(x.img.length * 0.75 / 1024)} KB`);
 } else {
   console.log(fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").filter((l) => l.startsWith("//")).map((l) => l.slice(3)).join("\n"));
 }

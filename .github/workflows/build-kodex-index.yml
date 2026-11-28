@@ -21,11 +21,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Asian-English Forbidden & Limited list
+        # Konami Asia's AE list as published by YAML Yugi (by Konami card id). If it can't be fetched, the index is
+        # built without it and KodeX shows the AE list as empty until the next run.
+        run: |
+          curl -fsSL --retry 3 https://dawnbrandbots.github.io/yaml-yugi-limit-regulation/ocg-ae/current.vector.json -o /tmp/ae.json \
+            || echo "::warning::The Asian-English list could not be fetched"
+
       - name: Build compact Kodex index
         shell: python
         run: |
           import json
           from pathlib import Path
+          # Asian-English list: Konami card id -> copies allowed (0, 1, 2)
+          AE, AE_DATE = {}, ''
+          try:
+              v=json.loads(Path('/tmp/ae.json').read_text(encoding='utf-8'))
+              AE={int(k):int(n) for k,n in v['regulation'].items()}; AE_DATE=v.get('date','')
+          except Exception as e:
+              print('No Asian-English list:', e)
           src=Path('data/cards.min.json')
           if not src.exists() or src.stat().st_size == 0:
               raise SystemExit('cards.min.json is missing or empty')
@@ -43,13 +57,15 @@ jobs:
               try: kid=int(kid) if kid not in (None,'') else None
               except: kid=None
               out.append({'id':c.get('id'),'name':c.get('name',''),'konami_id':kid,'type':c.get('type',''),'archetype':c.get('archetype',''),'desc':c.get('desc',''),'race':c.get('race',''),'attribute':c.get('attribute',''),'level':c.get('level'),'rank':c.get('rank'),'linkval':c.get('linkval'),'atk':c.get('atk'),'def':c.get('def'),'scale':c.get('scale'),'linkmarkers':c.get('linkmarkers') or [],'frameType':c.get('frameType',''),'tcg_date':misc.get('tcg_date',''),'ocg_date':misc.get('ocg_date',''),'md_date':misc.get('md_date',''),'image':img.get('image_url',''),'image_small':img.get('image_url_small',img.get('image_url',''))})
-              for key in ('ban_ocg','ban_tcg','ban_goat'):
+              for key in ('ban_ocg','ban_tcg'):
                   ban=(c.get('banlist_info') or {}).get(key)
                   if ban in ('Forbidden','Limited','Semi-Limited'): out[-1][key]=ban
+              if kid in AE: out[-1]['ban_ae']=('Forbidden','Limited','Semi-Limited')[AE[kid]]
           out.sort(key=lambda x:(x['name'] or '').casefold())
           p=Path('indexes'); p.mkdir(exist_ok=True)
           (p/'search.json').write_text(json.dumps(out,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
-          (p/'search-meta.json').write_text(json.dumps({'schema':1,'card_count':len(out),'source':'data/cards.min.json'},separators=(',',':')),encoding='utf-8')
+          (p/'search-meta.json').write_text(json.dumps({'schema':1,'card_count':len(out),'source':'data/cards.min.json','ae_date':AE_DATE},separators=(',',':')),encoding='utf-8')
+          if AE: print(f'Asian-English list {AE_DATE}: {sum(1 for x in out if "ban_ae" in x)} cards of {len(AE)}')
           print(f'Built Kodex search index: {len(out)} cards')
           assert len(out)>10000
           assert any(x['name']=='Ash Blossom & Joyous Spring' and x['konami_id']==12950 for x in out)

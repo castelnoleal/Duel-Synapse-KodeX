@@ -71,16 +71,55 @@ async function kxCodeRead(input, redeeming) {
   if (!p) return { ok: false, why: 'That code is not valid.' };
   if (redeeming && p.until && Date.now() > Date.parse(p.until + 'T23:59:59'))
     return { ok: false, why: 'That code has ended.' };
-  return { ok: true, kind: 'promo', h, days: +p.days || 0, code: 'P:' + h };
+  // v81: a promo code can unlock exclusive skins too (app/premium-codes.json "skins"), for good or for skinDays days
+  const skins = (Array.isArray(p.skins) ? p.skins : []).map(String).filter(Boolean);
+  return {
+    ok: true,
+    kind: 'promo',
+    h,
+    days: +p.days || 0,
+    code: 'P:' + h,
+    premium: p.premium !== false,
+    skins,
+    skinDays: p.skinDays == null ? +p.days || 0 : +p.skinDays || 0
+  };
 }
-/** Every start: the code that unlocked Premium is checked again; one that no longer checks out is removed. */
+/** The exclusive skins redeemed on this device: [{ h, skins: [ids], end, at }] (end 0: for good). */
+function kxSkinCodes() {
+  try {
+    const a = JSON.parse(localStorage.getItem('kx_skin_codes') || '[]');
+    return Array.isArray(a) ? a.filter(x => x && x.h && Array.isArray(x.skins)) : [];
+  } catch (e) {
+    return [];
+  }
+}
+function kxSkinCodesSave(a) {
+  try {
+    localStorage.setItem('kx_skin_codes', JSON.stringify(a));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+/** Every start: the code that unlocked Premium is checked again; one that no longer checks out is removed. So are
+ *  exclusive skins whose code MEIOCG has removed, and ones that ended. */
 async function kxKeyCheck() {
+  {
+    const live = new Set((kxCodes().promos || []).map(x => x.h)),
+      now = Date.now(),
+      had = kxSkinCodes(),
+      keep = had.filter(x => live.has(x.h) && (!x.end || now < x.end));
+    if (keep.length !== had.length) {
+      kxSkinCodesSave(keep);
+      if (typeof skinsToArena === 'function') setTimeout(skinsToArena, 400);
+    }
+  }
   if (!KX_KEY.active) return;
   let ok = false;
   try {
     if (KX_KEY.kind === 'promo') {
       const h = KX_KEY.code.replace(/^P:/, '');
-      ok = (kxCodes().promos || []).some(x => x.h === h);
+      ok = (kxCodes().promos || []).some(x => x.h === h && x.premium !== false);
     } else ok = (await kxCodeRead(KX_KEY.code)).ok;
   } catch (e) {
     ok = false;
@@ -93,12 +132,21 @@ async function kxKeyCheck() {
   setTimeout(() => location.reload(), 1600);
 }
 setTimeout(kxKeyCheck, 60);
+/** The names of exclusive skins (catalog ids → "Name (Sleeves)"). */
+function kxSkinNames(ids) {
+  const cat = kxCodes().skins || [],
+    tl = { field: 'Field', sleeve: 'Sleeves', xsleeve: 'Extra Deck sleeves' };
+  return ids
+    .map(id => cat.find(x => x && x.id === id))
+    .filter(Boolean)
+    .map(x => (x.name || 'Skin') + ' (' + (tl[x.type] || x.type) + ')');
+}
 function kxRedeem() {
-  if (kxIsEdPremium()) return;
+  const ed = kxIsEdPremium();
   const m = openModal(
-    `<div class="dk-hd"><h3>Redeem a Premium code</h3><button class="ibtn" data-close aria-label="Close">${ic('x')}</button></div>
- <p class="note">Type or paste the code or key you got from MEIOCG. It unlocks every KodeX Premium feature on this device, with no ads.</p>
- <textarea class="kx-code" rows="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KX1-… or your promo code" aria-label="Premium code or key"></textarea>
+    `<div class="dk-hd"><h3>Redeem a code</h3><button class="ibtn" data-close aria-label="Close">${ic('x')}</button></div>
+ <p class="note">Type or paste the code or key you got from MEIOCG. ${ed ? 'It unlocks exclusive skins on this device.' : 'It unlocks KodeX Premium (every feature, no ads), exclusive skins, or both, on this device.'}</p>
+ <textarea class="kx-code" rows="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KX1-… or your promo code" aria-label="Code or key"></textarea>
  <p class="note kx-code-msg" role="status"></p>
  <div class="dact"><button class="btn" data-close>Cancel</button><button class="btn p" data-redeem-go>Redeem</button></div>`,
     '',
@@ -117,19 +165,63 @@ function kxRedeem() {
       msg.textContent = r.why;
       return;
     }
-    const end = r.kind === 'promo' ? (r.days ? Date.now() + r.days * KX_DAY : 0) : r.end;
-    try {
-      localStorage.setItem('kx_key', JSON.stringify({ code: r.code, kind: r.kind, end, at: Date.now(), v: 1 }));
-    } catch (e) {
-      msg.textContent = 'Could not save it (storage is full or blocked).';
+    const now = Date.now(),
+      cat = new Set((kxCodes().skins || []).map(x => x && x.id)),
+      skins = r.kind === 'promo' ? r.skins.filter(id => cat.has(id)) : [],
+      prem = r.kind === 'key' || r.premium;
+    // the skins: theirs for good, or for skinDays days from now (one code counts once on a device)
+    let gotSkins = false;
+    if (skins.length) {
+      const had = kxSkinCodes();
+      if (!had.some(x => x.h === r.h)) {
+        had.push({ h: r.h, skins, end: r.skinDays ? now + r.skinDays * KX_DAY : 0, at: now });
+        if (!kxSkinCodesSave(had)) {
+          msg.textContent = 'Could not save it (storage is full or blocked).';
+          return;
+        }
+        gotSkins = true;
+      } else if (!prem || ed) {
+        msg.textContent = 'That code is already redeemed on this device.';
+        return;
+      }
+    }
+    // Premium: in the free app only; a longer code replaces a shorter one
+    let gotPrem = false,
+      end = 0;
+    if (prem && !ed) {
+      end = r.kind === 'promo' ? (r.days ? now + r.days * KX_DAY : 0) : r.end;
+      const better = !KX_KEY.active || (KX_KEY.end && (!end || end > KX_KEY.end));
+      if (better) {
+        try {
+          localStorage.setItem('kx_key', JSON.stringify({ code: r.code, kind: r.kind, end, at: now, v: 1 }));
+          gotPrem = true;
+        } catch (e) {
+          msg.textContent = 'Could not save it (storage is full or blocked).';
+          return;
+        }
+      }
+    }
+    if (!gotSkins && !gotPrem) {
+      msg.textContent = ed || KX_KEY.active ? 'You have KodeX Premium already.' : 'That code has nothing to unlock.';
       return;
     }
     closeModal();
-    toast(
-      'KodeX Premium unlocked' + (end ? ' until ' + new Date(end).toLocaleDateString() : '') + ' · restarting…',
-      3000
-    );
-    setTimeout(() => location.reload(), 900);
+    const sk = gotSkins ? kxSkinNames(skins) : [],
+      skEnd = gotSkins && r.skinDays ? ' until ' + new Date(now + r.skinDays * KX_DAY).toLocaleDateString() : '';
+    if (gotPrem) {
+      toast(
+        'KodeX Premium unlocked' +
+          (end ? ' until ' + new Date(end).toLocaleDateString() : '') +
+          (sk.length ? ' · plus ' + sk.length + ' exclusive skin' + (sk.length === 1 ? '' : 's') : '') +
+          ' · restarting…',
+        3000
+      );
+      setTimeout(() => location.reload(), 900);
+      return;
+    }
+    toast('Exclusive skin' + (sk.length === 1 ? '' : 's') + ' unlocked' + skEnd + ': ' + sk.join(', '), 4200);
+    if (typeof skinsToArena === 'function') skinsToArena();
+    if (typeof kxExclusiveRefresh === 'function') kxExclusiveRefresh();
   };
 }
 function kxCodeInfo() {
@@ -137,8 +229,12 @@ function kxCodeInfo() {
   const m = openModal(
     `<div class="dk-hd"><h3>Premium by code</h3><button class="ibtn" data-close aria-label="Close">${ic('x')}</button></div>
  <p class="note">KodeX Premium is unlocked on this device by a ${KX_KEY.kind === 'promo' ? 'promo code' : 'Premium key'}${end ? `, until <b>${esc(end)}</b>` : ', with no end'}.</p>
- <div class="dact"><button class="btn" data-kxkey-off>Remove the code</button><button class="btn p" data-close>OK</button></div>`
+ <div class="dact"><button class="btn" data-kxkey-off>Remove the code</button><button class="btn" data-kxkey-more>Redeem another code</button><button class="btn p" data-close>OK</button></div>`
   );
+  m.querySelector('[data-kxkey-more]').onclick = () => {
+    closeModal();
+    setTimeout(kxRedeem, 200);
+  };
   m.querySelector('[data-kxkey-off]').onclick = () => {
     try {
       localStorage.removeItem('kx_key');
@@ -148,16 +244,17 @@ function kxCodeInfo() {
     setTimeout(() => location.reload(), 800);
   };
 }
-/* Settings: "Redeem a code" (free edition), or what the code gives while it runs */
+/* Settings: "Redeem a code" (every edition: exclusive skins come by code too), or what the code gives while it runs */
 (function () {
-  if (kxIsEdPremium()) return;
   const bp = $('bPrem');
   if (!bp || $('bRedeem')) return;
   const b = bp.cloneNode(true);
   b.id = 'bRedeem';
   b.querySelector('span').textContent = KX_KEY.active
     ? 'Premium by code' + (KX_KEY.end ? ' · until ' + new Date(KX_KEY.end).toLocaleDateString() : '')
-    : 'Have a Premium code or key? Redeem it';
+    : kxIsEdPremium()
+      ? 'Have a code for exclusive skins? Redeem it'
+      : 'Have a Premium code or key? Redeem it';
   b.onclick = () => (KX_KEY.active ? kxCodeInfo() : kxRedeem());
   bp.parentNode.insertBefore(b, bp.nextSibling);
 })();
