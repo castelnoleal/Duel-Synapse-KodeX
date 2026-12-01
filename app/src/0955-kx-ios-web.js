@@ -46,12 +46,33 @@ if (KX_IOS_APP || KX_STANDALONE) document.documentElement.classList.add('kx-ios-
   ];
   let i = 0;
   slot.classList.add('kx-house');
+  // ads published with KodeX Control (module live-and-decks) come first, then MEIOCG's own
+  const all = () =>
+    (typeof kxLiveAds === 'function' ? kxLiveAds('strip') : [])
+      .map(a => ({
+        t: a.title,
+        s: a.text || '',
+        b: a.cta || 'Open',
+        img: a.img && safeImg(a.img) ? a.img : '',
+        go: () =>
+          a.action === 'premium' && typeof openPremiumInfo === 'function'
+            ? openPremiumInfo()
+            : a.action === 'redeem'
+              ? kxRedeem()
+              : kxOpenUrl(a.url)
+      }))
+      .concat(ads);
   const draw = () => {
-    const a = ads[i % ads.length];
+    const list = all(),
+      a = list[i % list.length];
     slot.innerHTML = `<button type="button" class="kxh" aria-label="${esc(a.t)}: ${esc(a.s)}"><img src="${esc(
-      document.querySelector('link[rel=icon]') ? document.querySelector('link[rel=icon]').href : ''
+      a.img || (document.querySelector('link[rel=icon]') ? document.querySelector('link[rel=icon]').href : '')
     )}" alt=""><span><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span><i>${esc(a.b)}</i></button>`;
     slot.querySelector('.kxh').onclick = a.go;
+  };
+  window.kxHouseRefresh = () => {
+    i = 0;
+    draw();
   };
   draw();
   setInterval(() => {

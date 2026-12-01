@@ -5,13 +5,17 @@
 // Only transforms and opacity are animated; everything sits on one fixed layer that ignores taps.
 // Showdowns: one set of styles for the winning-attack finale and for Ace cards (any card type).
 import { play, vibrate } from "./audio.js";
-export const SHOWS = ["menacing", "rush", "timestop", "freeze", "domain", "allout", "impact", "destiny", "finalblow", "powerup", "beam", "spotlight", "radiant"];
-export const SHOW_NAMES = { menacing: "Menacing", rush: "Rush", timestop: "Time Stop", freeze: "Freeze Frame", domain: "Domain Expansion", allout: "All-Out Attack",
-  impact: "Impact Frame", destiny: "Destiny Draw", finalblow: "Final Blow", powerup: "Power Up", beam: "Energy Blast", spotlight: "Spotlight", radiant: "Radiant" };
+export const SHOWS = ["menacing", "timestop", "domain", "destiny", "darkmagic", "burst", "shadow", "millennium", "chain", "solid"];
+export const SHOW_NAMES = { menacing: "Menacing", timestop: "Time Stop", domain: "Domain Expansion", destiny: "Destiny Draw", darkmagic: "Dark Magic",
+  burst: "Burst Stream", shadow: "Shadow Realm", millennium: "Millennium Eye", chain: "Chain Burst", solid: "Solid Vision" };
+/** Showdowns retired in KodeX 10.5 and what a choice of one now plays. */
+export const SHOW_OLD = { rush: "burst", freeze: "timestop", allout: "chain", impact: "shadow", finalblow: "burst", powerup: "millennium", beam: "burst", spotlight: "solid", radiant: "millennium" };
+export const normShow = (s) => (SHOWS.includes(s) || s === "random" ? s : SHOW_OLD[s] || "");
 export const FINALES = SHOWS, ACE_STYLES = SHOWS;
 export const SHOW_MIN = 3000, SHOW_MAX = 5000;
 /** "random" (or an unknown name) becomes one of the styles. `seed` makes every player's screen pick the same one. */
 export function pickShow(style, seed = 0, allowed = SHOWS) {
+  if (SHOW_OLD[style]) style = SHOW_OLD[style];
   if (allowed.includes(style)) return style;
   if (style !== "random") return allowed[0];
   let h = (Number(seed) || 0) >>> 0; h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0;
@@ -222,11 +226,21 @@ function word(L, txt, cls, T, at = .3, top = "62%") {
 const heroIn = (h, T, from = "scale(.6)", hold = "scale(1.05)") => A(h, [{ transform: `translate(-50%,-50%) ${from}`, opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .14 }, { transform: `translate(-50%,-50%) ${hold}`, opacity: 1, offset: .86 }, { transform: "translate(-50%,-50%) scale(1.4)", opacity: 0 }], { duration: T, fill: "both", easing: "cubic-bezier(.2,.9,.3,1)" });
 const at = (ms, f) => setTimeout(f, ms);
 
+/** The cinematic frame every showdown plays in: black bars close in top and bottom, a glint runs across the screen. */
+function cinema(L, T, col) {
+  for (const k of ["t", "b"]) { const bar = div("cf-lb " + k); L.append(bar); later(bar, T); A(bar, [{ transform: k === "t" ? "translateY(-100%)" : "translateY(100%)" }, { transform: "translateY(0)", offset: .1 }, { transform: "translateY(0)", offset: .9 }, { transform: k === "t" ? "translateY(-100%)" : "translateY(100%)" }], { duration: T, fill: "both", easing: "cubic-bezier(.6,0,.2,1)" }); }
+  const g = div("cf-glint", { "--c": col }); L.append(g); later(g, T); A(g, [{ transform: "translateX(-120%) skewX(-20deg)", opacity: 0 }, { opacity: 0, offset: .14 }, { transform: "translateX(-60%) skewX(-20deg)", opacity: .9, offset: .2 }, { transform: "translateX(160%) skewX(-20deg)", opacity: 0, offset: .34 }, { opacity: 0 }], { duration: T, fill: "both" });
+}
+/** A shock ring from the middle of the screen. */
+function pulse(L, col, big = 1) { const r = div("cf-pulse", { "--c": col }); L.append(r); later(r, 760); A(r, [{ transform: "translate(-50%,-50%) scale(.1)", opacity: .95 }, { transform: `translate(-50%,-50%) scale(${big})`, opacity: 0 }], { duration: 740, easing: "cubic-bezier(.1,.7,.3,1)", fill: "both" }); }
+/** A full-screen flash of a colour. */
+function flashC(L, col, o = 1) { const f = div("cf-flash", { background: col }); L.append(f); later(f, 520); A(f, [{ opacity: o }, { opacity: 0 }], { duration: 500, fill: "both" }); }
+
 /** One showdown. kind "finale" (before the winning blow) or "ace" (an Ace card before it resolves). Resolves when done. */
 export function show(style, { kind = "finale", src = "", title = "", line = "", owner = "", premiumNote = "", ms = 0 } = {}) {
   return new Promise((done) => {
     if (reduced()) { done(); return; }
-    style = SHOWS.includes(style) ? style : "menacing";
+    style = SHOWS.includes(style) ? style : SHOW_OLD[style] || "menacing";
     const T = Math.round(Math.min(SHOW_MAX, Math.max(kind === "ace" ? 2400 : SHOW_MIN, ms || (kind === "ace" ? 2800 : 3300))));
     const L = layer(), root = document.body, cls = ["cf-hold", "cf-" + style];
     const veil = div("cf-veil-all " + style); L.append(veil); later(veil, T);
@@ -236,17 +250,18 @@ export function show(style, { kind = "finale", src = "", title = "", line = "", 
     const flag = (c, from, to) => { at(from, () => root.classList.add(c)); cls.push(c); if (to) at(to, () => root.classList.remove(c)); };
     let h;
     switch (style) {
-      case "menacing":
-        speedLines(L, "#f0b429", T); sfx(L, "ゴゴゴゴ", 6, "#c48bff", T);
-        h = bigCard(L, src, title, "menacing", T); A(h, [{ transform: "translate(-50%,-50%) scale(.6) rotate(-4deg)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1) rotate(-4deg)", opacity: 1, offset: .15 }, { transform: "translate(-50%,-50%) scale(1.06) rotate(-4deg)", opacity: 1, offset: .85 }, { transform: "translate(-50%,-50%) scale(1.4) rotate(-4deg)", opacity: 0 }], { duration: T, fill: "both" });
-        break;
-      case "rush": {
-        speedLines(L, "#ff5a3a", T);
-        h = bigCard(L, src, title, "rush", T); A(h, [{ transform: "translate(-50%,-50%) scale(.7)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .1 }, { transform: "translate(-52%,-49%) scale(1.02)", offset: .3 }, { transform: "translate(-48%,-51%) scale(1.02)", offset: .5 }, { transform: "translate(-50%,-50%) scale(1.05)", opacity: 1, offset: .88 }, { transform: "translate(-50%,-50%) scale(1.5)", opacity: 0 }], { duration: T, fill: "both" });
-        const n = Math.round((T - 700) / 85);
-        for (let i = 0; i < n; i++) at(300 + i * 85, () => { const f = div("cf-fist", { left: rnd(10, 90) + "%", top: rnd(12, 88) + "%" }, i % 3 ? "✊" : "💥"); L.append(f); later(f, 520); A(f, [{ transform: "translate(-50%,-50%) scale(.3)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(1.5)", opacity: 0 }], { duration: 480, easing: "ease-out", fill: "both" }); });
-        sfx(L, "ドドドド", 4, "#ffcf5a", T);
-        const r = div("cf-rushword", null, "RUSH! RUSH! RUSH!"); L.append(r); later(r, T); A(r, [{ transform: "translateX(100%)" }, { transform: "translateX(-100%)" }], { duration: T, easing: "linear" });
+      case "menacing": {
+        // ゴゴゴ: the air thickens, a purple aura burns behind the card and the screen throbs with every beat
+        speedLines(L, "#c48bff", T); sfx(L, "ゴゴゴゴ", 8, "#c48bff", T);
+        const au = div("cf-aura menacing"); L.append(au); later(au, T);
+        A(au, [{ transform: "translate(-50%,-50%) scale(.3)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .16 }, { transform: "translate(-50%,-50%) scale(1.12)", opacity: 1, offset: .5 }, { transform: "translate(-50%,-50%) scale(1.02)", opacity: 1, offset: .86 }, { transform: "translate(-50%,-50%) scale(1.6)", opacity: 0 }], { duration: T, fill: "both" });
+        for (let i = 0; i < 6; i++) at(i * 420, () => { pulse(L, "#c48bff", .9 + i * .08); root.classList.remove("cf-throb"); void root.offsetWidth; root.classList.add("cf-throb"); });
+        at(6 * 420 + 200, () => root.classList.remove("cf-throb"));
+        h = bigCard(L, src, title, "menacing", T);
+        A(h, [{ transform: "translate(-50%,-50%) scale(.6) rotate(-4deg)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1) rotate(-4deg)", opacity: 1, offset: .15 },
+          { transform: "translate(-50.6%,-49.6%) scale(1.03) rotate(-4.6deg)", offset: .3 }, { transform: "translate(-49.4%,-50.4%) scale(1.04) rotate(-3.4deg)", offset: .45 }, { transform: "translate(-50.5%,-50%) scale(1.06) rotate(-4.4deg)", offset: .6 },
+          { transform: "translate(-50%,-50%) scale(1.08) rotate(-4deg)", opacity: 1, offset: .85 }, { transform: "translate(-50%,-50%) scale(1.45) rotate(-4deg)", opacity: 0 }], { duration: T, fill: "both" });
+        cinema(L, T, "#c48bff");
         break;
       }
       case "timestop": {
@@ -281,13 +296,10 @@ export function show(style, { kind = "finale", src = "", title = "", line = "", 
         h = bigCard(L, src, title, "timestop", T);
         A(h, [{ transform: "translate(-50%,-50%) scale(1.5)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.5)", opacity: 0, offset: Math.max(0, sf - .03) }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: sf + .08 }, { transform: "translate(-50%,-50%) scale(1.03)", opacity: 1, offset: resume }, { transform: "translate(-50%,-50%) scale(1.3)", opacity: 0 }], { duration: T, fill: "both", easing: "cubic-bezier(.2,.9,.3,1)" });
         
-        break;
-      }
-      case "freeze": {
-        flag("cf-sepia", 600);
-        h = bigCard(L, src, title, "freeze", T); A(h, [{ transform: "translate(-50%,-50%) scale(.8)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .15 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .9 }, { opacity: 0 }], { duration: T, fill: "both" });
-        const a = div("cf-tbc"); a.append(div("cf-tbc-t", null, "TO BE CONTINUED")); L.append(a); later(a, T);
-        A(a, [{ transform: "translateX(-120%)" }, { transform: "translateX(-120%)", offset: .25 }, { transform: "translateX(0)", offset: .4 }, { transform: "translateX(0)" }], { duration: T, easing: "cubic-bezier(.2,.9,.3,1)", fill: "both" });
+        // the glass of time cracks at the instant it stops; colour floods back when it resumes
+        at(stop, () => { const cr = div("cf-ts-crack"); cr.innerHTML = `<svg viewBox="-100 -100 200 200" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => { const a = i * 40 + rnd(-8, 8); let x = 0, y = 0, d = "M0 0"; for (let k = 0; k < 4; k++) { const r = 22 + k * 24, aa = (a + rnd(-10, 10)) * Math.PI / 180; x = Math.cos(aa) * r; y = Math.sin(aa) * r; d += ` L${x.toFixed(1)} ${y.toFixed(1)}`; } return `<path d="${d}"/>`; }).join("")}</svg>`; L.append(cr); later(cr, T - stop); A(cr, [{ transform: "translate(-50%,-50%) scale(.4)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .06 }, { transform: "translate(-50%,-50%) scale(1)", opacity: .8, offset: .8 }, { transform: "translate(-50%,-50%) scale(1.2)", opacity: 0 }], { duration: T - stop, fill: "both" }); });
+        at(T * resume, () => pulse(L, "#9fe2ff", 1.8));
+        cinema(L, T, "#9fe2ff");
         break;
       }
       case "domain": {
@@ -295,23 +307,14 @@ export function show(style, { kind = "finale", src = "", title = "", line = "", 
         const v = div("cf-void"); L.append(v); later(v, T);
         A(v, [{ clipPath: "circle(0% at 50% 46%)" }, { clipPath: "circle(0% at 50% 46%)", offset: .06 }, { clipPath: "circle(150% at 50% 46%)", offset: .32 }, { clipPath: "circle(150% at 50% 46%)", opacity: 1, offset: .9 }, { clipPath: "circle(150% at 50% 46%)", opacity: 0 }], { duration: T, fill: "both", easing: "cubic-bezier(.6,0,.2,1)" });
         for (const [k, dir] of [["a", 1], ["b", -1], ["c", 1]]) { const s = div("cf-sigil " + k); L.append(s); later(s, T); A(s, [{ transform: "translate(-50%,-50%) scale(.2) rotate(0)", opacity: 0 }, { transform: `translate(-50%,-50%) scale(1) rotate(${dir * 90}deg)`, opacity: 1, offset: .35 }, { transform: `translate(-50%,-50%) scale(1.05) rotate(${dir * 240}deg)`, opacity: 1, offset: .88 }, { transform: `translate(-50%,-50%) scale(1.3) rotate(${dir * 280}deg)`, opacity: 0 }], { duration: T, fill: "both" }); }
+        // a floor of light runs to the horizon inside the void, and the world streams in towards the card
+        const fl = div("cf-dm-grid"); L.append(fl); later(fl, T); A(fl, [{ opacity: 0 }, { opacity: 0, offset: .2 }, { opacity: 1, offset: .38 }, { opacity: 1, offset: .86 }, { opacity: 0 }], { duration: T, fill: "both" });
+        for (let i = 0; i < 40; i++) at(rnd(T * .25, T * .8), () => { const a = rnd(0, Math.PI * 2), d = rnd(55, 75); const s = div("cf-dm-in", { left: "50%", top: "46%" }); L.append(s); later(s, 800); A(s, [{ transform: `translate(${Math.cos(a) * d}vmax, ${Math.sin(a) * d}vmax) rotate(${a * 180 / Math.PI}deg) scaleX(2)`, opacity: 0 }, { opacity: 1, offset: .2 }, { transform: `translate(0,0) rotate(${a * 180 / Math.PI}deg) scaleX(.2)`, opacity: 0 }], { duration: 760, easing: "cubic-bezier(.5,0,.9,.6)", fill: "both" }); });
         h = bigCard(L, src, title, "domain", T); heroIn(h, T, "scale(.3)");
-        
-        break;
-      }
-      case "allout": {
-        // comic panels slam in, red and black, with a cut-out title
-        for (let i = 0; i < 5; i++) { const p = div("cf-panel p" + i); if (src) p.style.backgroundImage = `url("${src}")`; L.append(p); later(p, T); A(p, [{ transform: `translateX(${i % 2 ? 130 : -130}%) skewX(-14deg)`, opacity: 0 }, { transform: "translateX(0) skewX(-14deg)", opacity: 1, offset: .08 + i * .05 }, { transform: "translateX(0) skewX(-14deg)", opacity: 1, offset: .86 }, { transform: `translateX(${i % 2 ? -40 : 40}%) skewX(-14deg)`, opacity: 0 }], { duration: T, fill: "both", easing: "cubic-bezier(.2,.9,.3,1)" }); }
-        // (the showdown is not named on screen: the card name and its line carry it)
-        flag("cf-redshift", T * .3, T * .9);
-        break;
-      }
-      case "impact": {
-        // anime impact frames: the picture flips to black and white for a few frames at each hit
-        h = bigCard(L, src, title, "impact", T); heroIn(h, T, "scale(1.6)", "scale(1.03)");
-        const hits = [.18, .3, .42, .62];
-        for (const k of hits) { flag("cf-inv", T * k, T * k + 90); at(T * k + 140, () => root.classList.add("cf-inv")); at(T * k + 210, () => root.classList.remove("cf-inv")); at(T * k, () => { const c = div("cf-crack", { left: rnd(25, 75) + "%", top: rnd(25, 70) + "%", rotate: rnd(0, 180) + "deg" }); L.append(c); later(c, 700); A(c, [{ transform: "translate(-50%,-50%) scale(.2)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(1.3)", opacity: 0 }], { duration: 650, easing: "ease-out", fill: "both" }); }); }
-        speedLines(L, "#ffffff", T);
+        at(T * .32, () => { flashC(L, "#e0c3ff", .7); pulse(L, "#b46bff", 1.6); vibrate([50, 40, 200]); });
+        // at the end the domain shatters like glass
+        at(T * .86, () => { for (let i = 0; i < 26; i++) { const sh = div("cf-glass", { left: rnd(5, 95) + "%", top: rnd(5, 95) + "%" }); L.append(sh); later(sh, 700); A(sh, [{ transform: "rotate(0) scale(1)", opacity: 1 }, { transform: `translate(${rnd(-30, 30)}vw, ${rnd(10, 50)}vh) rotate(${rnd(-260, 260)}deg) scale(.4)`, opacity: 0 }], { duration: 650, easing: "cubic-bezier(.4,0,.8,.6)", fill: "both" }); } });
+        cinema(L, T, "#b46bff");
         
         break;
       }
@@ -322,51 +325,95 @@ export function show(style, { kind = "finale", src = "", title = "", line = "", 
         for (let i = 0; i < 26; i++) at(rnd(0, T * .35), () => { const s = div("cf-spark", { left: rnd(40, 60) + "%", top: rnd(30, 90) + "%" }, "✦"); L.append(s); later(s, 900); A(s, [{ transform: "scale(.2)", opacity: 1 }, { transform: `translate(${rnd(-80, 80)}px, ${rnd(-120, -20)}px) scale(1.2)`, opacity: 0 }], { duration: 850, easing: "ease-out", fill: "both" }); });
         at(T * .38, () => { const f = div("cf-flash"); L.append(f); later(f, 500); A(f, [{ opacity: .9 }, { opacity: 0 }], { duration: 480, fill: "both" }); });
         const r = div("cf-rays", { left: "50%", top: "46%", "--c": "#ffe08a" }); L.append(r); later(r, T); A(r, [{ transform: "translate(-50%,-50%) scale(.3)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(.3)", opacity: 0, offset: .37 }, { transform: "translate(-50%,-50%) scale(1.3) rotate(40deg)", opacity: 1, offset: .5 }, { transform: "translate(-50%,-50%) scale(1.5) rotate(90deg)", opacity: 0 }], { duration: T, fill: "both" });
+        // a pillar of gold rises from the Deck before the card, and a ring of light crowns the reveal
+        const pil = div("cf-pillar"); L.append(pil); later(pil, T); A(pil, [{ transform: "translateX(-50%) scaleX(0)", opacity: 0 }, { transform: "translateX(-50%) scaleX(1)", opacity: 1, offset: .08 }, { transform: "translateX(-50%) scaleX(1.3)", opacity: 1, offset: .36 }, { transform: "translateX(-50%) scaleX(0)", opacity: 0, offset: .46 }, { opacity: 0 }], { duration: T, fill: "both" });
+        const halo = div("cf-halo"); L.append(halo); later(halo, T); A(halo, [{ transform: "translate(-50%,-50%) scale(.2) rotate(0)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(.2) rotate(0)", opacity: 0, offset: .38 }, { transform: "translate(-50%,-50%) scale(1) rotate(60deg)", opacity: 1, offset: .48 }, { transform: "translate(-50%,-50%) scale(1.04) rotate(180deg)", opacity: 1, offset: .86 }, { transform: "translate(-50%,-50%) scale(1.4) rotate(200deg)", opacity: 0 }], { duration: T, fill: "both" });
+        at(T * .38, () => { pulse(L, "#ffd46b", 1.7); vibrate([40, 30, 160]); });
         h = bigCard(L, src, title, "destiny", T); A(h, [{ transform: "translate(-50%,-50%) rotateY(-90deg)", opacity: 0 }, { transform: "translate(-50%,-50%) rotateY(-90deg)", opacity: 0, offset: .38 }, { transform: "translate(-50%,-50%) rotateY(0) scale(1.06)", opacity: 1, offset: .48 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .88 }, { transform: "translate(-50%,-50%) scale(1.3)", opacity: 0 }], { duration: T, fill: "both", easing: "cubic-bezier(.2,.9,.3,1)" });
         
+        cinema(L, T, "#ffd46b");
         break;
       }
-      case "finalblow": {
-        // slow zoom in on the card, focus lines, a white flash, then the K.O.
-        const st = div("cf-starburst"); L.append(st); later(st, T); A(st, [{ transform: "translate(-50%,-50%) scale(.2) rotate(0)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1) rotate(20deg)", opacity: 1, offset: .2 }, { transform: "translate(-50%,-50%) scale(1.1) rotate(60deg)", opacity: 1, offset: .7 }, { transform: "translate(-50%,-50%) scale(1.8) rotate(80deg)", opacity: 0 }], { duration: T, fill: "both" });
-        speedLines(L, "#9fe2ff", T);
-        h = bigCard(L, src, title, "finalblow", T); A(h, [{ transform: "translate(-50%,-50%) scale(.9)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .1 }, { transform: "translate(-50%,-50%) scale(1.22)", opacity: 1, offset: .62 }, { transform: "translate(-50%,-50%) scale(1.22)", opacity: 1, offset: .9 }, { transform: "translate(-50%,-50%) scale(1.6)", opacity: 0 }], { duration: T, fill: "both", easing: "cubic-bezier(.5,0,.9,.6)" });
-        at(T * .62, () => { const f = div("cf-flash"); L.append(f); later(f, 600); A(f, [{ opacity: 1 }, { opacity: 0 }], { duration: 560, fill: "both" }); });
-        
-        word(L, "K.O.!", "ko", T, .64, "calc(46% - .5em)");
+      case "darkmagic": {
+        // a circle of dark magic turns under the card; shadows gather into it and break out as a wave of violet light
+        const mc = div("cf-dm-circle"); mc.innerHTML = `<svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="96" class="o"/><circle r="84" class="o t"/><circle r="40" class="o"/><path class="st" d="M0-84 49.4 68-79.9-26H79.9L-49.4 68Z"/>${Array.from({ length: 20 }, (_, i) => `<text class="rn" transform="rotate(${i * 18}) translate(0 -88)" text-anchor="middle">${"ᛟᚱᚲᛉᛞᛗᛒᛏᛊᚹ"[i % 10]}</text>`).join("")}</svg>`;
+        L.append(mc); later(mc, T);
+        A(mc, [{ transform: "translate(-50%,-50%) perspective(700px) rotateX(58deg) scale(.2) rotate(0)", opacity: 0 }, { transform: "translate(-50%,-50%) perspective(700px) rotateX(58deg) scale(1) rotate(120deg)", opacity: 1, offset: .25 }, { transform: "translate(-50%,-50%) perspective(700px) rotateX(58deg) scale(1.08) rotate(330deg)", opacity: 1, offset: .82 }, { transform: "translate(-50%,-50%) perspective(700px) rotateX(58deg) scale(1.6) rotate(380deg)", opacity: 0 }], { duration: T, fill: "both", easing: "cubic-bezier(.2,.8,.3,1)" });
+        for (let i = 0; i < 26; i++) at(rnd(100, T * .5), () => { const a = rnd(0, Math.PI * 2), d = rnd(34, 56); const s = div("cf-dm-shade", { left: "50%", top: "50%" }); L.append(s); later(s, 900); A(s, [{ transform: `translate(-50%,-50%) translate(${Math.cos(a) * d}vmin, ${Math.sin(a) * d}vmin) scale(1.6)`, opacity: 0 }, { opacity: .9, offset: .3 }, { transform: "translate(-50%,-50%) scale(.2)", opacity: 0 }], { duration: 850, easing: "cubic-bezier(.5,0,.9,.6)", fill: "both" }); });
+        h = bigCard(L, src, title, "darkmagic", T); heroIn(h, T, "scale(.5) translateY(60px)", "scale(1.08)");
+        const blast = T * .6;
+        at(blast, () => { flashC(L, "#e0b0ff", .85); for (let i = 0; i < 3; i++) at(i * 110, () => pulse(L, "#b46bff", 1.4 + i * .3)); for (let i = 0; i < 5; i++) at(i * 70, () => { const b = div("cf-bolt", { left: rnd(15, 85) + "%", "--c": "#c48bff" }); L.append(b); later(b, 420); A(b, [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: .2, offset: .4 }, { opacity: 1, offset: .55 }, { opacity: 0 }], { duration: 400 }); }); vibrate([60, 30, 120]); });
+        flag("cf-violet", blast, T * .92); flag("cf-quake", blast, blast + 520);
+        cinema(L, T, "#b46bff");
         break;
       }
-      case "powerup": {
-        // a golden aura bursts around the card, the ground shakes and sparks rise
-        const au = div("cf-aura"); L.append(au); later(au, T); A(au, [{ transform: "translate(-50%,-50%) scale(.4)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .2 }, { transform: "translate(-50%,-50%) scale(1.08)", opacity: 1, offset: .5 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .86 }, { transform: "translate(-50%,-50%) scale(1.5)", opacity: 0 }], { duration: T, fill: "both" });
-        h = bigCard(L, src, title, "powerup", T); heroIn(h, T, "scale(.8) translateY(40px)", "scale(1.08)");
-        for (let i = 0; i < Math.round(T / 90); i++) at(rnd(200, T - 500), () => { const s = div("cf-ember", { left: rnd(30, 70) + "%" }); L.append(s); later(s, 1100); A(s, [{ transform: "translateY(0) scale(1)", opacity: 1 }, { transform: `translate(${rnd(-30, 30)}px, -${rnd(30, 60)}vh) scale(.3)`, opacity: 0 }], { duration: 1050, easing: "ease-out", fill: "both" }); });
-        for (let i = 0; i < 3; i++) at(T * (.25 + i * .18), () => { const b = div("cf-bolt", { left: rnd(25, 75) + "%", "--c": "#ffe066" }); L.append(b); later(b, 500); A(b, [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: .2, offset: .4 }, { opacity: 1, offset: .55 }, { opacity: 0 }], { duration: 480 }); });
-        flag("cf-quake", T * .2, T * .75);
-        
+      case "burst": {
+        // white light gathers in front of the card, then a spiralling stream of energy tears across the screen
+        h = bigCard(L, src, title, "burst", T); A(h, [{ transform: "translate(-50%,-50%) scale(.7)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .14 }, { transform: "translate(-50%,-50%) scale(1.04)", opacity: 1, offset: .5 }, { transform: "translate(-50%,-50%) scale(1.04)", opacity: 1, offset: .86 }, { transform: "translate(-50%,-50%) scale(1.35)", opacity: 0 }], { duration: T, fill: "both" });
+        const orb = div("cf-orb burst"); L.append(orb); later(orb, T);
+        A(orb, [{ transform: "translate(-50%,-50%) scale(0)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(0)", opacity: 0, offset: .16 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .46 }, { transform: "translate(-50%,-50%) scale(1.25)", opacity: 1, offset: .52 }, { transform: "translate(-50%,-50%) scale(.6)", opacity: 0, offset: .6 }, { opacity: 0 }], { duration: T, fill: "both", easing: "ease-in" });
+        for (let i = 0; i < 30; i++) at(rnd(T * .16, T * .48), () => { const a = rnd(0, Math.PI * 2), d = rnd(26, 46); const s = div("cf-mote", { left: "50%", top: "62%" }); L.append(s); later(s, 600); A(s, [{ transform: `translate(${Math.cos(a) * d}vmin, ${Math.sin(a) * d}vmin)`, opacity: 0 }, { opacity: 1, offset: .3 }, { transform: "translate(0,0)", opacity: 0 }], { duration: 560, easing: "ease-in", fill: "both" }); });
+        const fire = T * .52;
+        const bm = div("cf-bstream"); L.append(bm); later(bm, T);
+        A(bm, [{ transform: "translateY(-50%) rotate(-14deg) scaleX(0)", opacity: 0 }, { transform: "translateY(-50%) rotate(-14deg) scaleX(0)", opacity: 0, offset: .52 }, { transform: "translateY(-50%) rotate(-14deg) scaleX(1)", opacity: 1, offset: .58 }, { transform: "translateY(-50%) rotate(-14deg) scaleX(1) scaleY(1.2)", opacity: 1, offset: .84 }, { transform: "translateY(-50%) rotate(-14deg) scaleX(1) scaleY(0)", opacity: 0 }], { duration: T, fill: "both" });
+        for (let i = 0; i < 7; i++) { const r = div("cf-bs-ring", { left: (12 + i * 13) + "%" }); L.append(r); later(r, T); A(r, [{ transform: "translate(-50%,-50%) rotate(-14deg) scale(0)", opacity: 0 }, { transform: "translate(-50%,-50%) rotate(-14deg) scale(0)", opacity: 0, offset: .55 + i * .012 }, { transform: "translate(-50%,-50%) rotate(-14deg) scale(1)", opacity: 1, offset: .6 + i * .012 }, { transform: "translate(-50%,-50%) rotate(-14deg) scale(1.5)", opacity: 0, offset: .86 }, { opacity: 0 }], { duration: T, fill: "both" }); }
+        at(fire, () => { flashC(L, "#ffffff", 1); vibrate([80, 30, 200]); });
+        flag("cf-whiteout", fire, fire + 260); flag("cf-quake", fire, T * .86);
+        cinema(L, T, "#9fd8ff");
         break;
       }
-      case "beam": {
-        // energy gathers into a ball, then a beam crosses the whole screen
-        const orb = div("cf-orb"); L.append(orb); later(orb, T); A(orb, [{ transform: "translate(-50%,-50%) scale(0)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .42 }, { transform: "translate(-50%,-50%) scale(1.2)", opacity: 1, offset: .5 }, { transform: "translate(-50%,-50%) scale(.4)", opacity: 0, offset: .6 }, { opacity: 0 }], { duration: T, fill: "both", easing: "ease-in" });
-        for (let i = 0; i < 22; i++) at(rnd(100, T * .4), () => { const a = rnd(0, Math.PI * 2), d = rnd(28, 48); const s = div("cf-mote", { left: "50%", top: "46%" }); L.append(s); later(s, 700); A(s, [{ transform: `translate(${Math.cos(a) * d}vmin, ${Math.sin(a) * d}vmin)`, opacity: 0 }, { opacity: 1, offset: .3 }, { transform: "translate(0,0)", opacity: 0 }], { duration: 650, easing: "ease-in", fill: "both" }); });
-        const bm = div("cf-beam"); L.append(bm); later(bm, T); A(bm, [{ transform: "translateY(-50%) scaleX(0) scaleY(.2)", opacity: 0 }, { transform: "translateY(-50%) scaleX(0) scaleY(.2)", opacity: 0, offset: .5 }, { transform: "translateY(-50%) scaleX(1) scaleY(1)", opacity: 1, offset: .58 }, { transform: "translateY(-50%) scaleX(1) scaleY(1.15)", opacity: 1, offset: .86 }, { transform: "translateY(-50%) scaleX(1) scaleY(0)", opacity: 0 }], { duration: T, fill: "both" });
-        h = bigCard(L, src, title, "beam", T); A(h, [{ transform: "translate(-50%,-50%) scale(.6)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .14 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .48 }, { transform: "translate(-50%,-50%) scale(.7)", opacity: 0, offset: .56 }, { opacity: 0 }], { duration: T, fill: "both" });
-        flag("cf-quake", T * .55, T * .85);
-        
+      case "shadow": {
+        // the Shadow Realm: dark mist rolls over the field, eyes open in it, and the card steps out of the dark
+        for (let i = 0; i < 7; i++) { const m = div("cf-mist", { left: rnd(-10, 70) + "%", top: rnd(-10, 70) + "%" }); L.append(m); later(m, T); A(m, [{ transform: "scale(.6) translate(0,0)", opacity: 0 }, { transform: `scale(1.2) translate(${rnd(-6, 6)}vw, ${rnd(-4, 4)}vh)`, opacity: .9, offset: .3 }, { transform: `scale(1.4) translate(${rnd(-10, 10)}vw, ${rnd(-6, 6)}vh)`, opacity: .85, offset: .85 }, { opacity: 0 }], { duration: T, fill: "both" }); }
+        for (let i = 0; i < 6; i++) at(T * rnd(.12, .5), () => { const e = div("cf-eyes", { left: rnd(8, 82) + "%", top: rnd(10, 80) + "%" }); e.innerHTML = "<i></i><i></i>"; L.append(e); later(e, 1400); A(e, [{ transform: "scaleY(0)", opacity: 0 }, { transform: "scaleY(1)", opacity: 1, offset: .15 }, { transform: "scaleY(1)", opacity: 1, offset: .7 }, { transform: "scaleY(0)", opacity: 0 }], { duration: 1300, fill: "both" }); });
+        flag("cf-shadowed", 0, T * .9);
+        h = bigCard(L, src, title, "shadow", T);
+        A(h, [{ transform: "translate(-50%,-50%) scale(.85)", opacity: 0, filter: "brightness(0)" }, { transform: "translate(-50%,-50%) scale(.95)", opacity: 1, filter: "brightness(0)", offset: .3 }, { transform: "translate(-50%,-50%) scale(1.04)", opacity: 1, filter: "brightness(1.3)", offset: .55 }, { transform: "translate(-50%,-50%) scale(1.06)", opacity: 1, filter: "brightness(1)", offset: .86 }, { transform: "translate(-50%,-50%) scale(1.4)", opacity: 0, filter: "brightness(2)" }], { duration: T, fill: "both" });
+        at(T * .55, () => { pulse(L, "#9a5bff", 1.3); vibrate([40, 40, 160]); });
+        cinema(L, T, "#7a4fd6");
         break;
       }
-      case "radiant": {
-        const r = div("cf-rays", { left: "50%", top: "46%", "--c": "#ffe08a" }); L.append(r); later(r, T); A(r, [{ transform: "translate(-50%,-50%) scale(.3) rotate(0)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.2) rotate(40deg)", opacity: 1, offset: .3 }, { transform: "translate(-50%,-50%) scale(1.4) rotate(90deg)", opacity: 0 }], { duration: T, fill: "both" });
-        speedLines(L, "#ffe08a", T);
-        h = bigCard(L, src, title, "radiant", T); heroIn(h, T, "perspective(900px) rotateY(-70deg) scale(.5)");
+      case "millennium": {
+        // a golden Eye opens behind the card; rings of glyphs turn and golden light pours out of it
+        const eye = div("cf-meye"); eye.innerHTML = `<svg viewBox="-120 -70 240 140" aria-hidden="true"><path class="lid" d="M-110 0Q0-80 110 0Q0 80-110 0Z"/><circle class="iris" r="34"/><circle class="pupil" r="14"/><path class="mark" d="M-30 34Q-34 60-56 62M10 34 22 66"/></svg>`;
+        L.append(eye); later(eye, T);
+        A(eye, [{ transform: "translate(-50%,-50%) scaleY(0)", opacity: 0 }, { transform: "translate(-50%,-50%) scaleY(.05)", opacity: 1, offset: .12 }, { transform: "translate(-50%,-50%) scaleY(1)", opacity: 1, offset: .3 }, { transform: "translate(-50%,-50%) scaleY(1)", opacity: .9, offset: .86 }, { transform: "translate(-50%,-50%) scaleY(0)", opacity: 0 }], { duration: T, fill: "both", easing: "cubic-bezier(.2,.9,.3,1)" });
+        for (const [k, dir, n] of [["a", 1, 16], ["b", -1, 12]]) { const g = div("cf-glyphs " + k); g.innerHTML = Array.from({ length: n }, (_, i) => `<b style="--a:${i * 360 / n}deg">${"☥△◉☥▽✧☥◈"[i % 8]}</b>`).join(""); L.append(g); later(g, T); A(g, [{ transform: "translate(-50%,-50%) scale(.4) rotate(0)", opacity: 0 }, { transform: `translate(-50%,-50%) scale(1) rotate(${dir * 60}deg)`, opacity: 1, offset: .3 }, { transform: `translate(-50%,-50%) scale(1.04) rotate(${dir * 200}deg)`, opacity: 1, offset: .86 }, { transform: `translate(-50%,-50%) scale(1.3) rotate(${dir * 240}deg)`, opacity: 0 }], { duration: T, fill: "both" }); }
+        const r = div("cf-rays", { left: "50%", top: "46%", "--c": "#ffd46b" }); L.append(r); later(r, T); A(r, [{ transform: "translate(-50%,-50%) scale(.3) rotate(0)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(.3)", opacity: 0, offset: .28 }, { transform: "translate(-50%,-50%) scale(1.4) rotate(50deg)", opacity: 1, offset: .45 }, { transform: "translate(-50%,-50%) scale(1.6) rotate(120deg)", opacity: 0 }], { duration: T, fill: "both" });
+        h = bigCard(L, src, title, "millennium", T); A(h, [{ transform: "translate(-50%,-50%) scale(.4)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(.4)", opacity: 0, offset: .26 }, { transform: "translate(-50%,-50%) scale(1.06)", opacity: 1, offset: .4 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .86 }, { transform: "translate(-50%,-50%) scale(1.35)", opacity: 0 }], { duration: T, fill: "both", easing: "cubic-bezier(.2,.9,.3,1)" });
+        at(T * .3, () => { flashC(L, "#fff1c2", .8); pulse(L, "#ffd46b", 1.4); });
+        for (let i = 0; i < 22; i++) at(rnd(T * .3, T * .8), () => { const s = div("cf-spark", { left: rnd(30, 70) + "%", top: rnd(30, 70) + "%" }, "✦"); L.append(s); later(s, 900); A(s, [{ transform: "scale(.2)", opacity: 1 }, { transform: `translate(${rnd(-90, 90)}px, ${rnd(-110, -20)}px) scale(1.2)`, opacity: 0 }], { duration: 850, easing: "ease-out", fill: "both" }); });
+        flag("cf-golden", T * .3, T * .9);
+        cinema(L, T, "#ffd46b");
         break;
       }
-      default: { // spotlight
-        const sp = div("cf-spot"); L.append(sp); later(sp, T); A(sp, [{ opacity: 0, transform: "translateX(-50%) scaleX(.2)" }, { opacity: 1, transform: "translateX(-50%) scaleX(1)", offset: .2 }, { opacity: 1, offset: .86 }, { opacity: 0 }], { duration: T, fill: "both" });
-        speedLines(L, "#8d99ff", T);
-        h = bigCard(L, src, title, "spotlight", T);
-        A(h, [{ transform: "translate(-50%,-50%) perspective(900px) rotateY(-70deg) scale(.5)", opacity: 0 }, { transform: "translate(-50%,-50%) perspective(900px) rotateY(8deg) scale(1.05)", opacity: 1, offset: .22 }, { transform: "translate(-50%,-50%) perspective(900px) rotateY(0) scale(1)", opacity: 1, offset: .35 }, { transform: "translate(-50%,-50%) perspective(900px) rotateY(0) scale(1.04)", opacity: 1, offset: .86 }, { transform: "translate(-50%,-50%) perspective(900px) rotateY(0) scale(1.35)", opacity: 0 }], { duration: T, fill: "both", easing: "cubic-bezier(.2,.9,.3,1)" });
+      case "chain": {
+        // Chain Link after Chain Link stacks up around the card, then the whole chain resolves at once and breaks
+        const n = 5, step = T * .1;
+        const links = [];
+        for (let i = 0; i < n; i++) at(T * .08 + i * step, () => {
+          const a = (-180 + i * 45) * Math.PI / 180, lk = div("cf-clink", { left: `calc(50% + ${Math.cos(a) * 36}vmin)`, top: `calc(40% + ${Math.sin(a) * 30}vmin)` });
+          lk.innerHTML = `<b>${i + 1}</b>`; L.append(lk); links.push(lk); later(lk, T);
+          A(lk, [{ transform: "translate(-50%,-50%) scale(2.2) rotate(-30deg)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1) rotate(0)", opacity: 1, offset: .12 }, { transform: "translate(-50%,-50%) scale(1) rotate(0)", opacity: 1 }], { duration: T * .9 - i * step, fill: "both", easing: "cubic-bezier(.2,.9,.3,1)" });
+          pulse(L, "#ffcf5a", .5); play("chain", i + 1);
+        });
+        const chainEl = div("cf-chainring"); L.append(chainEl); later(chainEl, T); A(chainEl, [{ transform: "translate(-50%,-50%) scale(.6) rotate(0)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(.6) rotate(0)", opacity: 0, offset: .55 }, { transform: "translate(-50%,-50%) scale(1) rotate(90deg)", opacity: 1, offset: .62 }, { transform: "translate(-50%,-50%) scale(1.02) rotate(150deg)", opacity: 1, offset: .7 }, { transform: "translate(-50%,-50%) scale(1.5) rotate(160deg)", opacity: 0, offset: .74 }, { transform: "translate(-50%,-50%) scale(1.5) rotate(160deg)", opacity: 0 }], { duration: T, fill: "both" });
+        const brk = T * .72;
+        at(brk, () => { for (const lk of links) { const r = lk.getBoundingClientRect(); for (let k = 0; k < 4; k++) { const sh = div("cf-cshard", { left: r.left + r.width / 2 + "px", top: r.top + r.height / 2 + "px" }); L.append(sh); later(sh, 800); A(sh, [{ transform: "translate(-50%,-50%) rotate(0)", opacity: 1 }, { transform: `translate(-50%,-50%) translate(${rnd(-120, 120)}px, ${rnd(-120, 120)}px) rotate(${rnd(-300, 300)}deg)`, opacity: 0 }], { duration: 760, easing: "cubic-bezier(.1,.7,.3,1)", fill: "both" }); } lk.remove(); } flashC(L, "#fff3c4", .9); pulse(L, "#ffcf5a", 1.6); vibrate([70, 30, 180]); });
+        h = bigCard(L, src, title, "chain", T); A(h, [{ transform: "translate(-50%,-50%) scale(.85)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .1 }, { transform: "translate(-50%,-50%) scale(.96)", opacity: 1, offset: .7 }, { transform: "translate(-50%,-50%) scale(1.14)", opacity: 1, offset: .76 }, { transform: "translate(-50%,-50%) scale(1.08)", opacity: 1, offset: .88 }, { transform: "translate(-50%,-50%) scale(1.4)", opacity: 0 }], { duration: T, fill: "both", easing: "cubic-bezier(.2,.9,.3,1)" });
+        flag("cf-quake", brk, brk + 420);
+        cinema(L, T, "#ffcf5a");
+        break;
+      }
+      default: { // solid: Solid Vision projects the card as a hologram — a grid, scan lines, then it turns solid
+        const floor = div("cf-sv-floor"); L.append(floor); later(floor, T); A(floor, [{ opacity: 0, transform: "translateX(-50%) perspective(500px) rotateX(70deg) scale(.4)" }, { opacity: 1, transform: "translateX(-50%) perspective(500px) rotateX(70deg) scale(1)", offset: .2 }, { opacity: 1, offset: .86 }, { opacity: 0 }], { duration: T, fill: "both" });
+        const beam = div("cf-sv-beam"); L.append(beam); later(beam, T); A(beam, [{ transform: "translateX(-50%) scaleX(0)", opacity: 0 }, { transform: "translateX(-50%) scaleX(1)", opacity: 1, offset: .14 }, { transform: "translateX(-50%) scaleX(1)", opacity: .8, offset: .5 }, { transform: "translateX(-50%) scaleX(.2)", opacity: 0, offset: .62 }, { opacity: 0 }], { duration: T, fill: "both" });
+        const wire = bigCard(L, src, "", "solid wire", T); A(wire, [{ transform: "translate(-50%,-50%) scale(1)", opacity: 0, clipPath: "inset(100% 0 0 0)" }, { transform: "translate(-50%,-50%)", opacity: 1, clipPath: "inset(100% 0 0 0)", offset: .12 }, { transform: "translate(-50%,-50%)", opacity: 1, clipPath: "inset(0 0 0 0)", offset: .36 }, { transform: "translate(-50%,-50%)", opacity: 0, clipPath: "inset(0 0 0 0)", offset: .5 }, { transform: "translate(-50%,-50%)", opacity: 0 }], { duration: T, fill: "both" });
+        h = bigCard(L, src, title, "solid", T); A(h, [{ transform: "translate(-50%,-50%) scale(1)", opacity: 0, clipPath: "inset(100% 0 0 0)" }, { transform: "translate(-50%,-50%)", opacity: 0, clipPath: "inset(100% 0 0 0)", offset: .3 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, clipPath: "inset(0 0 0 0)", offset: .48 }, { transform: "translate(-50%,-50%) scale(1.06)", opacity: 1, clipPath: "inset(0 0 0 0)", offset: .86 }, { transform: "translate(-50%,-50%) scale(1.35)", opacity: 0, clipPath: "inset(0 0 0 0)" }], { duration: T, fill: "both" });
+        for (let i = 0; i < 3; i++) at(T * (.5 + i * .09), () => { h.classList.remove("glitch"); void h.offsetWidth; h.classList.add("glitch"); });
+        for (let i = 0; i < 20; i++) at(rnd(T * .1, T * .7), () => { const hx = div("cf-hex", { left: rnd(25, 75) + "%", top: rnd(55, 85) + "%" }); L.append(hx); later(hx, 1100); A(hx, [{ transform: "translateY(0) scale(.6)", opacity: 0 }, { opacity: .9, offset: .2 }, { transform: `translateY(-${rnd(20, 40)}vh) scale(1)`, opacity: 0 }], { duration: 1050, easing: "ease-out", fill: "both" }); });
+        at(T * .48, () => { flashC(L, "#c9f4ff", .6); pulse(L, "#3ac8ff", 1.2); });
+        cinema(L, T, "#3ac8ff");
       }
     }
     if (kind === "ace") {

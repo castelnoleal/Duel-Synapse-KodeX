@@ -1,55 +1,60 @@
 /* ---------- KodeX 8.9: winning-attack finale, Ace cards, card voices, sound emotes, HD GIF emotes ---------- */
 const FINALE_T = [
   ['menacing', 'Menacing'],
-  ['rush', 'Rush'],
   ['timestop', 'Time Stop'],
-  ['freeze', 'Freeze Frame'],
   ['domain', 'Domain Expansion'],
-  ['allout', 'All-Out Attack'],
-  ['impact', 'Impact Frame'],
   ['destiny', 'Destiny Draw'],
-  ['finalblow', 'Final Blow'],
-  ['powerup', 'Power Up'],
-  ['beam', 'Energy Blast'],
-  ['spotlight', 'Spotlight'],
-  ['radiant', 'Radiant']
+  ['darkmagic', 'Dark Magic'],
+  ['burst', 'Burst Stream'],
+  ['shadow', 'Shadow Realm'],
+  ['millennium', 'Millennium Eye'],
+  ['chain', 'Chain Burst'],
+  ['solid', 'Solid Vision']
 ];
+/* KodeX 10.5 retired some showdowns: a saved choice of one plays the one that replaced it */
+const SHOW_OLD = {
+  rush: 'burst',
+  freeze: 'timestop',
+  allout: 'chain',
+  impact: 'shadow',
+  finalblow: 'burst',
+  powerup: 'millennium',
+  beam: 'burst',
+  spotlight: 'solid',
+  radiant: 'millennium'
+};
 const ACE_T = FINALE_T;
 const SHOW_ICON = {
+  darkmagic:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M24 6 35 39 6 18h36L13 39z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  burst:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="11" cy="30" r="6" fill="currentColor"/><path d="M16 27 44 14M16 33l28-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="28" cy="24" rx="3" ry="8" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-14 28 24)"/><ellipse cx="38" cy="21" rx="3" ry="8" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-14 38 21)"/></svg>',
+  shadow:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 30c6-10 14-4 18-10s14-6 18 2c-4 10-14 16-36 8z" fill="currentColor" opacity=".35"/><ellipse cx="17" cy="22" rx="4" ry="1.8" fill="currentColor"/><ellipse cx="31" cy="22" rx="4" ry="1.8" fill="currentColor"/></svg>',
+  millennium:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 22Q24 4 44 22Q24 40 4 22z" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="24" cy="22" r="6" fill="currentColor"/><path d="M18 29q-1 8-7 10M26 29l3 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  chain:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="14" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="34" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="24" cy="34" r="8" fill="none" stroke="currentColor" stroke-width="2.6"/><text x="24" y="38" text-anchor="middle" font-size="10" font-weight="900" fill="currentColor">3</text></svg>',
+  solid:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 44 24 30l10 14" fill="currentColor" opacity=".35"/><rect x="15" y="4" width="18" height="26" rx="2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="3 2"/><path d="M15 12h18M15 20h18" stroke="currentColor" stroke-width="1" opacity=".6"/></svg>',
   domain:
     '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="24" cy="24" r="12" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><circle cx="24" cy="24" r="4" fill="currentColor"/></svg>',
-  allout:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l5 12 13 1-10 8 3 13-11-7-11 7 3-13L6 18l13-1z" fill="currentColor" opacity=".9"/><path d="M6 41 42 7" stroke="#0c0f1f" stroke-width="4"/><path d="M6 41 42 7" stroke="#e0102a" stroke-width="2"/></svg>',
-  impact:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l4 12 11-6-5 11 12 4-12 4 5 11-11-6-4 12-4-12-11 6 5-11-12-4 12-4-5-11 11 6z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>',
   destiny:
     '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="10" width="20" height="29" rx="3" fill="none" stroke="currentColor" stroke-width="2.6" transform="rotate(-10 23 24)"/><path d="M37 5l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="currentColor"/></svg>',
-  finalblow:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4"/><text x="24" y="30" text-anchor="middle" font-size="16" font-weight="900" font-style="italic" fill="currentColor">K.O.</text></svg>',
-  powerup:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4c3 8 12 12 12 24a12 12 0 0 1-24 0c0-6 3-9 5-12 1 4 3 6 5 6-2-6 0-12 2-18z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>',
-  beam: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="12" cy="24" r="8" fill="currentColor"/><path d="M18 18h26M18 30h26" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M21 24h23" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity=".55"/></svg>',
   random:
     '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="8" width="32" height="32" rx="7" fill="none" stroke="currentColor" stroke-width="2.6"/><g fill="currentColor"><circle cx="17" cy="17" r="3"/><circle cx="31" cy="17" r="3"/><circle cx="24" cy="24" r="3"/><circle cx="17" cy="31" r="3"/><circle cx="31" cy="31" r="3"/></g></svg>',
   menacing:
     '<svg viewBox="0 0 48 48" aria-hidden="true"><text class="gg" x="4" y="22" font-size="15" font-weight="900" fill="currentColor">ゴゴ</text><text class="gg g2" x="18" y="42" font-size="15" font-weight="900" fill="currentColor">ゴゴ</text></svg>',
-  rush: '<svg viewBox="0 0 48 48" aria-hidden="true"><g class="rs" fill="currentColor"><circle cx="14" cy="16" r="6"/><circle cx="32" cy="14" r="5"/><circle cx="24" cy="30" r="7"/><circle cx="38" cy="32" r="5"/></g></svg>',
   timestop:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="3"/><path class="hand" d="M24 24V11M24 24l8 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
-  freeze:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path class="tbc" d="M4 18h30l10 6-10 6H4z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>',
-  spotlight:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path class="sp" d="M24 4 10 44h28z" fill="currentColor" opacity=".35"/><rect x="17" y="18" width="14" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>',
-  radiant:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><g class="rad" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M24 3v8M24 37v8M3 24h8M37 24h8M9 9l6 6M33 33l6 6M9 39l6-6M33 15l6-6"/></g><circle cx="24" cy="24" r="7" fill="currentColor"/></svg>'
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="3"/><path class="hand" d="M24 24V11M24 24l8 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'
 };
 const finaleStyle = () => {
   const v = S.g('finale_style', 'menacing');
   return v === 'random' || FINALE_T.some(x => x[0] === v) ? v : 'menacing';
 };
 const aceStyle = () => {
-  const v = S.g('ace_style', 'spotlight');
-  return v === 'random' || ACE_T.some(x => x[0] === v) ? v : 'spotlight';
+  const v = S.g('ace_style', 'solid');
+  return v === 'random' || ACE_T.some(x => x[0] === v) ? v : 'solid';
 };
 const aceCards = () => {
   const a = S.g('ace_cards', []);

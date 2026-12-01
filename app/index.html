@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KodeX">
 <link rel="apple-touch-icon" href="icons/kodex-180.png">
-<meta name="kodex-build" content="KODEX-10.4.2">
+<meta name="kodex-build" content="KODEX-10.5.0">
 <meta name="kodex-edition" content="free">
 <meta name="copyright" content="© 2023-2026 Meta Insider OCG (MEIOCG). All rights reserved. Permission required: metainsiderocg@gmail.com">
 <link rel="license" href="https://kodex.meiocg.org/license">
@@ -3645,55 +3645,60 @@ function azCurve(N, K) {
 <script id="kx-v56-js">/* ---------- KodeX 8.9: winning-attack finale, Ace cards, card voices, sound emotes, HD GIF emotes ---------- */
 const FINALE_T = [
   ['menacing', 'Menacing'],
-  ['rush', 'Rush'],
   ['timestop', 'Time Stop'],
-  ['freeze', 'Freeze Frame'],
   ['domain', 'Domain Expansion'],
-  ['allout', 'All-Out Attack'],
-  ['impact', 'Impact Frame'],
   ['destiny', 'Destiny Draw'],
-  ['finalblow', 'Final Blow'],
-  ['powerup', 'Power Up'],
-  ['beam', 'Energy Blast'],
-  ['spotlight', 'Spotlight'],
-  ['radiant', 'Radiant']
+  ['darkmagic', 'Dark Magic'],
+  ['burst', 'Burst Stream'],
+  ['shadow', 'Shadow Realm'],
+  ['millennium', 'Millennium Eye'],
+  ['chain', 'Chain Burst'],
+  ['solid', 'Solid Vision']
 ];
+/* KodeX 10.5 retired some showdowns: a saved choice of one plays the one that replaced it */
+const SHOW_OLD = {
+  rush: 'burst',
+  freeze: 'timestop',
+  allout: 'chain',
+  impact: 'shadow',
+  finalblow: 'burst',
+  powerup: 'millennium',
+  beam: 'burst',
+  spotlight: 'solid',
+  radiant: 'millennium'
+};
 const ACE_T = FINALE_T;
 const SHOW_ICON = {
+  darkmagic:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M24 6 35 39 6 18h36L13 39z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  burst:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="11" cy="30" r="6" fill="currentColor"/><path d="M16 27 44 14M16 33l28-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="28" cy="24" rx="3" ry="8" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-14 28 24)"/><ellipse cx="38" cy="21" rx="3" ry="8" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-14 38 21)"/></svg>',
+  shadow:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 30c6-10 14-4 18-10s14-6 18 2c-4 10-14 16-36 8z" fill="currentColor" opacity=".35"/><ellipse cx="17" cy="22" rx="4" ry="1.8" fill="currentColor"/><ellipse cx="31" cy="22" rx="4" ry="1.8" fill="currentColor"/></svg>',
+  millennium:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 22Q24 4 44 22Q24 40 4 22z" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="24" cy="22" r="6" fill="currentColor"/><path d="M18 29q-1 8-7 10M26 29l3 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  chain:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="14" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="34" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="24" cy="34" r="8" fill="none" stroke="currentColor" stroke-width="2.6"/><text x="24" y="38" text-anchor="middle" font-size="10" font-weight="900" fill="currentColor">3</text></svg>',
+  solid:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 44 24 30l10 14" fill="currentColor" opacity=".35"/><rect x="15" y="4" width="18" height="26" rx="2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="3 2"/><path d="M15 12h18M15 20h18" stroke="currentColor" stroke-width="1" opacity=".6"/></svg>',
   domain:
     '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="24" cy="24" r="12" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><circle cx="24" cy="24" r="4" fill="currentColor"/></svg>',
-  allout:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l5 12 13 1-10 8 3 13-11-7-11 7 3-13L6 18l13-1z" fill="currentColor" opacity=".9"/><path d="M6 41 42 7" stroke="#0c0f1f" stroke-width="4"/><path d="M6 41 42 7" stroke="#e0102a" stroke-width="2"/></svg>',
-  impact:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l4 12 11-6-5 11 12 4-12 4 5 11-11-6-4 12-4-12-11 6 5-11-12-4 12-4-5-11 11 6z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>',
   destiny:
     '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="10" width="20" height="29" rx="3" fill="none" stroke="currentColor" stroke-width="2.6" transform="rotate(-10 23 24)"/><path d="M37 5l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="currentColor"/></svg>',
-  finalblow:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4"/><text x="24" y="30" text-anchor="middle" font-size="16" font-weight="900" font-style="italic" fill="currentColor">K.O.</text></svg>',
-  powerup:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4c3 8 12 12 12 24a12 12 0 0 1-24 0c0-6 3-9 5-12 1 4 3 6 5 6-2-6 0-12 2-18z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>',
-  beam: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="12" cy="24" r="8" fill="currentColor"/><path d="M18 18h26M18 30h26" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M21 24h23" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity=".55"/></svg>',
   random:
     '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="8" width="32" height="32" rx="7" fill="none" stroke="currentColor" stroke-width="2.6"/><g fill="currentColor"><circle cx="17" cy="17" r="3"/><circle cx="31" cy="17" r="3"/><circle cx="24" cy="24" r="3"/><circle cx="17" cy="31" r="3"/><circle cx="31" cy="31" r="3"/></g></svg>',
   menacing:
     '<svg viewBox="0 0 48 48" aria-hidden="true"><text class="gg" x="4" y="22" font-size="15" font-weight="900" fill="currentColor">ゴゴ</text><text class="gg g2" x="18" y="42" font-size="15" font-weight="900" fill="currentColor">ゴゴ</text></svg>',
-  rush: '<svg viewBox="0 0 48 48" aria-hidden="true"><g class="rs" fill="currentColor"><circle cx="14" cy="16" r="6"/><circle cx="32" cy="14" r="5"/><circle cx="24" cy="30" r="7"/><circle cx="38" cy="32" r="5"/></g></svg>',
   timestop:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="3"/><path class="hand" d="M24 24V11M24 24l8 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
-  freeze:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path class="tbc" d="M4 18h30l10 6-10 6H4z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>',
-  spotlight:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path class="sp" d="M24 4 10 44h28z" fill="currentColor" opacity=".35"/><rect x="17" y="18" width="14" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>',
-  radiant:
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><g class="rad" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M24 3v8M24 37v8M3 24h8M37 24h8M9 9l6 6M33 33l6 6M9 39l6-6M33 15l6-6"/></g><circle cx="24" cy="24" r="7" fill="currentColor"/></svg>'
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="3"/><path class="hand" d="M24 24V11M24 24l8 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'
 };
 const finaleStyle = () => {
   const v = S.g('finale_style', 'menacing');
   return v === 'random' || FINALE_T.some(x => x[0] === v) ? v : 'menacing';
 };
 const aceStyle = () => {
-  const v = S.g('ace_style', 'spotlight');
-  return v === 'random' || ACE_T.some(x => x[0] === v) ? v : 'spotlight';
+  const v = S.g('ace_style', 'solid');
+  return v === 'random' || ACE_T.some(x => x[0] === v) ? v : 'solid';
 };
 const aceCards = () => {
   const a = S.g('ace_cards', []);
@@ -4756,7 +4761,14 @@ const KX_KEY = (() => {
   const now = Date.now(),
     end = (k && +k.end) || 0;
   const active = !!(k && k.code && (!end || now < end));
-  return { code: active ? String(k.code) : '', kind: (k && k.kind) || '', end, active, name: (k && k.name) || '' };
+  return {
+    code: active ? String(k.code) : '',
+    kind: (k && k.kind) || '',
+    end,
+    active,
+    name: (k && k.name) || '',
+    live: !!(k && k.live)
+  };
 })();
 const PREMIUM =
   (document.querySelector('meta[name=kodex-edition]') || {}).content === 'premium' || KX_TRIAL.active || KX_KEY.active;
@@ -4792,7 +4804,7 @@ function skinPacks() {
 }
 /** Exclusive skins (app/premium-codes.json → "skins") that a redeemed code has unlocked on this device, now. */
 function skinExclusive() {
-  const cat = ((window.KX_CODES || {}).skins || []).filter(
+  const cat = ((typeof kxCodes === 'function' ? kxCodes() : window.KX_CODES || {}).skins || []).filter(
     x => x && x.id && safeImg(x.img) && SKIN_T.some(t => t[0] === x.type)
   );
   if (!cat.length) return [];
@@ -4806,7 +4818,15 @@ function skinExclusive() {
     if (g && (!g.end || now < g.end)) for (const id of g.skins || []) on.add(id);
   return cat
     .filter(x => on.has(x.id))
-    .map(x => ({ id: 'x:' + x.id, type: x.type, name: String(x.name || ''), img: x.img, pre: 1, exc: 1 }));
+    .map(x => ({
+      id: 'x:' + x.id,
+      type: x.type,
+      name: String(x.name || ''),
+      // a live skin's picture is kept on the device once unlocked (the Arena only takes pictures it is given)
+      img: (typeof kxLiveImg === 'function' && kxLiveImg(x)) || x.img,
+      pre: 1,
+      exc: 1
+    }));
 }
 function skinsOwn() {
   try {
@@ -13792,19 +13812,16 @@ mediaLoad().then(() => {
 <script id="kx-v57-late">/* ---------- KodeX 9.0 (loaded last: these replace earlier versions) ---------- */
 /* ===== showdowns: one set of styles for the winning blow and for Ace cards ===== */
 const SHOW_DESC = {
-  menacing: 'Rumbling ゴゴゴ letters around your card',
-  rush: 'A barrage of blows and RUSH! RUSH!',
-  timestop: 'Everything freezes in grey around your card',
-  freeze: 'Sepia freeze frame with TO BE CONTINUED',
-  domain: 'A void swallows the screen, a sigil turns behind your card',
-  allout: 'Red and black comic panels, cut-out title',
-  impact: 'Black-and-white impact frames on every hit',
-  destiny: 'One card flies from the deck in gold and turns over',
-  finalblow: 'Slow zoom, flash, then K.O.!',
-  powerup: 'A golden aura bursts, the ground shakes',
-  beam: 'Energy gathers, then a beam crosses the screen',
-  spotlight: 'A spotlight and a turning reveal',
-  radiant: 'Golden rays from behind your card',
+  menacing: 'ゴゴゴ letters, a purple aura and a throbbing screen',
+  timestop: 'A great clock locks, the world turns grey and cracks',
+  domain: 'A void swallows the screen, sigils turn, then it shatters',
+  destiny: 'A golden card flies from the Deck and turns over',
+  darkmagic: 'A circle of dark magic gathers shadows, then a violet blast',
+  burst: 'White light gathers, then a spiralling stream tears across',
+  shadow: 'Dark mist and red eyes; your card steps out of the dark',
+  millennium: 'A golden Eye opens, glyph rings turn, light pours out',
+  chain: 'Chain Link after Chain Link, then the whole chain breaks',
+  solid: 'A hologram of your card is projected and turns solid',
   random: 'A different one each time'
 };
 const showName = k => (k === 'random' ? 'Random' : (FINALE_T.find(x => x[0] === k) || ['', k])[1]);
@@ -26360,7 +26377,33 @@ window.cbSettings = cbSettings;
 const KX_B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ',
   KX_EPOCH = Date.UTC(2024, 0, 1),
   KX_DAY = 864e5;
-const kxCodes = () => window.KX_CODES || { pub: '', promos: [], revoked: [] };
+/** The codes: those built into the app (app/premium-codes.json), plus the live ones MEIOCG publishes with KodeX Control
+ *  (live/kodex-live.json, module live-feed): live promos and skins are added, live "drop" turns built-in promos off,
+ *  revoked keys add up. */
+const kxCodes = () => {
+  const b = window.KX_CODES || { pub: '', promos: [], revoked: [] },
+    l = window.KX_LIVE && window.KX_LIVE.data;
+  if (!l) return b;
+  const drop = new Set(Array.isArray(l.drop) ? l.drop : []),
+    promos = new Map(),
+    skins = new Map();
+  for (const x of b.promos || []) if (x && x.h && !drop.has(x.h)) promos.set(x.h, x);
+  for (const x of Array.isArray(l.promos) ? l.promos : [])
+    if (x && /^[0-9a-f]{64}$/.test(String(x.h))) promos.set(x.h, x);
+  for (const x of b.skins || []) if (x && x.id) skins.set(x.id, x);
+  for (const x of Array.isArray(l.skins) ? l.skins : []) if (x && x.id) skins.set(String(x.id), x);
+  return {
+    pub: b.pub,
+    promos: [...promos.values()],
+    skins: [...skins.values()],
+    revoked: [...new Set([...(b.revoked || []), ...(Array.isArray(l.revoked) ? l.revoked : [])])]
+  };
+};
+/** A promo code that only the live list has (it may not be known until the list has loaded). */
+const kxIsLivePromo = h =>
+  !!(window.KX_LIVE && window.KX_LIVE.data && (window.KX_LIVE.data.promos || []).some(x => x && x.h === h));
+/** Codes are only taken away once the live list has loaded on this start (offline, a live code keeps working). */
+const kxCanPrune = x => !x.live || !!(window.KX_LIVE && window.KX_LIVE.fresh);
 function kxUnb32(s) {
   let bits = 0,
     v = 0;
@@ -26458,7 +26501,7 @@ async function kxKeyCheck() {
     const live = new Set((kxCodes().promos || []).map(x => x.h)),
       now = Date.now(),
       had = kxSkinCodes(),
-      keep = had.filter(x => live.has(x.h) && (!x.end || now < x.end));
+      keep = had.filter(x => (live.has(x.h) || !kxCanPrune(x)) && (!x.end || now < x.end));
     if (keep.length !== had.length) {
       kxSkinCodesSave(keep);
       if (typeof skinsToArena === 'function') setTimeout(skinsToArena, 400);
@@ -26469,7 +26512,7 @@ async function kxKeyCheck() {
   try {
     if (KX_KEY.kind === 'promo') {
       const h = KX_KEY.code.replace(/^P:/, '');
-      ok = (kxCodes().promos || []).some(x => x.h === h && x.premium !== false);
+      ok = (kxCodes().promos || []).some(x => x.h === h && x.premium !== false) || !kxCanPrune(KX_KEY);
     } else ok = (await kxCodeRead(KX_KEY.code)).ok;
   } catch (e) {
     ok = false;
@@ -26524,7 +26567,7 @@ function kxRedeem() {
     if (skins.length) {
       const had = kxSkinCodes();
       if (!had.some(x => x.h === r.h)) {
-        had.push({ h: r.h, skins, end: r.skinDays ? now + r.skinDays * KX_DAY : 0, at: now });
+        had.push({ h: r.h, skins, end: r.skinDays ? now + r.skinDays * KX_DAY : 0, at: now, live: kxIsLivePromo(r.h) });
         if (!kxSkinCodesSave(had)) {
           msg.textContent = 'Could not save it (storage is full or blocked).';
           return;
@@ -26543,7 +26586,17 @@ function kxRedeem() {
       const better = !KX_KEY.active || (KX_KEY.end && (!end || end > KX_KEY.end));
       if (better) {
         try {
-          localStorage.setItem('kx_key', JSON.stringify({ code: r.code, kind: r.kind, end, at: now, v: 1 }));
+          localStorage.setItem(
+            'kx_key',
+            JSON.stringify({
+              code: r.code,
+              kind: r.kind,
+              end,
+              at: now,
+              v: 1,
+              live: r.kind === 'promo' && kxIsLivePromo(r.h)
+            })
+          );
           gotPrem = true;
         } catch (e) {
           msg.textContent = 'Could not save it (storage is full or blocked).';
@@ -26572,6 +26625,7 @@ function kxRedeem() {
     toast('Exclusive skin' + (sk.length === 1 ? '' : 's') + ' unlocked' + skEnd + ': ' + sk.join(', '), 4200);
     if (typeof skinsToArena === 'function') skinsToArena();
     if (typeof kxExclusiveRefresh === 'function') kxExclusiveRefresh();
+    if (typeof kxLiveSkinImgs === 'function') kxLiveSkinImgs();
   };
 }
 function kxCodeInfo() {
@@ -26804,12 +26858,33 @@ if (KX_IOS_APP || KX_STANDALONE) document.documentElement.classList.add('kx-ios-
   ];
   let i = 0;
   slot.classList.add('kx-house');
+  // ads published with KodeX Control (module live-and-decks) come first, then MEIOCG's own
+  const all = () =>
+    (typeof kxLiveAds === 'function' ? kxLiveAds('strip') : [])
+      .map(a => ({
+        t: a.title,
+        s: a.text || '',
+        b: a.cta || 'Open',
+        img: a.img && safeImg(a.img) ? a.img : '',
+        go: () =>
+          a.action === 'premium' && typeof openPremiumInfo === 'function'
+            ? openPremiumInfo()
+            : a.action === 'redeem'
+              ? kxRedeem()
+              : kxOpenUrl(a.url)
+      }))
+      .concat(ads);
   const draw = () => {
-    const a = ads[i % ads.length];
+    const list = all(),
+      a = list[i % list.length];
     slot.innerHTML = `<button type="button" class="kxh" aria-label="${esc(a.t)}: ${esc(a.s)}"><img src="${esc(
-      document.querySelector('link[rel=icon]') ? document.querySelector('link[rel=icon]').href : ''
+      a.img || (document.querySelector('link[rel=icon]') ? document.querySelector('link[rel=icon]').href : '')
     )}" alt=""><span><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span><i>${esc(a.b)}</i></button>`;
     slot.querySelector('.kxh').onclick = a.go;
+  };
+  window.kxHouseRefresh = () => {
+    i = 0;
+    draw();
   };
   draw();
   setInterval(() => {
@@ -27075,7 +27150,7 @@ function cbTurnsUi(c, box) {
    =================================================================================================================== */
 /** Every exclusive skin of the catalog (the ones marked hidden are only shown once unlocked). */
 const kxExcCatalog = () =>
-  ((window.KX_CODES || {}).skins || []).filter(x => x && x.id && safeImg(x.img) && SKIN_T.some(t => t[0] === x.type));
+  (kxCodes().skins || []).filter(x => x && x.id && safeImg(x.img) && SKIN_T.some(t => t[0] === x.type));
 /** When each unlocked exclusive skin ends: { id: end } (0: for good; the longest code wins). */
 function kxExcEnds() {
   const now = Date.now(),
@@ -27168,6 +27243,772 @@ function kxExclusiveRefresh() {
   };
 }
 setTimeout(skinsToArena, 900);
+</script><style id="kx-v82">/* KodeX 10.5 (v82): announcements, ads from KodeX Control, deck sort, the new showdowns */
+.kx-nb {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: #ff4d6a;
+  color: #fff;
+  font:
+    800 11px/20px system-ui,
+    sans-serif;
+  text-align: center;
+  box-shadow:
+    0 0 0 2px var(--bg, #0b1024),
+    0 2px 8px #0008;
+  pointer-events: none;
+}
+.ar-help {
+  position: relative;
+}
+.ar-help .kx-nb {
+  top: -2px;
+  right: -2px;
+  min-width: 16px;
+  height: 16px;
+  font-size: 9.5px;
+  line-height: 16px;
+}
+.kx-help.has-news {
+  animation: kxNewsGlow 1.6s ease-in-out infinite;
+  color: #ffd46b;
+}
+.kx-help.has-news::after {
+  border-color: #ffd46b;
+  animation-duration: 1.6s;
+}
+@keyframes kxNewsGlow {
+  0%,
+  100% {
+    box-shadow:
+      0 6px 18px #0008,
+      0 0 0 0 #ffd46b00;
+  }
+  50% {
+    box-shadow:
+      0 6px 18px #0008,
+      0 0 22px 6px #ffd46b99;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kx-help.has-news {
+    animation: none;
+  }
+}
+.kxn-sec {
+  margin: 4px 0 12px;
+}
+.kxn-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.kxn-hd b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.kxn-more {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font:
+    700 0.82rem system-ui,
+    sans-serif;
+  padding: 4px 6px;
+}
+.kxn-list {
+  display: grid;
+  gap: 6px;
+}
+.kxn-i {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+}
+.kxn-i.new {
+  border-color: #ffd46b88;
+  background: linear-gradient(90deg, #ffd46b14, transparent 60%), var(--panel);
+}
+.kxn-i img,
+.kxn-ic {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: #ffffff0d;
+  color: var(--accent);
+}
+.kxn-i span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.kxn-i b {
+  font-size: 0.92rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kxn-i small {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.kxn-i em {
+  flex: none;
+  font:
+    800 0.64rem system-ui,
+    sans-serif;
+  font-style: normal;
+  letter-spacing: 0.08em;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #ffd46b;
+  color: #1a1205;
+}
+.kxn-hero {
+  display: block;
+  width: 100%;
+  max-height: 46vh;
+  object-fit: cover;
+  border-radius: 12px;
+  margin: 4px 0 8px;
+}
+.kxn-body {
+  line-height: 1.5;
+  font-size: 0.95rem;
+}
+.kxn-body p {
+  margin: 0 0 10px;
+}
+.kxn-body a {
+  color: var(--accent);
+}
+.kxad {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid #f0b42955;
+  background: linear-gradient(120deg, #f0b42914, transparent 60%), var(--panel);
+  color: var(--text);
+  text-align: left;
+}
+.kxad img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.kxad span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.kxad small {
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.kxad b {
+  font-size: 0.95rem;
+}
+.kxad i {
+  font-style: normal;
+  font-size: 0.8rem;
+  color: var(--muted);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.kxad em {
+  flex: none;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 0.8rem;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #04101f;
+}
+.kxad-note {
+  text-align: center;
+}
+.kxs-opts {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 12px;
+}
+.kxs-o {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+}
+.kxs-o small {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+.kxs-o.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+}
+.kxs-keep {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+}
+.kxs-keep input {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.kxs-keep small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+.sh-darkmagic {
+  color: #d08bff;
+}
+.sh-burst {
+  color: #9fd8ff;
+}
+.sh-shadow {
+  color: #9a7bd6;
+}
+.sh-millennium {
+  color: #ffd46b;
+}
+.sh-chain {
+  color: #ffcf5a;
+}
+.sh-solid {
+  color: #7fe0ff;
+}
+.sh-destiny {
+  color: #ffe08a;
+}
+.sh-domain {
+  color: #b46bff;
+}
+</style><script id="kx-v82-late">/* ===================================================================================================================
+   KodeX 10.5 · module: live-and-decks
+   Blueprint: app/BLUEPRINT.md. KodeX is created by Castel Noleal, creator of MEIOCG (Meta Insider OCG).
+   - Live updates from MEIOCG: KodeX Control (control/index.html) publishes live/kodex-live.json on kodex.meiocg.org.
+     Every edition (web, Android, iPhone) reads it on start and every few minutes, so new promo codes, exclusive skins,
+     ads for the free edition and announcements reach everyone without an app update. The last copy is kept on the
+     device for offline use.
+   - Announcements: a count on the glowing help button; Help shows them (newest first), each with its picture and link.
+   - Ads from KodeX Control in the free edition: in the ad strip where no ad network fills it (web, iPhone), once a
+     day as a card ("pop" ads, every free edition), and in Help.
+   - Decks: Sort (by card type, Level/Rank, ATK, name or copies), once or kept sorted.
+   - Showdowns retired in 10.5: a saved choice of one becomes the one that replaced it.
+   =================================================================================================================== */
+IC.sort = '<path d="M7 4v16M3 16l4 4 4-4M14 6h7M14 12h5M14 18h3"/>';
+IC.bell = '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>';
+
+/* ---------- saved showdown choices (10.5) ---------- */
+(() => {
+  try {
+    for (const k of ['finale_style', 'ace_style']) {
+      const v = S.g(k, '');
+      if (SHOW_OLD[v]) S.s(k, SHOW_OLD[v]);
+    }
+    const o = S.g('sig_show', {});
+    if (o && typeof o === 'object' && Object.values(o).some(v => SHOW_OLD[v])) {
+      for (const k of Object.keys(o)) if (SHOW_OLD[o[k]]) o[k] = SHOW_OLD[o[k]];
+      S.s('sig_show', o);
+    }
+  } catch (e) {}
+})();
+
+/* ---------- the live list ---------- */
+const KX_LIVE_URLS = [
+  'https://kodex.meiocg.org/live/kodex-live.json',
+  'https://raw.githubusercontent.com/castelnoleal/Duel-Synapse-KodeX/main/live/kodex-live.json'
+];
+const KX_PLATFORM = window.CastelApp && window.CastelApp.platform !== 'ios' ? 'android' : KX_IOS_APP ? 'ios' : 'web';
+window.KX_LIVE = (() => {
+  let data = null;
+  try {
+    const c = JSON.parse(localStorage.getItem('kx_live') || 'null');
+    if (c && typeof c === 'object' && c.v === 1) data = c;
+  } catch (e) {}
+  return { data, fresh: false, at: 0 };
+})();
+const kxLiveOk = d => d && typeof d === 'object' && d.v === 1;
+/** Shown now: between its start and end dates, for this edition and this platform. */
+function kxLiveOn(x) {
+  if (!x || typeof x !== 'object') return false;
+  const now = Date.now(),
+    t = s => (s ? Date.parse(s) : NaN);
+  if (t(x.start) > now || t(x.end) <= now) return false;
+  if (x.who === 'free' && PREMIUM) return false;
+  if (x.who === 'premium' && !PREMIUM) return false;
+  if (Array.isArray(x.where) && x.where.length && !x.where.includes(KX_PLATFORM)) return false;
+  return true;
+}
+let kxLiveBusy = false;
+async function kxLiveFetch() {
+  if (kxLiveBusy || !navigator.onLine) return false;
+  kxLiveBusy = true;
+  try {
+    for (const u of KX_LIVE_URLS) {
+      try {
+        const r = await fetch(u + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' });
+        if (!r.ok) continue;
+        const d = await r.json();
+        if (!kxLiveOk(d)) continue;
+        const was = JSON.stringify(KX_LIVE.data || {});
+        KX_LIVE.data = d;
+        KX_LIVE.fresh = true;
+        KX_LIVE.at = Date.now();
+        try {
+          localStorage.setItem('kx_live', JSON.stringify(d));
+        } catch (e) {}
+        if (was !== JSON.stringify(d)) kxLiveChanged();
+        else kxLiveSkinImgs();
+        kxKeyCheck();
+        return true;
+      } catch (e) {}
+    }
+    return false;
+  } finally {
+    kxLiveBusy = false;
+  }
+}
+function kxLiveChanged() {
+  kxNewsBadge();
+  kxNewsNotify();
+  kxLiveSkinImgs();
+  if (typeof kxExclusiveRefresh === 'function') kxExclusiveRefresh();
+  if (typeof kxHouseRefresh === 'function') kxHouseRefresh();
+}
+setTimeout(kxLiveFetch, 1200);
+setInterval(
+  () => {
+    if (!document.hidden) kxLiveFetch();
+  },
+  10 * 60 * 1000
+);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && Date.now() - KX_LIVE.at > 2 * 60 * 1000) kxLiveFetch();
+});
+window.addEventListener('online', () => setTimeout(kxLiveFetch, 800));
+
+/* ---------- live skins: the picture of an unlocked skin is kept on the device ---------- */
+function kxLiveImgStore() {
+  try {
+    const o = JSON.parse(localStorage.getItem('kx_limg') || '{}');
+    return o && typeof o === 'object' ? o : {};
+  } catch (e) {
+    return {};
+  }
+}
+/** A live skin's picture as a data: URL once it is kept here ('' until then). */
+function kxLiveImg(x) {
+  if (!x || !/^https:/.test(String(x.img || ''))) return '';
+  const v = kxLiveImgStore()[x.img];
+  return typeof v === 'string' && v.startsWith('data:image/') ? v : '';
+}
+let kxLimgBusy = false;
+async function kxLiveSkinImgs() {
+  if (kxLimgBusy || !navigator.onLine) return;
+  kxLimgBusy = true;
+  try {
+    const on = new Set();
+    for (const g of kxSkinCodes()) if (!g.end || Date.now() < g.end) for (const id of g.skins) on.add(id);
+    const want = (kxCodes().skins || []).filter(x => on.has(x.id) && /^https:/.test(String(x.img || '')));
+    const store = kxLiveImgStore(),
+      keep = {};
+    let got = 0;
+    for (const x of want) {
+      if (store[x.img]) {
+        keep[x.img] = store[x.img];
+        continue;
+      }
+      try {
+        const r = await fetch(x.img, { cache: 'no-store' });
+        if (!r.ok) continue;
+        const b = await r.blob();
+        if (b.size > 350000 || !/^image\/(png|jpe?g|webp|gif)$/.test(b.type)) continue;
+        keep[x.img] = await new Promise((ok, no) => {
+          const fr = new FileReader();
+          fr.onload = () => ok(String(fr.result));
+          fr.onerror = no;
+          fr.readAsDataURL(b);
+        });
+        got++;
+      } catch (e) {}
+    }
+    try {
+      localStorage.setItem('kx_limg', JSON.stringify(keep));
+    } catch (e) {}
+    if (got) {
+      if (typeof skinsToArena === 'function') skinsToArena();
+      if (typeof kxExclusiveRefresh === 'function') kxExclusiveRefresh();
+    }
+  } finally {
+    kxLimgBusy = false;
+  }
+}
+setTimeout(kxLiveSkinImgs, 2500);
+
+/* ---------- links out ---------- */
+function kxOpenUrl(u) {
+  u = String(u || '');
+  if (!/^https?:\/\//.test(u)) return;
+  if (window.CastelApp && typeof CastelApp.openUrl === 'function') CastelApp.openUrl(u);
+  else window.open(u, '_blank', 'noopener');
+}
+/** Text from KodeX Control: plain text, blank lines are paragraphs, **bold**, and [a link](https://…). */
+function kxRich(t) {
+  return String(t || '')
+    .split(/\n{2,}/)
+    .map(
+      p =>
+        '<p>' +
+        esc(p)
+          .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+          .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" data-kxurl="$2">$1</a>')
+          .replace(/\n/g, '<br>') +
+        '</p>'
+    )
+    .join('');
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[data-kxurl]');
+  if (!a) return;
+  e.preventDefault();
+  kxOpenUrl(a.dataset.kxurl);
+});
+
+/* ---------- announcements ---------- */
+const kxNews = () =>
+  (KX_LIVE.data && Array.isArray(KX_LIVE.data.news) ? KX_LIVE.data.news : [])
+    .filter(x => x && x.id && x.title && kxLiveOn(x))
+    .sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || String(b.date || '').localeCompare(String(a.date || '')));
+const kxNewsRead = () => new Set(S.g('news_read', []));
+const kxNewsUnread = () => {
+  const r = kxNewsRead();
+  return kxNews().filter(x => !r.has(x.id));
+};
+function kxNewsBadge() {
+  const n = kxNewsUnread().length;
+  for (const id of ['bHelp', 'arHelp']) {
+    const b = $(id);
+    if (!b) continue;
+    let d = b.querySelector('.kx-nb');
+    if (!n) {
+      if (d) d.remove();
+      b.classList.remove('has-news');
+      continue;
+    }
+    if (!d) {
+      d = document.createElement('span');
+      d.className = 'kx-nb';
+      b.appendChild(d);
+    }
+    d.textContent = n > 9 ? '9+' : String(n);
+    b.classList.add('has-news');
+    b.setAttribute('aria-label', `Help and quick settings · ${n} new announcement${n === 1 ? '' : 's'}`);
+  }
+}
+/** A phone notification for an announcement marked so in KodeX Control, once, while KodeX is open. */
+function kxNewsNotify() {
+  const seen = new Set(S.g('news_pushed', [])),
+    fresh = kxNews().filter(x => x.push && !seen.has(x.id) && !kxNewsRead().has(x.id));
+  if (!fresh.length) return;
+  for (const x of fresh) seen.add(x.id);
+  S.s('news_pushed', [...seen].slice(-80));
+  const x = fresh[0],
+    body = String(x.body || '')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/\*\*/g, '')
+      .slice(0, 160);
+  try {
+    if (window.CastelApp && typeof CastelApp.notify === 'function') CastelApp.notify(x.title, body, 'kx-news');
+    else if ('Notification' in window && Notification.permission === 'granted')
+      new Notification(x.title, { body, icon: (document.querySelector('link[rel=icon]') || {}).href, tag: 'kx-news' });
+  } catch (e) {}
+}
+function kxNewsHtml(list) {
+  const r = kxNewsRead();
+  return list
+    .map(
+      x =>
+        `<button type="button" class="kxn-i${r.has(x.id) ? '' : ' new'}" data-news="${esc(x.id)}">${x.img && safeImg(x.img) ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : `<i class="kxn-ic">${ic('bell', 20)}</i>`}<span><b>${esc(x.title)}</b><small>${esc(x.date ? new Date(x.date).toLocaleDateString() : '')}${x.pin ? ' · pinned' : ''}</small></span>${r.has(x.id) ? '' : '<em>NEW</em>'}</button>`
+    )
+    .join('');
+}
+function kxNewsOpen(id) {
+  const x = kxNews().find(n => n.id === id);
+  if (!x) return;
+  const r = kxNewsRead();
+  r.add(x.id);
+  S.s('news_read', [...r].slice(-200));
+  kxNewsBadge();
+  const m = openModal(
+    `<div class="dk-hd"><h3>${esc(x.title)}</h3><button class="ibtn" data-close aria-label="Close">${ic('x')}</button></div>
+ ${x.img && safeImg(x.img) ? `<img class="kxn-hero" src="${esc(x.img)}" alt="">` : ''}
+ <p class="note">${esc(x.date ? new Date(x.date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '')} · MEIOCG</p>
+ <div class="kxn-body">${kxRich(x.body)}</div>
+ <div class="dact">${x.url ? `<button class="btn p" data-newsgo>${esc(x.cta || 'Open')}</button>` : ''}<button class="btn" data-close>Close</button></div>`,
+    'kxn-dlg',
+    'news'
+  );
+  const go = m.querySelector('[data-newsgo]');
+  if (go) go.onclick = () => kxOpenUrl(x.url);
+}
+function kxNewsAll() {
+  const list = kxNews();
+  const m = openModal(
+    `<div class="dk-hd"><h3>Announcements</h3><button class="ibtn" data-close aria-label="Close">${ic('x')}</button></div>
+ <div class="kxn-list">${list.length ? kxNewsHtml(list) : '<p class="note">No announcements right now.</p>'}</div>`,
+    'big',
+    'newsall'
+  );
+  m.addEventListener('click', e => {
+    const b = e.target.closest('[data-news]');
+    if (b) kxNewsOpen(b.dataset.news);
+  });
+}
+/* Help: the announcements first (and, in the free edition, an ad from MEIOCG) */
+function kxHelpLive() {
+  kxHelp();
+  const m = document.querySelector('.mdl .kh-dlg');
+  if (!m) return;
+  const list = kxNews(),
+    ad = PREMIUM ? null : kxLiveAds('help')[0];
+  let html = '';
+  if (list.length)
+    html += `<section class="kxn-sec"><div class="kxn-hd"><b>${ic('bell', 16)} Announcements</b>${list.length > 3 ? '<button type="button" class="kxn-more" data-newsall>See all</button>' : ''}</div><div class="kxn-list">${kxNewsHtml(list.slice(0, 3))}</div></section>`;
+  if (ad) html += kxAdCard(ad, 'help');
+  if (!html) return;
+  const s = m.querySelector('.kh-s');
+  (s || m.querySelector('.dk-hd')).insertAdjacentHTML('afterend', html);
+  m.addEventListener('click', e => {
+    const b = e.target.closest('[data-news]');
+    if (b) {
+      kxNewsOpen(b.dataset.news);
+      return;
+    }
+    if (e.target.closest('[data-newsall]')) kxNewsAll();
+  });
+  kxAdBind(m);
+}
+(function () {
+  for (const id of ['bHelp', 'arHelp']) {
+    const b = $(id);
+    if (b) b.onclick = kxHelpLive;
+  }
+  kxNewsBadge();
+})();
+
+/* ---------- ads from KodeX Control (free edition) ---------- */
+/** The ads for a place: 'strip' (the ad strip), 'pop' (a card once a day) or 'help'. */
+function kxLiveAds(place) {
+  if (PREMIUM || !KX_LIVE.data || !Array.isArray(KX_LIVE.data.ads)) return [];
+  return KX_LIVE.data.ads.filter(
+    a =>
+      a &&
+      a.id &&
+      a.title &&
+      kxLiveOn(a) &&
+      (place === 'pop' ? !!a.pop : place === 'strip' ? a.strip !== false : a.help !== false)
+  );
+}
+function kxAdCard(a, place) {
+  return `<button type="button" class="kxad kxad-${place}" data-kxad="${esc(a.id)}">${a.img && safeImg(a.img) ? `<img src="${esc(a.img)}" alt="" loading="lazy">` : ''}<span><small>From MEIOCG</small><b>${esc(a.title)}</b>${a.text ? `<i>${esc(a.text)}</i>` : ''}</span>${a.url ? `<em>${esc(a.cta || 'Open')}</em>` : ''}</button>`;
+}
+function kxAdBind(root) {
+  root.querySelectorAll('[data-kxad]').forEach(b => {
+    b.onclick = () => {
+      const a = (KX_LIVE.data.ads || []).find(x => x.id === b.dataset.kxad);
+      if (!a) return;
+      if (a.action === 'premium' && typeof openPremiumInfo === 'function') openPremiumInfo();
+      else if (a.action === 'redeem') kxRedeem();
+      else kxOpenUrl(a.url);
+    };
+  });
+}
+/* once a day: a "pop" ad as a card, a few seconds after KodeX opens */
+setTimeout(() => {
+  const a = kxLiveAds('pop'),
+    day = new Date().toISOString().slice(0, 10),
+    seen = S.g('ad_pop', {}) || {};
+  const pick = a.find(x => seen[x.id] !== day);
+  if (!pick || document.querySelector('.mdl')) return;
+  seen[pick.id] = day;
+  S.s('ad_pop', seen);
+  const m = openModal(
+    `<div class="dk-hd"><h3>${esc(pick.title)}</h3><button class="ibtn" data-close aria-label="Close">${ic('x')}</button></div>
+ ${pick.img && safeImg(pick.img) ? `<img class="kxn-hero" src="${esc(pick.img)}" alt="">` : ''}
+ ${pick.text ? `<div class="kxn-body">${kxRich(pick.text)}</div>` : ''}
+ <p class="note kxad-note">From MEIOCG · KodeX Premium has no ads</p>
+ <div class="dact"><button class="btn" data-close>Close</button>${pick.url || pick.action ? `<button class="btn p" data-kxad="${esc(pick.id)}">${esc(pick.cta || 'Open')}</button>` : ''}</div>`,
+    'kxn-dlg',
+    'adpop'
+  );
+  kxAdBind(m);
+}, 6000);
+
+/* ---------- decks: sort ---------- */
+const KX_SORTS = [
+  ['type', 'Card type', 'Monsters, then Spells, then Traps; Extra Deck by Fusion, Synchro, Xyz, Link'],
+  ['level', 'Level / Rank', 'Highest Level, Rank or Link Rating first'],
+  ['atk', 'ATK', 'Strongest monsters first'],
+  ['name', 'Name', 'A to Z'],
+  ['qty', 'Copies', 'Three-ofs first']
+];
+function kxSortInfo(c) {
+  const x = resolveDeckCard(c) || {},
+    t = String(x.type || c.type || '').toLowerCase(),
+    grp = /spell/.test(t)
+      ? 6
+      : /trap/.test(t)
+        ? 7
+        : /fusion/.test(t)
+          ? 2
+          : /synchro/.test(t)
+            ? 3
+            : /xyz/.test(t)
+              ? 4
+              : /link/.test(t)
+                ? 5
+                : /ritual/.test(t)
+                  ? 1
+                  : 0;
+  const mon = grp < 6;
+  return {
+    grp,
+    mon,
+    lv: mon ? +(x.lv || x.rk || x.lk || 0) : -1,
+    atk: mon ? (x.atk == null || x.atk < 0 ? -1 : +x.atk) : -2,
+    name: String(c.name || x.name || '').toLowerCase(),
+    qty: +c.qty || 1
+  };
+}
+function kxSortDeck(d, how) {
+  const info = new Map(d.cards.map(c => [c, kxSortInfo(c)])),
+    by = (a, b) => a.name.localeCompare(b.name);
+  const cmp = {
+    type: (a, b) => a.grp - b.grp || b.lv - a.lv || by(a, b),
+    level: (a, b) => b.lv - a.lv || a.grp - b.grp || by(a, b),
+    atk: (a, b) => b.atk - a.atk || by(a, b),
+    name: by,
+    qty: (a, b) => b.qty - a.qty || a.grp - b.grp || by(a, b)
+  }[how];
+  if (!cmp) return false;
+  const order = ['main', 'extra', 'side'],
+    before = d.cards.map(c => c.id + c.section).join();
+  d.cards = d.cards
+    .map((c, i) => [c, i])
+    .sort(
+      (p, q) =>
+        order.indexOf(p[0].section) - order.indexOf(q[0].section) || cmp(info.get(p[0]), info.get(q[0])) || p[1] - q[1]
+    )
+    .map(p => p[0]);
+  return before !== d.cards.map(c => c.id + c.section).join();
+}
+function kxSortDialog(id) {
+  const a = deckStore(),
+    d = a.find(x => String(x.id) === String(id));
+  if (!d) return;
+  const cur = d.sort || S.g('deck_sort', 'type');
+  const m = openModal(
+    `<div class="dk-hd"><h3>Sort cards</h3><button class="ibtn" data-close aria-label="Close">${ic('x')}</button></div>
+ <div class="kxs-opts" role="radiogroup" aria-label="Sort by">${KX_SORTS.map(([k, l, s]) => `<button type="button" role="radio" aria-checked="${k === cur}" class="kxs-o${k === cur ? ' on' : ''}" data-sortk="${k}"><b>${esc(l)}</b><small>${esc(s)}</small></button>`).join('')}</div>
+ <label class="kxs-keep"><input type="checkbox" id="kxsKeep"${d.sort ? ' checked' : ''}> <span>Keep this deck sorted<small>Cards you add go in their place</small></span></label>
+ <div class="dact"><button class="btn" data-close>Cancel</button><button class="btn p" data-sortgo>Sort</button></div>`,
+    '',
+    'sort'
+  );
+  let k = cur;
+  m.querySelectorAll('[data-sortk]').forEach(
+    b =>
+      (b.onclick = () => {
+        k = b.dataset.sortk;
+        m.querySelectorAll('[data-sortk]').forEach(x => {
+          x.classList.toggle('on', x === b);
+          x.setAttribute('aria-checked', String(x === b));
+        });
+      })
+  );
+  m.querySelector('[data-sortgo]').onclick = () => {
+    const a2 = deckStore(),
+      d2 = a2.find(x => String(x.id) === String(id));
+    if (!d2) return;
+    kxSortDeck(d2, k);
+    if (m.querySelector('#kxsKeep').checked) d2.sort = k;
+    else delete d2.sort;
+    S.s('deck_sort', k);
+    saveDecks(a2);
+    closeModal();
+    toast('Sorted by ' + KX_SORTS.find(x => x[0] === k)[1].toLowerCase());
+    showDeck(d2.id);
+  };
+}
+{
+  const sd = showDeck;
+  showDeck = function (deckId) {
+    // a deck kept sorted is sorted again before it shows (after cards were added or moved)
+    try {
+      const a = deckStore(),
+        d = a.find(x => String(x.id) === String(deckId));
+      if (d && d.sort && kxSortDeck(d, d.sort)) saveDecks(a);
+    } catch (e) {}
+    sd.apply(this, arguments);
+    const t = document.querySelector('#tb .dk-tools');
+    if (t && !t.querySelector('[data-sortdeck]')) {
+      const b = document.createElement('button');
+      b.className = 'dk-tl';
+      b.dataset.sortdeck = String(deckId);
+      b.innerHTML = `${ic('sort')}<span>Sort</span>`;
+      b.onclick = () => kxSortDialog(deckId);
+      const after = t.querySelector('[data-cardlist]');
+      if (after) after.after(b);
+      else t.prepend(b);
+    }
+  };
+}
 </script>
 </body>
 </html>
