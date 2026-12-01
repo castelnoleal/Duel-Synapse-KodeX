@@ -336,6 +336,49 @@ export default {
         });
       }
 
+      // KodeX for iPhone as a web app (app/index.html, its manifest, service worker and icons)
+      if (url.pathname === "/app" || url.pathname === "/control") return Response.redirect(new URL(url.pathname + "/" + url.search + url.hash, url).toString(), 301);
+      const appFile = url.pathname === "/app/" ? "app/index.html" : /^\/app\/(?:index\.html|manifest\.webmanifest|sw\.js|icons\/[a-z0-9-]+\.png)$/.test(url.pathname) ? url.pathname.slice(1) : "";
+      if (appFile) {
+        const ext = appFile.split(".").pop();
+        return withHeaders(await githubFile(appFile, env, ext === "png" ? 86400 : 120), {
+          "Content-Type": { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", webmanifest: "application/manifest+json", png: "image/png" }[ext],
+          "Cache-Control": ext === "png" ? "public, max-age=86400" : "public, max-age=120, stale-while-revalidate=600",
+          "X-Content-Type-Options": "nosniff",
+          ...(ext === "js" ? { "Service-Worker-Allowed": "/app/" } : {}),
+        });
+      }
+
+      // KodeX Control: the page MEIOCG publishes announcements, ads, codes and skins with (control/index.html)
+      if (url.pathname === "/control/" || url.pathname === "/control/index.html" || url.pathname === "/control/manifest.webmanifest") {
+        const file = url.pathname === "/control/" ? "control/index.html" : url.pathname.slice(1), html = file.endsWith(".html");
+        return withHeaders(await githubFile(file, env, 60), {
+          "Content-Type": html ? "text/html; charset=utf-8" : "application/manifest+json",
+          "Cache-Control": "no-cache",
+          "X-Content-Type-Options": "nosniff",
+          "X-Robots-Tag": "noindex, nofollow",
+          "Referrer-Policy": "no-referrer",
+        });
+      }
+
+      // The live list every KodeX reads (live/kodex-live.json) and its pictures (live/media/, live/skins/; their names
+      // never change once published)
+      if (url.pathname === "/live/kodex-live.json") {
+        return withHeaders(await githubFile("live/kodex-live.json", env, 45), {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "public, max-age=30",
+          "X-Content-Type-Options": "nosniff",
+        });
+      }
+      const livePic = url.pathname.match(/^\/live\/(media|skins)\/([a-z0-9_-]{1,80}\.(jpg|png|webp))$/);
+      if (livePic) {
+        return withHeaders(await githubFile(`live/${livePic[1]}/${livePic[2]}`, env, 2592000), {
+          "Content-Type": { jpg: "image/jpeg", png: "image/png", webp: "image/webp" }[livePic[3]],
+          "Cache-Control": "public, max-age=2592000, immutable",
+          "X-Content-Type-Options": "nosniff",
+        });
+      }
+
       if (url.pathname === "/meiocglogo.png") return withHeaders(await githubFile("meiocglogo.png", env, 86400));
       // Social share images for meiocg.org pages (deck pages, Why KodeX).
       const og = url.pathname.match(/^\/og\/([a-z0-9-]{1,60})\.png$/);
