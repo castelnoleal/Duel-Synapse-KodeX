@@ -43,10 +43,10 @@ computer. If a device is lost, revoke the token on GitHub.
 
 1. **Publish** makes one commit to `main` with `live/kodex-live.json` and any new pictures (`live/media/`,
    `live/skins/`).
-2. GitHub Pages serves them at `https://kodex.meiocg.org/live/…`. KodeX Control waits until the site shows the change,
-   usually within a minute or two.
+2. The KodeX Worker (`server/worker.js`, the site's origin) serves them at `https://kodex.meiocg.org/live/…` within a
+   minute. KodeX Control waits until the site shows the change.
 3. Every KodeX reads the live list when it opens, every 10 minutes while it is open, and when it comes back to the
-   screen. If the site is unreachable it falls back to raw.githubusercontent.com.
+   screen.
 4. KodeX keeps the last copy on the device, so it still works offline. A code that came from the live list is never
    taken away while the list can't load; it is only taken away once the list loads without it.
 
