@@ -1,8 +1,17 @@
 {
   "v": 1,
-  "updated": "2026-12-01T00:00:00Z",
+  "rev": 1,
+  "updated": "2026-12-01T20:03:13.932Z",
   "about": "KodeX live list. Edit it with KodeX Control (kodex.meiocg.org/control/). Every KodeX (web, Android, iPhone) reads it within minutes.",
-  "news": [],
+  "news": [
+    {
+      "id": "n-mx54iw4q2b3j",
+      "title": "Test",
+      "body": "Lezzgo",
+      "date": "2026-12-01",
+      "push": true
+    }
+  ],
   "ads": [],
   "promos": [],
   "skins": [],
