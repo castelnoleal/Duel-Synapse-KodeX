@@ -1994,6 +1994,8 @@ function applyQuiet(p) {
 function applyPacket(p) {
   const prev = S.packet;
   S.packet = p;
+  // a packet held back (a summoning method, an Ace showdown) lands now: the replay bar follows it
+  if (S.replay && S.mode === "replay" && $("#rbPos")) replayBarState();
   if (S.rec) recFeed(p);
   if (p.log && p.log.length) for (const l of p.log) addLog("Script: " + l, "sys");
   trackEvents(p);
