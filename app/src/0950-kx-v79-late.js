@@ -10,7 +10,33 @@
 const KX_B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ',
   KX_EPOCH = Date.UTC(2024, 0, 1),
   KX_DAY = 864e5;
-const kxCodes = () => window.KX_CODES || { pub: '', promos: [], revoked: [] };
+/** The codes: those built into the app (app/premium-codes.json), plus the live ones MEIOCG publishes with KodeX Control
+ *  (live/kodex-live.json, module live-feed): live promos and skins are added, live "drop" turns built-in promos off,
+ *  revoked keys add up. */
+const kxCodes = () => {
+  const b = window.KX_CODES || { pub: '', promos: [], revoked: [] },
+    l = window.KX_LIVE && window.KX_LIVE.data;
+  if (!l) return b;
+  const drop = new Set(Array.isArray(l.drop) ? l.drop : []),
+    promos = new Map(),
+    skins = new Map();
+  for (const x of b.promos || []) if (x && x.h && !drop.has(x.h)) promos.set(x.h, x);
+  for (const x of Array.isArray(l.promos) ? l.promos : [])
+    if (x && /^[0-9a-f]{64}$/.test(String(x.h))) promos.set(x.h, x);
+  for (const x of b.skins || []) if (x && x.id) skins.set(x.id, x);
+  for (const x of Array.isArray(l.skins) ? l.skins : []) if (x && x.id) skins.set(String(x.id), x);
+  return {
+    pub: b.pub,
+    promos: [...promos.values()],
+    skins: [...skins.values()],
+    revoked: [...new Set([...(b.revoked || []), ...(Array.isArray(l.revoked) ? l.revoked : [])])]
+  };
+};
+/** A promo code that only the live list has (it may not be known until the list has loaded). */
+const kxIsLivePromo = h =>
+  !!(window.KX_LIVE && window.KX_LIVE.data && (window.KX_LIVE.data.promos || []).some(x => x && x.h === h));
+/** Codes are only taken away once the live list has loaded on this start (offline, a live code keeps working). */
+const kxCanPrune = x => !x.live || !!(window.KX_LIVE && window.KX_LIVE.fresh);
 function kxUnb32(s) {
   let bits = 0,
     v = 0;
@@ -108,7 +134,7 @@ async function kxKeyCheck() {
     const live = new Set((kxCodes().promos || []).map(x => x.h)),
       now = Date.now(),
       had = kxSkinCodes(),
-      keep = had.filter(x => live.has(x.h) && (!x.end || now < x.end));
+      keep = had.filter(x => (live.has(x.h) || !kxCanPrune(x)) && (!x.end || now < x.end));
     if (keep.length !== had.length) {
       kxSkinCodesSave(keep);
       if (typeof skinsToArena === 'function') setTimeout(skinsToArena, 400);
@@ -119,7 +145,7 @@ async function kxKeyCheck() {
   try {
     if (KX_KEY.kind === 'promo') {
       const h = KX_KEY.code.replace(/^P:/, '');
-      ok = (kxCodes().promos || []).some(x => x.h === h && x.premium !== false);
+      ok = (kxCodes().promos || []).some(x => x.h === h && x.premium !== false) || !kxCanPrune(KX_KEY);
     } else ok = (await kxCodeRead(KX_KEY.code)).ok;
   } catch (e) {
     ok = false;
@@ -174,7 +200,7 @@ function kxRedeem() {
     if (skins.length) {
       const had = kxSkinCodes();
       if (!had.some(x => x.h === r.h)) {
-        had.push({ h: r.h, skins, end: r.skinDays ? now + r.skinDays * KX_DAY : 0, at: now });
+        had.push({ h: r.h, skins, end: r.skinDays ? now + r.skinDays * KX_DAY : 0, at: now, live: kxIsLivePromo(r.h) });
         if (!kxSkinCodesSave(had)) {
           msg.textContent = 'Could not save it (storage is full or blocked).';
           return;
@@ -193,7 +219,17 @@ function kxRedeem() {
       const better = !KX_KEY.active || (KX_KEY.end && (!end || end > KX_KEY.end));
       if (better) {
         try {
-          localStorage.setItem('kx_key', JSON.stringify({ code: r.code, kind: r.kind, end, at: now, v: 1 }));
+          localStorage.setItem(
+            'kx_key',
+            JSON.stringify({
+              code: r.code,
+              kind: r.kind,
+              end,
+              at: now,
+              v: 1,
+              live: r.kind === 'promo' && kxIsLivePromo(r.h)
+            })
+          );
           gotPrem = true;
         } catch (e) {
           msg.textContent = 'Could not save it (storage is full or blocked).';
@@ -222,6 +258,7 @@ function kxRedeem() {
     toast('Exclusive skin' + (sk.length === 1 ? '' : 's') + ' unlocked' + skEnd + ': ' + sk.join(', '), 4200);
     if (typeof skinsToArena === 'function') skinsToArena();
     if (typeof kxExclusiveRefresh === 'function') kxExclusiveRefresh();
+    if (typeof kxLiveSkinImgs === 'function') kxLiveSkinImgs();
   };
 }
 function kxCodeInfo() {

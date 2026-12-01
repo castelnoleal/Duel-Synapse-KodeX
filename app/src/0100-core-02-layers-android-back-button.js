@@ -52,7 +52,14 @@ const KX_KEY = (() => {
   const now = Date.now(),
     end = (k && +k.end) || 0;
   const active = !!(k && k.code && (!end || now < end));
-  return { code: active ? String(k.code) : '', kind: (k && k.kind) || '', end, active, name: (k && k.name) || '' };
+  return {
+    code: active ? String(k.code) : '',
+    kind: (k && k.kind) || '',
+    end,
+    active,
+    name: (k && k.name) || '',
+    live: !!(k && k.live)
+  };
 })();
 const PREMIUM =
   (document.querySelector('meta[name=kodex-edition]') || {}).content === 'premium' || KX_TRIAL.active || KX_KEY.active;
@@ -88,7 +95,7 @@ function skinPacks() {
 }
 /** Exclusive skins (app/premium-codes.json → "skins") that a redeemed code has unlocked on this device, now. */
 function skinExclusive() {
-  const cat = ((window.KX_CODES || {}).skins || []).filter(
+  const cat = ((typeof kxCodes === 'function' ? kxCodes() : window.KX_CODES || {}).skins || []).filter(
     x => x && x.id && safeImg(x.img) && SKIN_T.some(t => t[0] === x.type)
   );
   if (!cat.length) return [];
@@ -102,7 +109,15 @@ function skinExclusive() {
     if (g && (!g.end || now < g.end)) for (const id of g.skins || []) on.add(id);
   return cat
     .filter(x => on.has(x.id))
-    .map(x => ({ id: 'x:' + x.id, type: x.type, name: String(x.name || ''), img: x.img, pre: 1, exc: 1 }));
+    .map(x => ({
+      id: 'x:' + x.id,
+      type: x.type,
+      name: String(x.name || ''),
+      // a live skin's picture is kept on the device once unlocked (the Arena only takes pictures it is given)
+      img: (typeof kxLiveImg === 'function' && kxLiveImg(x)) || x.img,
+      pre: 1,
+      exc: 1
+    }));
 }
 function skinsOwn() {
   try {

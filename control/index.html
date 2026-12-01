@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1024">
+<title>KodeX Control</title>
+<link rel="icon" href="../app/icons/kodex-192.png">
+<link rel="apple-touch-icon" href="../app/icons/kodex-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root {
+  --bg: #0b1024; --bg2: #0e1430; --panel: #141b3a; --panel2: #1a2247; --line: #263063; --line2: #34408a;
+  --text: #eef1ff; --muted: #9aa4d0; --accent: #8d99ff; --acc2: #5a67f2; --gold: #f0b429; --ok: #46d39a; --bad: #ff5d73; --warn: #ffb547;
+  --r: 14px; --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+body { min-height: 100vh; padding-bottom: calc(76px + var(--sab)); }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); }
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: calc(10px + var(--sat)) 16px 10px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.logo { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, var(--acc2), #7a4fd6 60%, var(--gold)); font-weight: 900; font-size: 15px; letter-spacing: -.02em; }
+.top h1 { font-size: 17px; }
+.top small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top .sp { flex: 1; min-width: 0; }
+.pub { position: relative; border: 0; border-radius: 999px; padding: 9px 16px; background: var(--accent); color: #0b1024; font-weight: 800; cursor: pointer; }
+.pub:disabled { background: var(--panel2); color: var(--muted); cursor: default; }
+.pub b { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--gold); color: #1a1205; font-size: 11px; line-height: 20px; }
+.ib { width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.ib svg, .tab svg, .btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+main { max-width: 760px; margin: 0 auto; padding: 16px; }
+.hero { padding: 16px; border-radius: var(--r); background: linear-gradient(135deg, #1b2560, #20164a); border: 1px solid var(--line2); margin-bottom: 16px; }
+.hero h2 { font-size: 20px; margin-bottom: 6px; }
+.hero p { margin: 0; color: #cdd3f5; }
+.sec-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 12px; }
+.sec-h h2 { font-size: 19px; }
+.sec-h p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line2); border-radius: 12px; padding: 10px 14px; background: var(--panel2); cursor: pointer; font-weight: 700; white-space: nowrap; }
+.btn.p { background: var(--accent); border-color: var(--accent); color: #0b1024; }
+.btn.g { background: var(--gold); border-color: var(--gold); color: #1a1205; }
+.btn.d { background: transparent; border-color: #ff5d7366; color: var(--bad); }
+.btn.s { padding: 7px 11px; font-size: 13px; border-radius: 10px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.list { display: grid; gap: 10px; }
+.item { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line); }
+.item.chg { border-color: color-mix(in srgb, var(--gold) 60%, var(--line)); }
+.item .th { flex: none; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: var(--panel2); display: grid; place-items: center; color: var(--muted); }
+.item .th.sk { width: 44px; height: 64px; }
+.item .th.fl { width: 86px; height: 34px; }
+.item .bd { flex: 1; min-width: 0; }
+.item b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item .meta { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.item .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.chip { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; background: var(--panel2); color: var(--muted); margin-right: 4px; vertical-align: middle; }
+.chip.live { background: #46d39a22; color: var(--ok); }
+.chip.sched { background: #ffb54722; color: var(--warn); }
+.chip.end { background: #ff5d7322; color: var(--bad); }
+.chip.new { background: #f0b42933; color: var(--gold); }
+.chip.ro { background: #8d99ff22; color: var(--accent); }
+.empty { padding: 26px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line2); border-radius: var(--r); }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; gap: 2px; padding: 6px 8px calc(6px + var(--sab)); background: color-mix(in srgb, var(--bg2) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
+.tab { flex: 1; max-width: 130px; display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border: 0; border-radius: 12px; background: none; color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+.tab.on { color: var(--text); background: var(--panel); }
+.tab.on svg { color: var(--accent); }
+/* sheets */
+.sheet-bg { position: fixed; inset: 0; z-index: 40; background: #02040ccc; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 640px; max-height: 92vh; overflow: auto; background: var(--bg2); border: 1px solid var(--line2); border-radius: 20px 20px 0 0; padding: 16px 16px calc(16px + var(--sab)); animation: up .22s ease-out; }
+@media (min-width: 700px) { .sheet-bg { align-items: center; } .sheet { border-radius: 20px; } }
+@keyframes up { from { transform: translateY(30px); opacity: 0; } }
+.sheet-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.sheet-h h3 { font-size: 18px; }
+.f { display: grid; gap: 5px; margin-bottom: 12px; }
+.f > span { font-size: 13px; font-weight: 700; color: #c9cff3; }
+.f small { color: var(--muted); font-size: 12px; }
+.in { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line2); background: var(--panel); outline: none; }
+.in:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #8d99ff33; }
+textarea.in { min-height: 120px; resize: vertical; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.chk { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); margin-bottom: 8px; cursor: pointer; }
+.chk input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); flex: none; }
+.chk small { display: block; color: var(--muted); font-size: 12px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg label { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line2); background: var(--panel); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.seg input { accent-color: var(--accent); }
+.seg label:has(input:checked) { border-color: var(--accent); background: #8d99ff22; }
+.pic { display: flex; gap: 12px; align-items: center; }
+.pic img { width: 92px; height: 92px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line2); background: var(--panel); }
+.pic.sk img { width: 64px; height: 92px; }
+.pic.fl img { width: 160px; height: 60px; }
+.acts-b { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 8px; }
+.note { color: var(--muted); font-size: 13px; }
+.warn { padding: 10px 12px; border-radius: 12px; background: #ffb54714; border: 1px solid #ffb54755; color: #ffd9a0; font-size: 13px; margin-bottom: 12px; }
+.okbox { padding: 10px 12px; border-radius: 12px; background: #46d39a14; border: 1px solid #46d39a55; color: #b9f3db; font-size: 13px; margin-bottom: 12px; }
+.code { font: 600 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; padding: 10px 12px; border-radius: 12px; background: #070a1a; border: 1px solid var(--line); white-space: pre-wrap; }
+.steps { margin: 0 0 12px; padding-left: 20px; color: #cdd3f5; font-size: 14px; }
+.steps li { margin-bottom: 6px; }
+.prev { margin: 4px 0 14px; padding: 12px; border-radius: var(--r); background: #070a1a; border: 1px dashed var(--line2); }
+.prev > small { display: block; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+.pv-strip { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #141b3a; border: 1px solid #263063; }
+.pv-strip img { width: 38px; height: 38px; border-radius: 9px; object-fit: cover; }
+.pv-strip span { flex: 1; min-width: 0; }
+.pv-strip b { display: block; font-size: 13.5px; }
+.pv-strip i { display: block; font-style: normal; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-strip em { font-style: normal; font-weight: 800; font-size: 12px; padding: 6px 10px; border-radius: 999px; background: var(--gold); color: #1a1205; }
+.prog { display: grid; gap: 6px; margin: 8px 0; }
+.prog div { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.prog div::before { content: "•"; color: var(--muted); }
+.prog div.ok::before { content: "✓"; color: var(--ok); }
+.prog div.err::before { content: "✕"; color: var(--bad); }
+.toast { position: fixed; left: 50%; bottom: calc(86px + var(--sab)); transform: translateX(-50%); z-index: 60; padding: 10px 16px; border-radius: 999px; background: #eef1ff; color: #0b1024; font-weight: 700; font-size: 14px; box-shadow: 0 8px 30px #000a; max-width: 92vw; text-align: center; }
+.foot { text-align: center; color: var(--muted); font-size: 12px; margin: 26px 0 8px; }
+.hide { display: none !important; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">KX</div>
+  <div class="sp"><h1>KodeX Control</h1><small id="who">Not connected</small></div>
+  <button class="ib" id="bReload" title="Reload from GitHub" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+  <button class="pub" id="bPub" disabled>Publish</button>
+</header>
+<main id="main"></main>
+<nav class="tabs" id="tabs">
+  <button class="tab on" data-tab="news"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>News</button>
+  <button class="tab" data-tab="ads"><svg viewBox="0 0 24 24"><path d="M3 11v2a2 2 0 0 0 2 2h2l5 4V5L7 9H5a2 2 0 0 0-2 2z"/><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/></svg>Ads</button>
+  <button class="tab" data-tab="codes"><svg viewBox="0 0 24 24"><path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M14 5v14" stroke-dasharray="2 2"/></svg>Codes</button>
+  <button class="tab" data-tab="skins"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/></svg>Skins</button>
+  <button class="tab" data-tab="keys"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>Keys</button>
+</nav>
+<script>
+"use strict";
+/* KodeX Control: publish announcements, ads for the free edition, promo codes, exclusive skins and Premium keys to
+   every KodeX (web, Android, iPhone). It edits live/kodex-live.json in the GitHub repository; GitHub Pages serves it
+   at https://kodex.meiocg.org/live/kodex-live.json and the apps read it within minutes. The GitHub token (and the
+   Premium private key, if you load it) stay on this device. A project of Meta Insider OCG since 2023. */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const LS = { get(k, d) { try { const v = localStorage.getItem("kxc:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem("kxc:" + k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem("kxc:" + k); } catch {} } };
+const CFG = Object.assign({ owner: "castelnoleal", repo: "Duel-Synapse-KodeX", branch: "main", site: "https://kodex.meiocg.org" }, LS.get("cfg", {}));
+const LIVE_PATH = "live/kodex-live.json", BUILTIN_PATH = "app/premium-codes.json";
+const PLATFORMS = [["web", "Web"], ["android", "Android"], ["ios", "iPhone"]];
+let token = LS.get("token", ""), doc = null, orig = "", rev0 = 0, builtin = { promos: [], skins: [] }, tab = "news", busy = false;
+const uploads = new Map();      // repo path → { b64, url } waiting for Publish
+const previews = new Map();     // public URL → local preview (object URL) until it is published
+const codesKnown = LS.get("codes", {}); // promo hash → the code itself (kept on this device only)
+
+function toast(t, ms = 2600) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), ms); }
+const uid = (p) => p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const today = () => new Date().toISOString().slice(0, 10);
+const fmtD = (s) => { if (!s) return ""; const d = new Date(s); return isNaN(d) ? s : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); };
+const img = (u) => previews.get(u) || u || "";
+function state(x) { const n = Date.now(); if (x.start && Date.parse(x.start) > n) return ["sched", "Starts " + fmtD(x.start)]; if (x.end && Date.parse(x.end) <= n) return ["end", "Ended"]; return ["live", "Live"]; }
+const changed = () => doc && JSON.stringify(doc) !== orig;
+const pendingCount = () => { if (!doc) return 0; const o = JSON.parse(orig); let n = 0; for (const k of ["news", "ads", "promos", "skins", "drop", "revoked"]) n += diffCount(o[k] || [], doc[k] || []); return n; };
+function diffCount(a, b) { const s = (x) => JSON.stringify(x); const A = new Set(a.map(s)), B = new Set(b.map(s)); let n = 0; for (const x of B) if (!A.has(x)) n++; for (const x of A) if (!B.has(x)) n++; return n; }
+function syncBar() { const n = pendingCount(), b = $("#bPub"); b.disabled = !n || busy; b.innerHTML = "Publish" + (n ? `<b>${n}</b>` : ""); }
+
+/* ---------- GitHub ---------- */
+async function gh(path, { method = "GET", body } = {}) {
+  const r = await fetch("https://api.github.com" + path, { method, headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
+  if (!r.ok) { let m = ""; try { m = (await r.json()).message || ""; } catch {} const e = new Error(m || "GitHub said " + r.status); e.status = r.status; throw e; }
+  return r.status === 204 ? null : r.json();
+}
+const repo = () => `/repos/${CFG.owner}/${CFG.repo}`;
+const b64ToText = (b) => new TextDecoder().decode(Uint8Array.from(atob(String(b).replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+const textToB64 = (t) => { const u = new TextEncoder().encode(t); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+async function readFile(path) {
+  try { const f = await gh(`${repo()}/contents/${path}?ref=${encodeURIComponent(CFG.branch)}`); return f.content ? b64ToText(f.content) : b64ToText((await gh(`${repo()}/git/blobs/${f.sha}`)).content); }
+  catch (e) { if (e.status === 404) return null; throw e; }
+}
+const blank = () => ({ v: 1, rev: 0, updated: "", about: "KodeX live list. Edit it with KodeX Control (kodex.meiocg.org/control/). Every KodeX (web, Android, iPhone) reads it within minutes.", news: [], ads: [], promos: [], skins: [], drop: [], revoked: [] });
+async function load() {
+  busy = true; $("#who").textContent = "Loading…";
+  try {
+    const me = await gh("/user").catch(() => null);
+    const t = await readFile(LIVE_PATH), d = t ? JSON.parse(t) : blank();
+    doc = Object.assign(blank(), d); for (const k of ["news", "ads", "promos", "skins", "drop", "revoked"]) if (!Array.isArray(doc[k])) doc[k] = [];
+    orig = JSON.stringify(doc); rev0 = doc.rev || 0;
+    try { const b = JSON.parse((await readFile(BUILTIN_PATH)) || "{}"); builtin = { promos: b.promos || [], skins: b.skins || [] }; } catch { builtin = { promos: [], skins: [] }; }
+    uploads.clear();
+    $("#who").textContent = (me ? "@" + me.login + " · " : "") + CFG.owner + "/" + CFG.repo + (doc.updated ? " · updated " + fmtD(doc.updated) : "");
+  } catch (e) {
+    $("#who").textContent = "Not connected";
+    doc = null;
+    if (e.status === 401) { token = ""; LS.del("token"); toast("That token doesn't work. Connect again."); }
+    else toast("Couldn't load: " + e.message, 4000);
+  } finally { busy = false; render(); }
+}
+/** One commit with the live list and every new picture. */
+async function commit(files, message) {
+  const ref = await gh(`${repo()}/git/ref/heads/${encodeURIComponent(CFG.branch)}`), head = ref.object.sha;
+  const base = await gh(`${repo()}/git/commits/${head}`);
+  const tree = [];
+  for (const f of files) { const b = await gh(`${repo()}/git/blobs`, { method: "POST", body: { content: f.b64, encoding: "base64" } }); tree.push({ path: f.path, mode: "100644", type: "blob", sha: b.sha }); }
+  const t = await gh(`${repo()}/git/trees`, { method: "POST", body: { base_tree: base.tree.sha, tree } });
+  const c = await gh(`${repo()}/git/commits`, { method: "POST", body: { message, tree: t.sha, parents: [head] } });
+  await gh(`${repo()}/git/refs/heads/${encodeURIComponent(CFG.branch)}`, { method: "PATCH", body: { sha: c.sha } });
+  return c.sha;
+}
+
+/* ---------- pictures: shrunk here, uploaded with the next Publish ---------- */
+async function pickImage(file, { w = 1200, h = 1200, max = 330000, cover = false } = {}) {
+  const url = URL.createObjectURL(file), im = new Image(); im.src = url; await im.decode();
+  let W = im.naturalWidth, H = im.naturalHeight, sx = 0, sy = 0, sw = W, sh = H;
+  if (cover) { const r = w / h; if (W / H > r) { sw = H * r; sx = (W - sw) / 2; } else { sh = W / r; sy = (H - sh) / 2; } W = w; H = h; }
+  else { const k = Math.min(1, w / W, h / H); W = Math.round(W * k); H = Math.round(H * k); }
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.getContext("2d").drawImage(im, sx, sy, sw, sh, 0, 0, W, H);
+  let q = .88, data = cv.toDataURL("image/jpeg", q);
+  while (data.length * .75 > max && q > .4) { q -= .07; data = cv.toDataURL("image/jpeg", q); }
+  URL.revokeObjectURL(url);
+  return data;
+}
+function stage(folder, name, dataUrl) {
+  const file = `${name}-${Date.now().toString(36)}.jpg`, path = `live/${folder}/${file}`, pub = `${CFG.site}/${path}`;
+  uploads.set(path, { b64: dataUrl.split(",")[1], url: pub });
+  previews.set(pub, dataUrl);
+  return pub;
+}
+
+/* ---------- screens ---------- */
+const SVG = { plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', img: "🖼", bell: "🔔" };
+function render() {
+  const m = $("#main");
+  $$(".tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  syncBar();
+  if (!token) { m.innerHTML = setupHtml(); bindSetup(); return; }
+  if (!doc) { m.innerHTML = `<div class="empty">${busy ? "Loading…" : 'Couldn\'t load the live list. <br><br><button class="btn" id="retry">Try again</button> <button class="btn" id="relog">Use another token</button>'}</div>`; const r = $("#retry"); if (r) r.onclick = load; const l = $("#relog"); if (l) l.onclick = () => { token = ""; LS.del("token"); render(); }; return; }
+  m.innerHTML = { news: newsHtml, ads: adsHtml, codes: codesHtml, skins: skinsHtml, keys: keysHtml }[tab]() + `<p class="foot">KodeX Control · A project of Meta Insider OCG since 2023<br>Published changes reach every KodeX within about 10 minutes (at once when it is opened).</p>`;
+  ({ news: bindNews, ads: bindAds, codes: bindCodes, skins: bindSkins, keys: bindKeys })[tab]();
+}
+function setupHtml() {
+  return `<div class="hero"><h2>Connect KodeX Control</h2><p>KodeX Control publishes announcements, ads, promo codes, exclusive skins and Premium keys to every KodeX: the web version, the Android app and the iPhone app. It saves them to the KodeX repository on GitHub, and they reach everyone within minutes.</p></div>
+  <ol class="steps"><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub › New fine-grained token</a>.</li>
+  <li>Name it <b>KodeX Control</b>, choose an expiry, and under <b>Repository access</b> pick <b>Only select repositories</b> › <b>${esc(CFG.owner)}/${esc(CFG.repo)}</b>.</li>
+  <li>Under <b>Permissions › Repository permissions</b> set <b>Contents</b> to <b>Read and write</b>. Nothing else.</li>
+  <li>Generate the token, copy it and paste it here.</li></ol>
+  <label class="f"><span>GitHub token</span><input class="in" id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the token"><small>It stays on this device only. Anyone with it can change the live list, so keep this app locked.</small></label>
+  <details class="f"><summary class="note">Repository (advanced)</summary><div class="row" style="margin-top:8px"><input class="in" id="cOwner" value="${esc(CFG.owner)}" aria-label="Owner"><input class="in" id="cRepo" value="${esc(CFG.repo)}" aria-label="Repository"></div><div class="row" style="margin-top:8px"><input class="in" id="cBranch" value="${esc(CFG.branch)}" aria-label="Branch"><input class="in" id="cSite" value="${esc(CFG.site)}" aria-label="Site"></div></details>
+  <div class="acts-b"><button class="btn p" id="connect">Connect</button></div>`;
+}
+function bindSetup() {
+  $("#connect").onclick = async () => {
+    const t = $("#tok").value.trim(); if (!t) { toast("Paste the token first"); return; }
+    Object.assign(CFG, { owner: $("#cOwner").value.trim() || CFG.owner, repo: $("#cRepo").value.trim() || CFG.repo, branch: $("#cBranch").value.trim() || CFG.branch, site: ($("#cSite").value.trim() || CFG.site).replace(/\/$/, "") });
+    LS.set("cfg", CFG); token = t; LS.set("token", t); await load(); if (doc) toast("Connected");
+  };
+}
+function listHead(title, sub, add) { return `<div class="sec-h"><div><h2>${title}</h2><p>${sub}</p></div>${add ? `<button class="btn p" id="add">${SVG.plus}${add}</button>` : ""}</div>`; }
+const whereTxt = (x) => (Array.isArray(x.where) && x.where.length ? x.where.map((w) => (PLATFORMS.find((p) => p[0] === w) || [0, w])[1]).join(", ") : "All platforms");
+const whoTxt = (x) => ({ free: "Free edition", premium: "Premium only" }[x.who] || "Everyone");
+const isNew = (k, x) => !JSON.parse(orig)[k].some((o) => JSON.stringify(o) === JSON.stringify(x));
+
+/* announcements */
+function newsHtml() {
+  const L = [...doc.news].sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || String(b.date).localeCompare(String(a.date)));
+  return listHead("Announcements", "Shown in Help, with a count on the glowing help button", "New") + (L.length ? `<div class="list">${L.map((x) => { const [c, t] = state(x); return `<div class="item${isNew("news", x) ? " chg" : ""}">${x.img ? `<img class="th" src="${esc(img(x.img))}" alt="">` : `<div class="th">${SVG.bell}</div>`}<div class="bd"><b>${esc(x.title)}</b><div class="meta"><span class="chip ${c}">${t}</span>${isNew("news", x) ? '<span class="chip new">Not published</span>' : ""}${x.pin ? '<span class="chip">Pinned</span>' : ""}${x.push ? '<span class="chip">Notification</span>' : ""}${fmtD(x.date)} · ${whoTxt(x)} · ${whereTxt(x)}</div><div class="acts"><button class="btn s" data-edit="${esc(x.id)}">Edit</button><button class="btn s d" data-del="${esc(x.id)}">Delete</button></div></div></div>`; }).join("")}</div>` : `<div class="empty">No announcements yet. Tap <b>New</b> to write one.</div>`);
+}
+function bindNews() { $("#add").onclick = () => editNews(); bindRows("news", editNews); }
+function bindRows(k, edit, idk = "id") {
+  $$("[data-edit]").forEach((b) => (b.onclick = () => edit(doc[k].find((x) => x[idk] === b.dataset.edit))));
+  $$("[data-del]").forEach((b) => (b.onclick = () => { if (!confirm("Delete it? It disappears from KodeX after you Publish.")) return; doc[k] = doc[k].filter((x) => x[idk] !== b.dataset.del); render(); }));
+}
+function targetFields(x) {
+  const w = Array.isArray(x.where) ? x.where : [];
+  return `<div class="f"><span>Who sees it</span><div class="seg">${[["", "Everyone"], ["free", "Free edition"], ["premium", "Premium"]].map(([k, l]) => `<label><input type="radio" name="who" value="${k}"${(x.who || "") === k ? " checked" : ""}>${l}</label>`).join("")}</div></div>
+  <div class="f"><span>Where</span><div class="seg">${PLATFORMS.map(([k, l]) => `<label><input type="checkbox" name="where" value="${k}"${!w.length || w.includes(k) ? " checked" : ""}>${l}</label>`).join("")}</div></div>
+  <div class="row"><label class="f"><span>Starts</span><input class="in" type="date" id="fStart" value="${esc((x.start || "").slice(0, 10))}"><small>Empty: now</small></label><label class="f"><span>Ends</span><input class="in" type="date" id="fEnd" value="${esc((x.end || "").slice(0, 10))}"><small>Empty: no end</small></label></div>`;
+}
+function readTarget(o) {
+  const who = ($("input[name=who]:checked") || {}).value || ""; if (who) o.who = who; else delete o.who;
+  const w = $$("input[name=where]:checked").map((i) => i.value); if (w.length && w.length < PLATFORMS.length) o.where = w; else delete o.where;
+  const s = $("#fStart").value, e = $("#fEnd").value; if (s) o.start = s + "T00:00:00"; else delete o.start; if (e) o.end = e + "T23:59:59"; else delete o.end;
+  if (o.start && o.end && Date.parse(o.end) < Date.parse(o.start)) throw new Error("It ends before it starts.");
+}
+function sheet(html) {
+  const bg = document.createElement("div"); bg.className = "sheet-bg"; bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.append(bg); bg.addEventListener("click", (e) => { if (e.target === bg || e.target.closest("[data-x]")) bg.remove(); });
+  return bg;
+}
+function picField(id, url, cls = "") { return `<div class="f"><span>Picture</span><div class="pic ${cls}"><img id="${id}Img" src="${esc(img(url) || "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==")}" alt=""><div><input type="file" accept="image/*" id="${id}File" hidden><button type="button" class="btn s" id="${id}Pick">Choose a picture</button> ${url ? `<button type="button" class="btn s d" id="${id}Clear">Remove</button>` : ""}<br><small class="note">Shrunk here; uploaded when you Publish</small></div></div></div>`; }
+function bindPic(id, holder, folder, name, opts) {
+  $("#" + id + "Pick").onclick = () => $("#" + id + "File").click();
+  $("#" + id + "File").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { const d = await pickImage(f, opts); holder.img = stage(folder, name(), d); $("#" + id + "Img").src = d; holder.onchange && holder.onchange(); } catch (er) { toast("That picture didn't open"); } };
+  const c = $("#" + id + "Clear"); if (c) c.onclick = () => { holder.img = ""; $("#" + id + "Img").src = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="; holder.onchange && holder.onchange(); };
+}
+function editNews(x) {
+  const o = x ? { ...x } : { id: uid("n"), title: "", body: "", date: today() }, hold = { img: o.img || "" };
+  const s = sheet(`<div class="sheet-h"><h3>${x ? "Edit announcement" : "New announcement"}</h3><button class="ib" data-x aria-label="Close">✕</button></div>
+  <label class="f"><span>Title</span><input class="in" id="fTitle" maxlength="90" value="${esc(o.title)}" placeholder="KodeX 10.5 is here"></label>
+  <label class="f"><span>Message</span><textarea class="in" id="fBody" maxlength="3000" placeholder="What's new…">${esc(o.body)}</textarea><small>Blank line = new paragraph · **bold** · [link text](https://…)</small></label>
+  ${picField("n", hold.img)}
+  <div class="row"><label class="f"><span>Button link (optional)</span><input class="in" id="fUrl" type="url" value="${esc(o.url || "")}" placeholder="https://meiocg.org/…"></label><label class="f"><span>Button text</span><input class="in" id="fCta" maxlength="24" value="${esc(o.cta || "")}" placeholder="Read more"></label></div>
+  <label class="f"><span>Date shown</span><input class="in" type="date" id="fDate" value="${esc((o.date || today()).slice(0, 10))}"></label>
+  ${targetFields(o)}
+  <label class="chk"><input type="checkbox" id="fPin"${o.pin ? " checked" : ""}><span>Pin to the top</span></label>
+  <label class="chk"><input type="checkbox" id="fPush"${o.push ? " checked" : ""}><span>Also send a phone notification<small>Shown once to each user when KodeX picks it up (while it's open)</small></span></label>
+  <div class="acts-b"><button class="btn" data-x>Cancel</button><button class="btn p" id="save">Save</button></div>`);
+  bindPic("n", hold, "media", () => "news", { w: 1200, h: 900 });
+  $("#save", s).onclick = () => {
+    try {
+      o.title = $("#fTitle").value.trim(); o.body = $("#fBody").value.trim(); if (!o.title) throw new Error("Give it a title.");
+      const u = $("#fUrl").value.trim(); if (u && !/^https?:\/\//.test(u)) throw new Error("The link must start with https://"); if (u) { o.url = u; o.cta = $("#fCta").value.trim() || "Open"; } else { delete o.url; delete o.cta; }
+      o.date = $("#fDate").value || today(); if (hold.img) o.img = hold.img; else delete o.img;
+      if ($("#fPin").checked) o.pin = true; else delete o.pin; if ($("#fPush").checked) o.push = true; else delete o.push;
+      readTarget(o);
+      const i = doc.news.findIndex((n) => n.id === o.id); if (i >= 0) doc.news[i] = o; else doc.news.push(o);
+      s.remove(); render(); toast("Saved · Publish to send it");
+    } catch (e) { toast(e.message); }
+  };
+}
+
+/* ads */
+function adsHtml() {
+  return listHead("Ads", "For the free edition: the ad strip (web and iPhone), Help, and a once-a-day card", "New") + `<div class="warn">KodeX Premium never shows these. On Android, the ad network keeps the strip; your ads show there in Help and as the once-a-day card.</div>` + (doc.ads.length ? `<div class="list">${doc.ads.map((x) => { const [c, t] = state(x); const places = [x.strip !== false ? "Ad strip" : "", x.help !== false ? "Help" : "", x.pop ? "Once-a-day card" : ""].filter(Boolean).join(", "); return `<div class="item${isNew("ads", x) ? " chg" : ""}">${x.img ? `<img class="th" src="${esc(img(x.img))}" alt="">` : `<div class="th">📣</div>`}<div class="bd"><b>${esc(x.title)}</b><div class="meta"><span class="chip ${c}">${t}</span>${isNew("ads", x) ? '<span class="chip new">Not published</span>' : ""}${esc(places || "Nowhere")} · ${whereTxt(x)}${x.end ? " · until " + fmtD(x.end) : ""}</div><div class="acts"><button class="btn s" data-edit="${esc(x.id)}">Edit</button><button class="btn s d" data-del="${esc(x.id)}">Delete</button></div></div></div>`; }).join("")}</div>` : `<div class="empty">No ads yet. Tap <b>New</b> to add one.</div>`);
+}
+function bindAds() { $("#add").onclick = () => editAd(); bindRows("ads", editAd); }
+function editAd(x) {
+  const o = x ? { ...x } : { id: uid("a"), title: "", text: "", cta: "" }, hold = { img: o.img || "" };
+  const s = sheet(`<div class="sheet-h"><h3>${x ? "Edit ad" : "New ad"}</h3><button class="ib" data-x aria-label="Close">✕</button></div>
+  <div class="prev"><small>Preview · ad strip</small><div class="pv-strip" id="pv"></div></div>
+  <label class="f"><span>Title</span><input class="in" id="fTitle" maxlength="48" value="${esc(o.title)}" placeholder="MEIOCG Regional Cup"></label>
+  <label class="f"><span>Text</span><textarea class="in" id="fText" maxlength="600" style="min-height:80px" placeholder="One line in the strip; the whole text on the card">${esc(o.text)}</textarea></label>
+  ${picField("a", hold.img)}
+  <div class="f"><span>When tapped</span><div class="seg">${[["url", "Open a link"], ["premium", "KodeX Premium page"], ["redeem", "Redeem a code"]].map(([k, l]) => `<label><input type="radio" name="act" value="${k}"${(o.action || "url") === k ? " checked" : ""}>${l}</label>`).join("")}</div></div>
+  <div class="row"><label class="f"><span>Link</span><input class="in" id="fUrl" type="url" value="${esc(o.url || "")}" placeholder="https://…"></label><label class="f"><span>Button text</span><input class="in" id="fCta" maxlength="18" value="${esc(o.cta || "")}" placeholder="Open"></label></div>
+  <div class="f"><span>Where it shows</span>
+  <label class="chk"><input type="checkbox" id="pStrip"${o.strip !== false ? " checked" : ""}><span>Ad strip<small>Rotates with MEIOCG's own banners at the top (web and iPhone)</small></span></label>
+  <label class="chk"><input type="checkbox" id="pHelp"${o.help !== false ? " checked" : ""}><span>Help<small>At the top of Help &amp; quick settings</small></span></label>
+  <label class="chk"><input type="checkbox" id="pPop"${o.pop ? " checked" : ""}><span>Once-a-day card<small>Opens a few seconds after KodeX starts, once a day per person (every free edition, Android too)</small></span></label></div>
+  ${targetFields(Object.assign({ who: "free" }, o))}
+  <div class="acts-b"><button class="btn" data-x>Cancel</button><button class="btn p" id="save">Save</button></div>`);
+  const pv = () => { $("#pv").innerHTML = `<img src="${esc(img(hold.img) || "../app/icons/kodex-192.png")}" alt=""><span><b>${esc($("#fTitle").value || "Title")}</b><i>${esc($("#fText").value || "Text")}</i></span><em>${esc($("#fCta").value || "Open")}</em>`; };
+  hold.onchange = pv; ["#fTitle", "#fText", "#fCta"].forEach((k) => ($(k).oninput = pv)); pv();
+  bindPic("a", hold, "media", () => "ad", { w: 1200, h: 1200 });
+  $("#save", s).onclick = () => {
+    try {
+      o.title = $("#fTitle").value.trim(); if (!o.title) throw new Error("Give it a title.");
+      o.text = $("#fText").value.trim(); o.cta = $("#fCta").value.trim() || "Open";
+      const act = $("input[name=act]:checked").value, u = $("#fUrl").value.trim();
+      if (act === "url") { if (!/^https?:\/\//.test(u)) throw new Error("Add the link (https://…)"); o.url = u; delete o.action; } else { o.action = act; if (u) o.url = u; else delete o.url; }
+      if (hold.img) o.img = hold.img; else delete o.img;
+      if ($("#pStrip").checked) delete o.strip; else o.strip = false;
+      if ($("#pHelp").checked) delete o.help; else o.help = false;
+      if ($("#pPop").checked) o.pop = true; else delete o.pop;
+      readTarget(o); if (o.who === "premium") throw new Error("Ads only show in the free edition.");
+      const i = doc.ads.findIndex((n) => n.id === o.id); if (i >= 0) doc.ads[i] = o; else doc.ads.push(o);
+      s.remove(); render(); toast("Saved · Publish to send it");
+    } catch (e) { toast(e.message); }
+  };
+}
+
+/* promo codes */
+const normPromo = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+async function promoHash(code) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("kodex-promo|" + normPromo(code))))].map((x) => x.toString(16).padStart(2, "0")).join(""); }
+const allSkins = () => { const m = new Map(); for (const s of builtin.skins) m.set(s.id, { ...s, builtin: 1 }); for (const s of doc.skins) m.set(s.id, s); return [...m.values()]; };
+function promoTxt(p) {
+  const prem = p.premium === false ? "No Premium" : p.days ? p.days + " days of Premium" : "Premium with no end";
+  const sd = p.skinDays == null ? p.days : p.skinDays;
+  const sk = p.skins && p.skins.length ? ` · skins ${p.skins.join(", ")} ${sd ? "for " + sd + " days" : "for good"}` : "";
+  return prem + sk + (p.until ? " · redeem by " + fmtD(p.until) : "");
+}
+function codesHtml() {
+  const drop = new Set(doc.drop);
+  return listHead("Promo codes", "Unlock KodeX Premium, exclusive skins, or both", "New code") +
+    (doc.promos.length ? `<div class="list">${doc.promos.map((p) => `<div class="item${isNew("promos", p) ? " chg" : ""}"><div class="th">🎟</div><div class="bd"><b>${esc(codesKnown[p.h] || "Code " + p.h.slice(0, 10) + "…")}</b><div class="meta">${isNew("promos", p) ? '<span class="chip new">Not published</span>' : '<span class="chip live">Live</span>'}${esc(promoTxt(p))}${p.note ? " · " + esc(p.note) : ""}</div><div class="acts">${codesKnown[p.h] ? `<button class="btn s" data-copy="${esc(codesKnown[p.h])}">Copy code</button>` : ""}<button class="btn s d" data-delp="${esc(p.h)}">Remove</button></div></div></div>`).join("")}</div>` : `<div class="empty">No live codes yet. Tap <b>New code</b>.</div>`) +
+    (builtin.promos.length ? `<div class="sec-h" style="margin-top:22px"><div><h2>Built into the app</h2><p>From app/premium-codes.json. You can turn them off here.</p></div></div><div class="list">${builtin.promos.map((p) => `<div class="item"><div class="th">🎟</div><div class="bd"><b>${esc(codesKnown[p.h] || "Code " + p.h.slice(0, 10) + "…")}</b><div class="meta"><span class="chip ${drop.has(p.h) ? "end" : "ro"}">${drop.has(p.h) ? "Turned off" : "Built in"}</span>${esc(promoTxt(p))}${p.note ? " · " + esc(p.note) : ""}</div><div class="acts"><button class="btn s${drop.has(p.h) ? "" : " d"}" data-drop="${esc(p.h)}">${drop.has(p.h) ? "Turn on again" : "Turn off"}</button></div></div></div>`).join("")}</div>` : "") +
+    `<p class="note" style="margin-top:14px">Only a fingerprint of each code is published, so nobody can read the codes from the live list. The codes themselves are remembered on this device for you to copy.</p>`;
+}
+function bindCodes() {
+  $("#add").onclick = () => editPromo();
+  $$("[data-copy]").forEach((b) => (b.onclick = () => { navigator.clipboard.writeText(b.dataset.copy).then(() => toast("Copied")); }));
+  $$("[data-delp]").forEach((b) => (b.onclick = () => { if (!confirm("Remove this code? It stops working (and takes away what it unlocked) once you Publish.")) return; doc.promos = doc.promos.filter((p) => p.h !== b.dataset.delp); render(); }));
+  $$("[data-drop]").forEach((b) => (b.onclick = () => { const h = b.dataset.drop; doc.drop = doc.drop.includes(h) ? doc.drop.filter((x) => x !== h) : [...doc.drop, h]; render(); }));
+}
+function editPromo() {
+  const sk = allSkins(), gen = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[b % 31]).join("").replace(/(.{5})(.{5})/, "$1-$2");
+  const s = sheet(`<div class="sheet-h"><h3>New promo code</h3><button class="ib" data-x aria-label="Close">✕</button></div>
+  <label class="f"><span>The code</span><div class="row" style="grid-template-columns:1fr auto"><input class="in" id="fCode" maxlength="40" value="${gen()}" autocapitalize="characters" spellcheck="false"><button type="button" class="btn" id="regen">New</button></div><small>Letters and numbers; dashes and spaces don't matter</small></label>
+  <label class="chk"><input type="checkbox" id="fPrem" checked><span>Unlocks KodeX Premium</span></label>
+  <label class="f" id="wDays"><span>Premium for (days)</span><input class="in" id="fDays" type="number" min="0" max="65535" value="30"><small>0 = no end</small></label>
+  <div class="f"><span>Exclusive skins it unlocks</span>${sk.length ? `<div class="seg">${sk.map((x) => `<label><input type="checkbox" name="sk" value="${esc(x.id)}">${esc(x.name || x.id)} <small class="note">${x.type === "field" ? "Field" : x.type === "xsleeve" ? "Extra sleeves" : "Sleeves"}</small></label>`).join("")}</div>` : `<small>No skins yet: add them in the Skins tab.</small>`}</div>
+  <label class="f"><span>Skins for (days)</span><input class="in" id="fSkDays" type="number" min="0" max="65535" value="0"><small>0 = theirs for good</small></label>
+  <div class="row"><label class="f"><span>Redeem by (optional)</span><input class="in" id="fUntil" type="date"></label><label class="f"><span>Note (public)</span><input class="in" id="fNote" maxlength="60" placeholder="e.g. Regional Cup prize"></label></div>
+  <div class="acts-b"><button class="btn" data-x>Cancel</button><button class="btn p" id="save">Add code</button></div>`);
+  $("#regen").onclick = () => ($("#fCode").value = gen());
+  $("#fPrem").onchange = () => $("#wDays").classList.toggle("hide", !$("#fPrem").checked);
+  $("#save", s).onclick = async () => {
+    try {
+      const code = $("#fCode").value.trim(); if (normPromo(code).length < 6) throw new Error("Make the code at least 6 letters or numbers.");
+      const h = await promoHash(code);
+      if (doc.promos.some((p) => p.h === h) || builtin.promos.some((p) => p.h === h)) throw new Error("That code exists already.");
+      const skins = $$("input[name=sk]:checked").map((i) => i.value), prem = $("#fPrem").checked;
+      if (!prem && !skins.length) throw new Error("It has to unlock Premium, a skin, or both.");
+      const e = { h, days: prem ? Math.max(0, Math.min(65535, Number($("#fDays").value) || 0)) : 0 };
+      if (!prem) e.premium = false;
+      if (skins.length) { e.skins = skins; e.skinDays = Math.max(0, Math.min(65535, Number($("#fSkDays").value) || 0)); }
+      if ($("#fUntil").value) e.until = $("#fUntil").value;
+      const note = $("#fNote").value.trim(); if (note) e.note = note;
+      doc.promos.push(e); codesKnown[h] = code.toUpperCase().replace(/\s+/g, " ").trim(); LS.set("codes", codesKnown);
+      s.remove(); render(); toast("Added · Publish to make it work");
+    } catch (er) { toast(er.message); }
+  };
+}
+
+/* skins */
+const typeTxt = (t) => ({ sleeve: "Sleeves (Main Deck)", xsleeve: "Extra Deck sleeves", field: "Field" }[t] || t);
+function skinsHtml() {
+  const used = (id) => [...doc.promos, ...builtin.promos].filter((p) => (p.skins || []).includes(id)).length;
+  return listHead("Exclusive skins", "Sleeves and fields that only a promo code unlocks (free edition too)", "New skin") +
+    (doc.skins.length ? `<div class="list">${doc.skins.map((x) => `<div class="item${isNew("skins", x) ? " chg" : ""}"><img class="th ${x.type === "field" ? "fl" : "sk"}" src="${esc(img(x.img))}" alt=""><div class="bd"><b>${esc(x.name)}</b><div class="meta">${isNew("skins", x) ? '<span class="chip new">Not published</span>' : '<span class="chip live">Live</span>'}${x.hidden ? '<span class="chip">Surprise</span>' : ""}${typeTxt(x.type)} · id ${esc(x.id)} · ${used(x.id)} code(s)</div><div class="acts"><button class="btn s" data-edit="${esc(x.id)}">Edit</button><button class="btn s d" data-del="${esc(x.id)}">Delete</button></div></div></div>`).join("")}</div>` : `<div class="empty">No live skins yet. Tap <b>New skin</b>, then give it with a promo code.</div>`) +
+    (builtin.skins.length ? `<div class="sec-h" style="margin-top:22px"><div><h2>Built into the app</h2><p>From app/premium-codes.json</p></div></div><div class="list">${builtin.skins.map((x) => `<div class="item"><img class="th ${x.type === "field" ? "fl" : "sk"}" src="${esc(x.img)}" alt=""><div class="bd"><b>${esc(x.name)}</b><div class="meta"><span class="chip ro">Built in</span>${typeTxt(x.type)} · id ${esc(x.id)}</div></div></div>`).join("")}</div>` : "");
+}
+function bindSkins() { $("#add").onclick = () => editSkin(); bindRows("skins", editSkin); }
+function editSkin(x) {
+  const o = x ? { ...x } : { id: "", name: "", type: "sleeve" }, hold = { img: o.img || "" };
+  const s = sheet(`<div class="sheet-h"><h3>${x ? "Edit skin" : "New exclusive skin"}</h3><button class="ib" data-x aria-label="Close">✕</button></div>
+  <div class="row"><label class="f"><span>Name</span><input class="in" id="fName" maxlength="40" value="${esc(o.name)}" placeholder="Gold Dragon"></label><label class="f"><span>Id</span><input class="in" id="fId" maxlength="40" value="${esc(o.id)}" placeholder="gold-dragon"${x ? " readonly" : ""}><small>Letters, digits, - or _</small></label></div>
+  <div class="f"><span>Type</span><div class="seg">${["sleeve", "xsleeve", "field"].map((t) => `<label><input type="radio" name="ty" value="${t}"${o.type === t ? " checked" : ""}>${typeTxt(t)}</label>`).join("")}</div></div>
+  <div id="picW">${picField("k", hold.img, o.type === "field" ? "fl" : "sk")}</div>
+  <label class="chk"><input type="checkbox" id="fHid"${o.hidden ? " checked" : ""}><span>Keep it a surprise<small>Not shown under "Still to unlock" in Duelist Studio until someone unlocks it</small></span></label>
+  <div class="acts-b"><button class="btn" data-x>Cancel</button><button class="btn p" id="save">Save</button></div>`);
+  const opts = () => ($("input[name=ty]:checked").value === "field" ? { w: 1400, h: 520, cover: true, max: 300000 } : { w: 600, h: 875, cover: true, max: 300000 });
+  const bp = () => bindPic("k", hold, "skins", () => ($("#fId").value.trim() || "skin").toLowerCase().replace(/[^a-z0-9_-]/g, "-"), opts());
+  bp(); $$("input[name=ty]").forEach((r) => (r.onchange = () => { $("#picW").innerHTML = picField("k", hold.img, r.value === "field" ? "fl" : "sk"); bp(); }));
+  if (!x) $("#fName").oninput = () => { if (!$("#fId").dataset.t) $("#fId").value = $("#fName").value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40); };
+  $("#fId").oninput = () => ($("#fId").dataset.t = "1");
+  $("#save", s).onclick = () => {
+    try {
+      o.name = $("#fName").value.trim(); o.id = $("#fId").value.trim(); o.type = $("input[name=ty]:checked").value;
+      if (!o.name) throw new Error("Give it a name.");
+      if (!/^[a-z0-9][a-z0-9_-]{1,39}$/i.test(o.id)) throw new Error("The id: 2 to 40 letters, digits, - or _.");
+      if (!x && allSkins().some((k) => k.id === o.id)) throw new Error("That id is taken.");
+      if (!hold.img) throw new Error("Choose its picture.");
+      o.img = hold.img; if ($("#fHid").checked) o.hidden = true; else delete o.hidden;
+      const i = doc.skins.findIndex((n) => n.id === o.id); if (i >= 0) doc.skins[i] = o; else doc.skins.push(o);
+      s.remove(); render(); toast("Saved · now give it with a promo code");
+    } catch (e) { toast(e.message); }
+  };
+}
+
+/* Premium keys */
+const B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ", EPOCH = Date.UTC(2024, 0, 1), DAY = 864e5;
+function b32(bytes) { let bits = 0, v = 0, out = ""; for (const b of bytes) { v = (v << 8) | b; bits += 8; while (bits >= 5) { out += B32[(v >>> (bits - 5)) & 31]; bits -= 5; } v &= (1 << bits) - 1; } if (bits) out += B32[(v << (5 - bits)) & 31]; return out; }
+function unb32(s) { let bits = 0, v = 0; const out = []; for (const ch of s) { const i = B32.indexOf(ch); if (i < 0) return null; v = (v << 5) | i; bits += 5; if (bits >= 8) { out.push((v >>> (bits - 8)) & 255); bits -= 8; } v &= (1 << bits) - 1; } return Uint8Array.from(out); }
+let priv = null, made = [];
+async function loadPriv(text, remember) {
+  const j = JSON.parse(text); if (j.kty !== "EC" || j.crv !== "P-256" || !j.d) throw new Error("That isn't the Premium private key file.");
+  priv = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x: j.x, y: j.y, d: j.d }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  if (remember) LS.set("pk", text); else LS.del("pk");
+}
+function keysHtml() {
+  return listHead("Premium keys", "Signed keys for people who paid outside Google Play", "") +
+    (priv ? `<div class="okbox">Private key loaded${LS.get("pk", "") ? " (remembered on this device)" : " for this session"}. <button class="btn s" id="forget">Forget it</button></div>
+    <div class="row"><label class="f"><span>Premium for (days)</span><input class="in" id="kDays" type="number" min="0" max="65535" value="30"><small>0 = no end</small></label><label class="f"><span>How many</span><input class="in" id="kN" type="number" min="1" max="100" value="1"></label></div>
+    <label class="f"><span>Note (for you)</span><input class="in" id="kNote" maxlength="60" placeholder="e.g. paid by GCash"></label>
+    <div class="acts-b"><button class="btn g" id="kMake">Make keys</button></div>
+    ${made.length ? `<div class="f" style="margin-top:10px"><span>Your keys</span><div class="code" id="kOut">${made.map((k) => esc(k.key) + "\n# id " + k.id + " · " + esc(k.info)).join("\n\n")}</div><div class="acts-b"><button class="btn" id="kCopy">Copy keys</button></div></div>` : ""}`
+    : `<div class="warn">To make keys, load the Premium private key file (kodex-premium-private-key.jwk.json). It never leaves this device and is never published.</div><input type="file" id="kFile" accept=".json,application/json" hidden><label class="chk"><input type="checkbox" id="kRem"><span>Remember it on this device<small>Only on a phone or computer you alone use</small></span></label><div class="acts-b"><button class="btn p" id="kLoad">Load the private key</button></div>`) +
+    `<div class="sec-h" style="margin-top:22px"><div><h2>Turned-off keys</h2><p>A key turned off here stops working in KodeX once you Publish</p></div></div>
+    <div class="row" style="grid-template-columns:1fr auto"><input class="in" id="rIn" placeholder="Paste the key, or its 8-letter id" spellcheck="false"><button class="btn d" id="rAdd">Turn off</button></div>
+    <div class="list" style="margin-top:10px">${doc.revoked.length ? doc.revoked.map((id) => `<div class="item"><div class="th">🔑</div><div class="bd"><b>id ${esc(id)}</b><div class="meta">${isNew("revoked", id) ? '<span class="chip new">Not published</span>' : '<span class="chip end">Off</span>'}</div><div class="acts"><button class="btn s" data-unrev="${esc(id)}">Turn on again</button></div></div></div>`).join("") : '<div class="empty">No keys turned off.</div>'}</div>`;
+}
+function bindKeys() {
+  const L = $("#kLoad"); if (L) { L.onclick = () => $("#kFile").click(); $("#kFile").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { await loadPriv(await f.text(), $("#kRem").checked); toast("Key loaded"); render(); } catch (er) { toast(er.message); } }; }
+  const F = $("#forget"); if (F) F.onclick = () => { priv = null; made = []; LS.del("pk"); render(); };
+  const M = $("#kMake"); if (M) M.onclick = async () => {
+    const days = Math.max(0, Math.min(65535, Number($("#kDays").value) || 0)), n = Math.max(1, Math.min(100, Number($("#kN").value) || 1)), note = $("#kNote").value.trim();
+    const issued = Math.floor((Date.now() - EPOCH) / DAY); made = [];
+    for (let i = 0; i < n; i++) {
+      const body = new Uint8Array(10); body[0] = 1; body[1] = 1; crypto.getRandomValues(body.subarray(2, 6)); body[6] = issued >> 8; body[7] = issued & 255; body[8] = days >> 8; body[9] = days & 255;
+      const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, priv, body)), all = new Uint8Array(74); all.set(body); all.set(sig, 10);
+      made.push({ key: "KX1-" + b32(all).match(/.{1,6}/g).join("-"), id: [...body.subarray(2, 6)].map((x) => x.toString(16).padStart(2, "0")).join(""), info: (days ? days + " days from the day it is redeemed" : "no end") + (note ? " · " + note : "") });
+    }
+    const log = LS.get("keys", []); LS.set("keys", [...log, ...made.map((k) => ({ id: k.id, info: k.info, at: Date.now() }))].slice(-500));
+    render();
+  };
+  const C = $("#kCopy"); if (C) C.onclick = () => navigator.clipboard.writeText(made.map((k) => k.key).join("\n")).then(() => toast("Copied"));
+  $("#rAdd").onclick = () => {
+    let v = $("#rIn").value.trim(), id = "";
+    if (/^[0-9a-f]{8}$/i.test(v)) id = v.toLowerCase();
+    else { const s = v.toUpperCase().replace(/[^0-9A-Z]/g, ""); const b = s.startsWith("KX1") ? unb32(s.slice(3).replace(/O/g, "0").replace(/[IL]/g, "1")) : null; if (b && b.length >= 10) id = [...b.subarray(2, 6)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
+    if (!id) { toast("That isn't a key or a key id."); return; }
+    if (!doc.revoked.includes(id)) doc.revoked.push(id); render();
+  };
+  $$("[data-unrev]").forEach((b) => (b.onclick = () => { doc.revoked = doc.revoked.filter((x) => x !== b.dataset.unrev); render(); }));
+}
+
+/* ---------- publish ---------- */
+async function publish() {
+  if (!changed() || busy) return;
+  const n = pendingCount();
+  const s = sheet(`<div class="sheet-h"><h3>Publish ${n} change${n === 1 ? "" : "s"}</h3><button class="ib" data-x aria-label="Close">✕</button></div>
+  <p class="note">This saves the live list${uploads.size ? ` and ${uploads.size} picture${uploads.size === 1 ? "" : "s"}` : ""} to GitHub. KodeX on the web, Android and iPhone picks it up within about 10 minutes, and at once when someone opens it.</p>
+  <div class="prog" id="prog"></div>
+  <div class="acts-b" id="pa"><button class="btn" data-x>Cancel</button><button class="btn p" id="go">Publish now</button></div>`);
+  const prog = $("#prog", s), step = (t, c = "") => { const d = document.createElement("div"); d.textContent = t; if (c) d.className = c; prog.append(d); return d; };
+  $("#go", s).onclick = async () => {
+    busy = true; syncBar(); $("#pa", s).innerHTML = "";
+    try {
+      // someone (or another device) changed it since it was loaded?
+      const now = await readFile(LIVE_PATH), cur = now ? JSON.parse(now) : null;
+      if (cur && (cur.rev || 0) !== rev0) {
+        step("The live list changed on another device since you opened it.", "err");
+        $("#pa", s).innerHTML = `<button class="btn" id="rl">Reload it (lose my changes)</button><button class="btn d" id="ow">Publish mine over it</button>`;
+        $("#rl", s).onclick = () => { s.remove(); load(); };
+        $("#ow", s).onclick = () => { rev0 = cur.rev || 0; s.remove(); busy = false; publish(); };
+        busy = false; return;
+      }
+      // pictures no longer used are not uploaded
+      const text0 = JSON.stringify(doc);
+      for (const [p, u] of [...uploads]) if (!text0.includes(u.url)) uploads.delete(p);
+      doc.rev = (rev0 || 0) + 1; doc.updated = new Date().toISOString();
+      const text = JSON.stringify(doc, null, 2) + "\n";
+      const files = [...[...uploads].map(([path, u]) => ({ path, b64: u.b64 })), { path: LIVE_PATH, b64: textToB64(text) }];
+      const st = step("Saving to GitHub…");
+      await commit(files, `KodeX Control: ${summary()}`);
+      st.className = "ok"; st.textContent = "Saved to GitHub";
+      orig = JSON.stringify(doc); rev0 = doc.rev; uploads.clear(); render();
+      const w = step("Waiting for kodex.meiocg.org…");
+      const t0 = Date.now();
+      for (;;) {
+        await new Promise((r) => setTimeout(r, 8000));
+        try { const r = await fetch(`${CFG.site}/${LIVE_PATH}?t=${Date.now()}`, { cache: "no-store" }); if (r.ok && (await r.json()).rev === rev0) { w.className = "ok"; w.textContent = "Live on kodex.meiocg.org: KodeX users get it within minutes"; break; } } catch {}
+        if (Date.now() - t0 > 6 * 60000) { w.textContent = "Saved. The site is taking a while to update; it will go live shortly."; break; }
+      }
+      $("#pa", s).innerHTML = `<button class="btn p" data-x>Done</button>`;
+    } catch (e) {
+      step("Couldn't publish: " + e.message + (e.status === 403 || e.status === 404 ? " (the token needs Contents: Read and write on this repository)" : ""), "err");
+      $("#pa", s).innerHTML = `<button class="btn" data-x>Close</button>`;
+      if (doc.rev !== rev0) { doc.rev = rev0; }
+    } finally { busy = false; syncBar(); }
+  };
+}
+function summary() {
+  const o = JSON.parse(orig), parts = [];
+  for (const [k, l] of [["news", "announcement"], ["ads", "ad"], ["promos", "code"], ["skins", "skin"], ["revoked", "key off"], ["drop", "built-in code off"]]) { const n = diffCount(o[k] || [], doc[k] || []); if (n) parts.push(n + " " + l + (n === 1 ? "" : "s")); }
+  return parts.join(", ") || "update";
+}
+
+/* ---------- start ---------- */
+$("#tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (!b) return; tab = b.dataset.tab; render(); scrollTo(0, 0); });
+$("#bPub").onclick = publish;
+$("#bReload").onclick = () => { if (changed() && !confirm("Reload from GitHub? Changes you haven't published are lost.")) return; token ? load() : render(); };
+addEventListener("beforeunload", (e) => { if (changed()) { e.preventDefault(); e.returnValue = ""; } });
+(async () => { const pk = LS.get("pk", ""); if (pk) try { await loadPriv(pk, true); } catch {} if (token) load(); else render(); })();
+</script>
+</body>
+</html>

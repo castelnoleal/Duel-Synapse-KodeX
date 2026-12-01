@@ -12,7 +12,8 @@ import * as Sound from "./audio.js";
 import { rulingsFor } from "./rulings.js";
 import { runFinisher, zoneStrike, STYLES } from "./finisher.js";
 import { entrance, attack, ENTRANCES, ATTACKS } from "./moves.js";
-import { staple, isStaple, stapleMs, setStaplePace, finale, ace, SHOWS, pickShow, SHOW_MIN, SHOW_MAX } from "./cardfx.js";
+import { summonFx } from "./summonfx.js";
+import { staple, isStaple, stapleMs, setStaplePace, finale, ace, SHOWS, pickShow, normShow, SHOW_MIN, SHOW_MAX } from "./cardfx.js";
 import { cleanProfile, avatarHTML, cardHTML } from "./profile.js";
 import { breakProfile, comeback } from "./ending.js";
 import { Clip, canRecord } from "./video.js";
@@ -1756,13 +1757,99 @@ function cardEl(c, team, location, seq, opts = {}) {
     const s = c.type & C.TYPE.LINK ? `${c.attack} / L${c.link}` : `${c.attack} / ${c.defense}`;
     d.append(el("span", "stat", s));
   }
-  if (c && c.overlays && c.overlays.length) d.append(el("span", "badge", String(c.overlays.length)));
-  if (c && c.counters && c.counters.length) d.append(el("span", "badge ctr", String(c.counters.reduce((t, x) => t + x[1], 0))));
+  if (c && !opts.static && onField) cardMarks(d, c, team, location, seq, faceDown);
+  else {
+    if (c && c.overlays && c.overlays.length) d.append(el("span", "badge", String(c.overlays.length)));
+    if (c && c.counters && c.counters.length) d.append(el("span", "badge ctr", String(c.counters.reduce((t, x) => t + x[1], 0))));
+  }
   if (!opts.static) {
     d.addEventListener("click", (e) => { e.stopPropagation(); onCardClick(c, team, location, seq, d); });
     d.addEventListener("mouseenter", () => { if (c && !c.hidden && c.code) showInfo(c, team, location, false); });
   }
   return d;
+}
+
+// ----- what sits on a card: Xyz Materials under it, counters on it, a Token's mark, a Pendulum Scale -----
+// Materials peek out from under the Xyz Monster (their own art) with their Overlay Units circling it; a detached
+// material flies off and bursts, an attached one is drawn in. Each kind of counter gets its own marker on top of the
+// card (Spell Counters, A-Counters, Venom…) with how many; tap the card for the full names in Card details.
+const MARKS = new Map();      // zone key → { ovl, ctr } as last drawn, to animate what changed
+const CTR_LOOK = [
+  [/spell|magic/i, "✦", "#b98bff"], [/^a-counter|alien/i, "A", "#7fffb0"], [/venom|poison/i, "☠", "#9bff5a"], [/clock|time|turn/i, "◷", "#9fe2ff"],
+  [/wedge|fog/i, "☁", "#cfd8ff"], [/kaiju/i, "K", "#ff9a5a"], [/gem|crystal|jewel/i, "◆", "#7fe0ff"], [/flame|fire|burn/i, "🔥", "#ff7a3a"],
+  [/ice|freez/i, "❄", "#bfe9ff"], [/guard|shield/i, "⛨", "#ffe08a"], [/bushido|samurai|sword/i, "⚔", "#ffcf5a"], [/thunder|lightning|charge|energy/i, "⚡", "#ffe46b"],
+  [/predator|plant/i, "✿", "#ff8fc0"], [/destiny|d counter/i, "D", "#ff6a7a"], [/double|morph/i, "◐", "#ffb347"], [/chronicle|page|book/i, "❧", "#e8d49a"],
+];
+function ctrLook(name) {
+  for (const [re, g, col] of CTR_LOOK) if (re.test(name)) return { g, col };
+  const w = String(name || "?").replace(/\s*counter$/i, "").trim();
+  return { g: (w[0] || "?").toUpperCase(), col: "#f0b429" };
+}
+function cardMarks(d, c, team, location, seq, faceDown) {
+  const k = key(team, location, seq), prev = MARKS.get(k) || { ovl: 0, ctr: {} }, ov = (c.overlays || []).filter(Boolean);
+  const now = { ovl: ov.length, ctr: {}, code: c.code };
+  if (prev.code && c.code && prev.code !== c.code) { prev.ovl = 0; prev.ctr = {}; }
+  // Xyz Materials: up to three peek out (each with its art), the Overlay Units circle the card
+  if (ov.length && location === C.LOCATION_MZONE) {
+    d.classList.add("has-ovl");
+    const stack = el("span", "ovl-stack"); stack.setAttribute("aria-hidden", "true");
+    ov.slice(0, 3).forEach((code, i) => { const m = el("i", "ovl-mat"); m.style.setProperty("--i", i); m.style.backgroundImage = `url("${artUrl(code)}")`; stack.append(m); });
+    d.append(stack);
+    if (!faceDown) {
+      const orbit = el("span", "ovl-orbit"); orbit.setAttribute("aria-hidden", "true"); orbit.style.setProperty("--n", Math.min(ov.length, 8));
+      for (let i = 0; i < Math.min(ov.length, 8); i++) { const u = el("i", "ovl-u"); u.style.setProperty("--i", i); orbit.append(u); }
+      d.append(orbit);
+    }
+    const b = el("span", "xyz-b", String(ov.length)); b.title = `${ov.length} Xyz Material${ov.length === 1 ? "" : "s"}: ` + ov.map((x) => name(x)).join(", ");
+    b.setAttribute("aria-label", b.title); d.append(b);
+  } else if (ov.length) d.append(el("span", "badge", String(ov.length)));
+  // counters: one marker per kind
+  if (c.counters && c.counters.length && !faceDown) {
+    const row = el("span", "ctr-row");
+    for (const [type, n] of c.counters) {
+      if (!n) continue;
+      const nm = S.db ? S.db.counter(type) : "Counter", lk = ctrLook(nm), m = el("span", "ctr-m");
+      m.style.setProperty("--c", lk.col); m.title = `${nm} ×${n}`; m.setAttribute("aria-label", m.title);
+      m.append(el("i", null, lk.g), el("b", null, String(n)));
+      if ((prev.ctr[type] || 0) !== n && MARKS.has(k)) m.classList.add((prev.ctr[type] || 0) < n ? "up" : "down");
+      now.ctr[type] = n; row.append(m);
+    }
+    if (row.children.length) d.append(row);
+  } else if (c.counters && c.counters.length) d.append(el("span", "badge ctr", String(c.counters.reduce((t, x) => t + x[1], 0))));
+  // Tokens: a ribbon and a hologram sheen
+  if (!faceDown && c.code && location === C.LOCATION_MZONE) {
+    const data = S.db && S.db.get(c.code);
+    if (data && data.type & C.TYPE.TOKEN) { d.classList.add("is-token"); d.append(el("span", "tok-r", "TOKEN")); }
+    // Pendulum Scales on the Pendulum Zones
+  } else if (!faceDown && c.code && location === C.LOCATION_SZONE && (seq === 0 || seq === 4)) {
+    const data = S.db && S.db.get(c.code);
+    if (data && data.type & C.TYPE.PENDULUM && (c.position || 0) & C.POS_FACEUP) {
+      const left = (seq === 0) === (team === (S.team === 2 ? 0 : S.team)), sc = seq === 0 ? data.lscale : data.rscale;
+      const b = el("span", "pscale " + (left ? "l" : "r"), String(sc)); b.title = `Pendulum Scale ${sc}`; b.setAttribute("aria-label", b.title); d.append(b);
+      d.classList.add("in-pz");
+    }
+  }
+  // what changed since it was last drawn: materials attached or detached
+  if (MARKS.has(k) && !reduceMotion() && !document.hidden && location === C.LOCATION_MZONE) {
+    if (now.ovl < prev.ovl) setTimeout(() => ovlFx(d, prev.ovl - now.ovl, false), 30);
+    else if (now.ovl > prev.ovl && prev.code === c.code) setTimeout(() => ovlFx(d, now.ovl - prev.ovl, true), 30);
+  }
+  MARKS.set(k, now);
+}
+/** Overlay Units leaving (detached: they fly up and burst) or arriving (drawn into the card). */
+function ovlFx(card, n, attach) {
+  const r = visRect(card); if (!r) return;
+  const box = document.getElementById("bigFx") || document.body, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < Math.min(n, 5); i++) {
+    const a = (i / Math.max(1, n)) * Math.PI * 2 + .6, d0 = Math.max(r.width, r.height) * (attach ? 1.6 : .55);
+    const o = el("i", "ovl-fly" + (attach ? " in" : "")); o.style.left = cx + "px"; o.style.top = cy + "px"; box.append(o);
+    const from = attach ? `translate(${Math.cos(a) * d0}px, ${Math.sin(a) * d0}px) scale(1.4)` : `translate(${Math.cos(a) * d0}px, ${Math.sin(a) * d0}px) scale(1)`;
+    const to = attach ? "translate(0,0) scale(.3)" : `translate(${Math.cos(a) * d0 * 2.4}px, ${Math.sin(a) * d0 * 2.4 - 60}px) scale(.2)`;
+    o.animate([{ transform: "translate(-50%,-50%) " + from, opacity: 0 }, { opacity: 1, offset: .2 }, { transform: "translate(-50%,-50%) " + to, opacity: attach ? .9 : 0 }], { duration: 620, delay: i * 70, easing: attach ? "cubic-bezier(.5,0,.8,.5)" : "cubic-bezier(.2,.8,.3,1)", fill: "both" });
+    setTimeout(() => o.remove(), 760 + i * 70);
+  }
+  if (!attach) { const ring = el("i", "ovl-burst"); ring.style.left = cx + "px"; ring.style.top = cy + "px"; box.append(ring); setTimeout(() => ring.remove(), 700); soundOnce("detach", 200); }
+  card.classList.remove("ovl-pulse"); void card.offsetWidth; card.classList.add("ovl-pulse"); setTimeout(() => card.classList.remove("ovl-pulse"), 700);
 }
 
 // ----- the field shows the damage taken: cracks and embers grow as Life Points fall -----
@@ -1785,7 +1872,7 @@ function hold(ms) { S.holdUntil = Math.max(S.holdUntil, Date.now() + ms); }
 function onPacket(p) {
   if (openingDue(p)) { S.pq.push(p); S.holdUntil = Date.now() + openingShow(p); pumpPackets(); return; }
   if (S.pq.length || Date.now() < S.holdUntil) { S.pq.push(p); pumpPackets(); return; }
-  if (aceFirst(p) || effectFinale(p)) { S.pq.push(p); pumpPackets(); return; }
+  if (summonFirst(p) || aceFirst(p) || effectFinale(p)) { S.pq.push(p); pumpPackets(); return; }
   applyPacket(p);
 }
 function pumpPackets() {
@@ -1793,10 +1880,60 @@ function pumpPackets() {
   const wait = S.holdUntil - Date.now();
   if (wait > 0) { pqTimer = setTimeout(pumpPackets, wait + 20); return; }
   while (S.pq.length) {
-    if (aceFirst(S.pq[0]) || effectFinale(S.pq[0])) { pqTimer = setTimeout(pumpPackets, S.holdUntil - Date.now() + 20); return; }
+    if (summonFirst(S.pq[0]) || aceFirst(S.pq[0]) || effectFinale(S.pq[0])) { pqTimer = setTimeout(pumpPackets, S.holdUntil - Date.now() + 20); return; }
     applyPacket(S.pq.shift());
     if (Date.now() < S.holdUntil) { pqTimer = setTimeout(pumpPackets, S.holdUntil - Date.now() + 20); return; }
   }
+}
+// ----- summoning methods: a Fusion, Synchro, Xyz, Link, Ritual, Pendulum or Tribute Summon has its own moment over
+// the zone, drawn from where its materials are, before the monster lands. Order in a step: the summoning method, then
+// the card's Ace showdown (KodeX Premium), then the entrance its player chose. Settings › Summon animations.
+const RSN = { MATERIAL: 0x8, RELEASE: 0x2, SUMMON: 0x10, FUSION: 0x40000, SYNCHRO: 0x80000, RITUAL: 0x100000, XYZ: 0x200000, LINK: 0x10000000 };
+function summonPlan(p) {
+  const evs = p.events, T = C.TYPE;
+  const moves = evs.filter((e) => e.type === M.MOVE && e.from && e.to);
+  const chained = evs.some((e) => e.type === M.CHAINING || e.type === M.CHAIN_SOLVING);
+  for (const e of evs) {
+    if (!(e.type === M.SUMMONING || e.type === M.SPSUMMONING) || e.location !== C.LOCATION_MZONE || !e.code) continue;
+    const d = S.db && S.db.get(e.code); if (!d) continue;
+    const t = d.type, lv = d.level & 0xff;
+    const self = moves.find((m) => m.to.location === C.LOCATION_MZONE && m.to.controller === e.controller && m.to.sequence === e.sequence && Number(m.code) === Number(e.code));
+    const fromLoc = self ? self.from.location & ~C.LOCATION_OVERLAY : 0;
+    // materials: sent for this summoning method (or for no method in particular, as a combo's steps do)
+    const ANY = RSN.FUSION | RSN.SYNCHRO | RSN.XYZ | RSN.LINK | RSN.RITUAL;
+    const mats = (bit) => moves.filter((m) => m !== self && m.reason & RSN.MATERIAL && (m.reason & bit || !(m.reason & ANY))).map((m) => m.from);
+    const plan = (method, from, extra = {}) => ({ method, e, from, level: lv, links: t & T.LINK ? d.link_marker || 0 : 0, ...extra });
+    if (e.type === M.SPSUMMONING) {
+      for (const [bit, ty, m] of [[RSN.FUSION, T.FUSION, "fusion"], [RSN.SYNCHRO, T.SYNCHRO, "synchro"], [RSN.XYZ, T.XYZ, "xyz"], [RSN.LINK, T.LINK, "link"], [RSN.RITUAL, T.RITUAL, "ritual"]]) {
+        if (!(t & ty)) continue;
+        const f = mats(bit);
+        if (f.length || (fromLoc === C.LOCATION_EXTRA && ty !== T.RITUAL)) return plan(m, f);
+      }
+      // a Pendulum Summon: Pendulum Monsters from the hand or face-up from the Extra Deck, not by an effect
+      const pz = S.packet && S.packet.state && S.packet.state.teams[e.controller] && S.packet.state.teams[e.controller].szone, scale = (c) => c && c.code && !c.hidden && S.db.get(c.code) && S.db.get(c.code).type & T.PENDULUM;
+      if (t & T.PENDULUM && !chained && (fromLoc === C.LOCATION_HAND || fromLoc === C.LOCATION_EXTRA) && pz && scale(pz[0]) && scale(pz[4])) {
+        const others = evs.filter((x) => x !== e && x.type === M.SPSUMMONING && x.location === C.LOCATION_MZONE && x.controller === e.controller).map((x) => ({ controller: x.controller, location: C.LOCATION_MZONE, sequence: x.sequence, landing: true }));
+        return plan("pendulum", others);
+      }
+    } else {
+      const trib = moves.filter((m) => m.reason & RSN.RELEASE && m.reason & RSN.SUMMON).map((m) => m.from);
+      if (trib.length) return plan("tribute", trib);
+    }
+  }
+  return null;
+}
+function summonFirst(p) {
+  if (!p || p.smChecked || !p.events) return false;
+  p.smChecked = true;
+  if (PREF.smFx === "off" || p.seek || document.hidden || reduceMotion() || $("#table").hidden) return false;
+  const pl = summonPlan(p); if (!pl) return false;
+  const zone = document.getElementById(zoneId(pl.e.controller, C.LOCATION_MZONE, pl.e.sequence)), r = visRect(zone);
+  if (!r) return false;
+  const from = pl.from.map((w) => { const rr = visRect(placeEl(w)); return rr ? { x: rr.left + rr.width / 2, y: rr.top + rr.height / 2, landing: !!w.landing } : null; }).filter(Boolean);
+  const ms = summonFx(pl.method, { at: { x: r.left, y: r.top, w: r.width, h: r.height }, from, level: pl.level, links: pl.links, title: name(pl.e.code), quick: PREF.smFx === "quick" || (S.mode === "replay" && S.replay && S.replay.speed > 1.5) });
+  if (!ms) return false;
+  hold(ms + 60);
+  return true;
 }
 /** An Ace card in this packet (summoned, activated, or added to the hand): its showdown plays first, and the packet
  *  (its prompt, chain, reveals and messages) waits until it has finished. */
@@ -1857,6 +1994,8 @@ function applyQuiet(p) {
 function applyPacket(p) {
   const prev = S.packet;
   S.packet = p;
+  // a packet held back (a summoning method, an Ace showdown) lands now: the replay bar follows it
+  if (S.replay && S.mode === "replay" && $("#rbPos")) replayBarState();
   if (S.rec) recFeed(p);
   if (p.log && p.log.length) for (const l of p.log) addLog("Script: " + l, "sys");
   trackEvents(p);
@@ -3524,7 +3663,7 @@ function saveFile(fileName, dataUrl) {
 if (window.parent === window) addEventListener("beforeunload", (e) => { if (S.active && S.packet && !S.packet.ended) { e.preventDefault(); e.returnValue = ""; } });
 
 window.__duel = S; // for automated tests and debugging
-window.__arena = { fly: (p) => { const l = flyCapture(p); if (l) flyRun(l); return l; }, actBtn, applyTargets, finishEmote, options, chainPrompt, toast, kxClear, kxBoxGet: () => kxBox, fxEvents: (p) => { fxEvents(p); try { bigFx(p); } catch (e) { console.warn(e); } return fxStart(); }, showReveal, toggleSide, watchCombo, restartDuel, tossShow };
+window.__arena = { render: (p) => render(p), summonPlan, summonFirst, fly: (p) => { const l = flyCapture(p); if (l) flyRun(l); return l; }, actBtn, applyTargets, finishEmote, options, chainPrompt, toast, kxClear, kxBoxGet: () => kxBox, fxEvents: (p) => { fxEvents(p); try { bigFx(p); } catch (e) { console.warn(e); } return fxStart(); }, showReveal, toggleSide, watchCombo, restartDuel, tossShow };
 window.__arenaFx = (p) => bigFx(p);
 window.__arenaCombo = (r) => rpToCombo(r || {});
 window.__arenaLeave = (fx, id, code) => { const z = document.getElementById(id), r = z && visRect(z.querySelector(".card") || z); if (r) flyRun([{ r, fx, code: code || 0, op: /^op/.test(id) }]); return !!r; };
@@ -3549,8 +3688,8 @@ function cleanFx(v) {
     signature: Array.isArray(v.signature) ? v.signature.map(Number).filter((n) => n > 0 && n < 1e10).slice(0, 60) : [], sigFx,
     entrance: ENTRANCES.includes(v.entrance) ? v.entrance : "rise", attack: ATTACKS.includes(v.attack) ? v.attack : "lunge",
     entFx: perCard(v.entFx, ENTRANCES), atkFx: perCard(v.atkFx, ATTACKS),
-    finale: SHOW_OK.includes(v.finale) ? v.finale : "menacing", aceStyle: SHOW_OK.includes(v.aceStyle) ? v.aceStyle : "spotlight",
-    finaleMs: Math.round(clampN(v.finaleMs, SHOW_MIN, SHOW_MAX, 3300)), showFx: perCard(v.showFx, SHOW_OK),
+    finale: normShow(v.finale) || "menacing", aceStyle: normShow(v.aceStyle) || "solid",
+    finaleMs: Math.round(clampN(v.finaleMs, SHOW_MIN, SHOW_MAX, 3300)), showFx: Object.fromEntries(Object.entries(perCard(v.showFx, [...SHOW_OK, "rush", "freeze", "allout", "impact", "finalblow", "powerup", "beam", "spotlight", "radiant"])).map(([k, x]) => [k, normShow(x)])),
     aces: Array.isArray(v.aces) ? v.aces.map(Number).filter((n) => n > 0 && n < 1e10).slice(0, 12) : [],
     finEm: /^c[0-7]$/.test(String(v.finEm || "")) ? v.finEm : "" };
 }
@@ -3599,8 +3738,8 @@ const ccKeys = (o) => { const out = {}; for (const [k, v] of Object.entries(o ||
 function fxOf(side) {
   const f = (sideSkins()[side] || {}).fx;
   return f ? { premium: true, finisher: f.finisher, signature: new Set(f.signature.map(cc)), sigFx: ccKeys(f.sigFx), entrance: f.entrance || "rise", attack: f.attack || "lunge", entFx: ccKeys(f.entFx), atkFx: ccKeys(f.atkFx),
-      finale: f.finale || "menacing", aceStyle: f.aceStyle || "spotlight", aces: new Set((f.aces || []).map(cc)), finaleMs: f.finaleMs || 3300, showFx: ccKeys(f.showFx), finEm: f.finEm || "" }
-    : { premium: false, finisher: "", signature: new Set(), sigFx: {}, entrance: "rise", attack: "lunge", entFx: {}, atkFx: {}, finale: "menacing", aceStyle: "spotlight", aces: new Set(), finaleMs: 3300, showFx: {} };
+      finale: f.finale || "menacing", aceStyle: f.aceStyle || "solid", aces: new Set((f.aces || []).map(cc)), finaleMs: f.finaleMs || 3300, showFx: ccKeys(f.showFx), finEm: f.finEm || "" }
+    : { premium: false, finisher: "", signature: new Set(), sigFx: {}, entrance: "rise", attack: "lunge", entFx: {}, atkFx: {}, finale: "menacing", aceStyle: "solid", aces: new Set(), finaleMs: 3300, showFx: {} };
 }
 function applySkins() {
   renderProfiles();
@@ -3916,7 +4055,7 @@ const sentMedia = new Set();
 // mute: per device
 const MUTE = Object.assign({ opp: false, chat: false, emotes: false, voices: false }, load("duel:mute", {}));
 // v60: how long a revealed card or an activated effect stays on screen, and the staple card animations
-const PREF = Object.assign({ fxMs: 1000, staples: true, tapOut: true, spPace: 2 }, load("duel:pref", {}));
+const PREF = Object.assign({ fxMs: 1000, staples: true, tapOut: true, spPace: 2, smFx: "full" }, load("duel:pref", {}));
 /** Special card animations (staples such as Maxx "C", signature cards): 1 = their original length, 2 = twice (default). */
 /** How long a chat message stays on screen (Settings: Chat messages stay; twice the old 4.2 s by default). */
 function chatMs() { const v = Number(PREF.chatMs); return v >= 2000 && v <= 30000 ? v : 8400; }
@@ -3931,6 +4070,8 @@ function bindPrefs() {
   const cs = $("#prefChatMs");
   if (cs) { cs.value = String(chatMs()); if (!cs.value) cs.value = "8400"; cs.addEventListener("change", () => { PREF.chatMs = Number(cs.value) || 8400; save("duel:pref", PREF); }); }
   const cm = $("#prefChainMs");
+  const sm = $("#prefSmFx");
+  if (sm) { sm.value = ["full", "quick", "off"].includes(PREF.smFx) ? PREF.smFx : "full"; sm.addEventListener("change", () => { PREF.smFx = sm.value; save("duel:pref", PREF); }); }
   if (cm) { cm.value = String(PREF.chainMs == null ? 900 : PREF.chainMs); if (!cm.value) cm.value = "900"; cm.addEventListener("change", () => { PREF.chainMs = Math.max(0, Math.min(3000, Number(cm.value) || 0)); save("duel:pref", PREF); }); }
   const qb = $("#prefQuickBar");
   if (qb) { qb.checked = PREF.quickBar === true; qb.addEventListener("change", () => { PREF.quickBar = qb.checked; save("duel:pref", PREF); placeQuick(); }); }

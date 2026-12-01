@@ -9,7 +9,7 @@
    =================================================================================================================== */
 /** Every exclusive skin of the catalog (the ones marked hidden are only shown once unlocked). */
 const kxExcCatalog = () =>
-  ((window.KX_CODES || {}).skins || []).filter(x => x && x.id && safeImg(x.img) && SKIN_T.some(t => t[0] === x.type));
+  (kxCodes().skins || []).filter(x => x && x.id && safeImg(x.img) && SKIN_T.some(t => t[0] === x.type));
 /** When each unlocked exclusive skin ends: { id: end } (0: for good; the longest code wins). */
 function kxExcEnds() {
   const now = Date.now(),

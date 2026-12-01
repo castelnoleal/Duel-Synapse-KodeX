@@ -1,19 +1,16 @@
 /* ---------- KodeX 9.0 (loaded last: these replace earlier versions) ---------- */
 /* ===== showdowns: one set of styles for the winning blow and for Ace cards ===== */
 const SHOW_DESC = {
-  menacing: 'Rumbling ゴゴゴ letters around your card',
-  rush: 'A barrage of blows and RUSH! RUSH!',
-  timestop: 'Everything freezes in grey around your card',
-  freeze: 'Sepia freeze frame with TO BE CONTINUED',
-  domain: 'A void swallows the screen, a sigil turns behind your card',
-  allout: 'Red and black comic panels, cut-out title',
-  impact: 'Black-and-white impact frames on every hit',
-  destiny: 'One card flies from the deck in gold and turns over',
-  finalblow: 'Slow zoom, flash, then K.O.!',
-  powerup: 'A golden aura bursts, the ground shakes',
-  beam: 'Energy gathers, then a beam crosses the screen',
-  spotlight: 'A spotlight and a turning reveal',
-  radiant: 'Golden rays from behind your card',
+  menacing: 'ゴゴゴ letters, a purple aura and a throbbing screen',
+  timestop: 'A great clock locks, the world turns grey and cracks',
+  domain: 'A void swallows the screen, sigils turn, then it shatters',
+  destiny: 'A golden card flies from the Deck and turns over',
+  darkmagic: 'A circle of dark magic gathers shadows, then a violet blast',
+  burst: 'White light gathers, then a spiralling stream tears across',
+  shadow: 'Dark mist and red eyes; your card steps out of the dark',
+  millennium: 'A golden Eye opens, glyph rings turn, light pours out',
+  chain: 'Chain Link after Chain Link, then the whole chain breaks',
+  solid: 'A hologram of your card is projected and turns solid',
   random: 'A different one each time'
 };
 const showName = k => (k === 'random' ? 'Random' : (FINALE_T.find(x => x[0] === k) || ['', k])[1]);
