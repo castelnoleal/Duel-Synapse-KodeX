@@ -190,12 +190,24 @@ function cbNew(seed) {
       hand: [],
       lines: [],
       intro: { s: 3, art: '', key: '', bg: false },
-      at: Date.now()
+      at: Date.now(),
+      made: Date.now()
     },
     seed || {}
   );
 }
+/** When a combo was first made: kept since 10.5.1; for older ones, read from its id (made from the time). */
+function cbMade(c) {
+  if (c.made) return c.made;
+  const t = parseInt(String(c.id || '').slice(1, -4), 36);
+  return t > 1.6e12 && t <= Date.now() ? t : c.at || 0;
+}
+const cbWhen = t => {
+  const d = new Date(t);
+  return isNaN(d) ? '' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+};
 function cbStore(c) {
+  if (!c.made) c.made = cbMade(c);
   c.at = Date.now();
   const a = cbAll().filter(x => x.id !== c.id);
   a.unshift(c);
@@ -322,7 +334,7 @@ function kxCombos() {
              .map(id => cbThumb(id))
              .join(
                ''
-             )}</span><span class="cb-meta"><b>${esc(cbTitle(c))}</b><small>${esc([(c.deckId && (deckById(c.deckId) || {}).name) || 'Any card', c.hand.length + ' in hand', c.lines.reduce((n, l) => n + l.length, 0) + ' steps'].join(' · '))}</small><small class="cb-l1">${esc(c.lines[0] ? cbLineText(c.lines[0]) : 'No steps yet')}</small></span></button>
+             )}</span><span class="cb-meta"><b>${esc(cbTitle(c))}</b><small>${esc([(c.deckId && (deckById(c.deckId) || {}).name) || 'Any card', c.hand.length + ' in hand', c.lines.reduce((n, l) => n + l.length, 0) + ' steps'].join(' · '))}</small><small class="cb-l1">${esc(c.lines[0] ? cbLineText(c.lines[0]) : 'No steps yet')}</small><small class="cb-dt">${esc('Made ' + cbWhen(cbMade(c)) + (c.at && Math.abs(c.at - cbMade(c)) > 60000 ? ' · Edited ' + cbWhen(c.at) + ', ' + new Date(c.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : ''))}</small></span></button>
  <div class="cb-row"><button class="btn sm" data-cbplay>${ic('play', 15)}Play</button><button class="btn sm" data-cbimg>${ic('image', 15)}Image</button><button class="btn sm" data-cbdup>Copy</button><button class="btn sm dng" data-cbdel aria-label="Delete">${ic('trash', 15)}</button></div></article>`
          )
          .join('')
@@ -347,6 +359,7 @@ function kxCombos() {
       if (!c) return;
       const n = cbNew(JSON.parse(JSON.stringify(c)));
       n.id = cbNew().id;
+      n.made = Date.now();
       n.title = (cbTitle(c) + ' (copy)').slice(0, 60);
       n.intro.bg = false;
       cbStore(n);

@@ -121,7 +121,8 @@ const watch = (f) => f.evaluate(() => { window.__seen = []; const t0 = performan
   await page.setViewportSize({ width: 897, height: 397 }); await page.waitForTimeout(600);
   const cl = await f.evaluate(() => { const s = document.querySelector("#sheet").getBoundingClientRect(), cards = [...document.querySelectorAll("#sheetBody .card")].map((c) => c.getBoundingClientRect());
     return { w: Math.round(s.width), inside: s.top >= 0 && s.bottom <= innerHeight + 1, cardsShown: cards.filter((r) => r.bottom <= s.bottom && r.top >= s.top && r.height > 30).length }; });
-  ok(cl.w >= 500 && cl.inside && cl.cardsShown >= 2, "chain prompt in landscape: wide enough, the cards show " + JSON.stringify(cl));
+  // (10.5.1: on the right of the table, clear of the field, so a little narrower; the cards scroll sideways)
+  ok(cl.w >= 380 && cl.inside && cl.cardsShown >= 2, "chain prompt in landscape: wide enough, the cards show " + JSON.stringify(cl));
   if (shot) await page.screenshot({ path: `${out}/v68-chainprompt-l.png` });
   await f.evaluate(() => document.querySelector("#sheet .btn.primary")?.click());
   await page.setViewportSize({ width: 412, height: 915 }); await page.waitForTimeout(400);

@@ -103,11 +103,11 @@ for (const [w, h, tag] of [[412, 915, "p"], [915, 412, "l"]]) {
   await f.waitForFunction((c) => window.__duel.packet.state.teams[window.__duel.team].mzone.some((x) => x && x.fx && x.fx.some((v) => v.k === "atk" && v.by === c)), AXE, { timeout: 15000 }).catch(async () => { await page.screenshot({ path: `${out}/v64-dbg.png` }); console.log(await f.evaluate(() => JSON.stringify({ mz: window.__duel.packet.state.teams[window.__duel.team].mzone, sz: window.__duel.packet.state.teams[window.__duel.team].szone.map((c) => c && c.code), pr: window.__duel.packet.prompt && window.__duel.packet.prompt.type }))); fail("no ATK status from Axe of Despair"); });
   await page.waitForTimeout(700);
   await f.click("#myField .zone.mz.filled .card, .zone.me.mz.filled .card", { force: true }); await page.waitForTimeout(500);
-  const st = await f.evaluate(() => { const b = document.querySelector("#infoBody .info-status"); if (!b) return null; return { rows: [...b.querySelectorAll(".is-row")].map((r) => r.textContent), src: [...b.querySelectorAll(".is-src:not(:disabled)")].map((x) => x.textContent) }; });
+  const st = await f.evaluate(() => { const b = document.querySelector("#lpane:not([hidden]) #lpaneBody .info-status") || document.querySelector("#infoBody .info-status"); if (!b) return null; return { rows: [...b.querySelectorAll(".is-row")].map((r) => r.textContent), src: [...b.querySelectorAll(".is-src:not(:disabled)")].map((x) => x.textContent) }; });
   ok(st && st.rows.some((r) => /Cannot be destroyed by battle.*its own effect/.test(r)) && st.rows.some((r) => /ATK is changed.*Axe of Despair/.test(r)) && st.src.includes("Axe of Despair"), "card details: status effects with their source " + JSON.stringify(st));
   if (shot) await page.screenshot({ path: `${out}/v64-status-${tag}.png` });
   await f.evaluate(() => { const s = [...document.querySelectorAll(".is-src:not(:disabled)")][0]; s.click(); }); await page.waitForTimeout(400);
-  ok(await f.evaluate(() => /Axe of Despair/.test(document.querySelector("#infoBody .info-name").textContent)), "tapping the source opens that card");
+  ok(await f.evaluate(() => /Axe of Despair/.test((document.querySelector("#lpane:not([hidden]) #lpaneBody .info-name") || document.querySelector("#infoBody .info-name")).textContent)), "tapping the source opens that card");
   await f.evaluate(() => { const c = document.querySelector("#info .close, #infoClose"); if (c) c.click(); }); await page.keyboard.press("Escape"); await page.waitForTimeout(300);
   // ----- an effect tosses a coin -----
   await menu(f, page, CUP, /^Activate/); await settle(f, page);

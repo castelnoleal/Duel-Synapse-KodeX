@@ -36,7 +36,7 @@ const marks = await page.evaluate(() => {
   const c = document.querySelector(`#field .card[data-key$="${i}"].has-ovl`) || document.querySelector("#field .card.has-ovl");
   return { ovl: !!c, mats: c ? c.querySelectorAll(".ovl-mat").length : 0, units: c ? c.querySelectorAll(".ovl-u").length : 0, badge: c?.querySelector(".xyz-b")?.textContent, ctr: c?.querySelector(".ctr-m")?.title };
 });
-ok(marks.ovl && marks.mats === 2 && marks.units === 2 && marks.badge === "2", "Xyz Materials under the card and circling it " + JSON.stringify(marks));
+ok(marks.ovl && marks.mats === 2 && marks.units === 2 && marks.badge === "◈2", "Xyz Materials under the card and circling it " + JSON.stringify(marks));
 ok(/Spell Counter ×3/.test(marks.ctr || ""), "a Spell Counter marker on top " + marks.ctr);
 await page.screenshot({ path: `${out}/v82-marks.png` });
 // showdowns: the new set, and an old saved choice

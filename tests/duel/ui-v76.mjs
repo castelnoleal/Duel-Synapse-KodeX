@@ -41,8 +41,9 @@ await f.evaluate(() => { const b = document.querySelector('#info .dock-tabs [dat
 ok(await f.evaluate(() => document.querySelector('#info .dock-tabs [data-tab="log"]').getAttribute("aria-selected") === "true"), "the Log tab is open");
 await f.click("#myHand .card", { force: true });
 await page.waitForTimeout(400);
-ok(await f.evaluate(() => document.querySelector('#info .dock-tabs [data-tab="card"]').getAttribute("aria-selected") === "true" && !document.querySelector("#infoBody").hidden), "tapping a card goes back to the Card tab");
-const sz = await f.evaluate(() => { const fs = (s) => { const e = document.querySelector(s); return e ? parseFloat(getComputedStyle(e).fontSize) : 0; }; const t = document.querySelector('#info .dock-tabs [aria-selected="true"]'); return { name: fs("#infoBody .info-name"), text: fs("#infoBody .info-text"), glow: getComputedStyle(t).boxShadow }; });
+// (10.5.1: in landscape a tapped card goes to the left of the table, beside the field, unless Settings say otherwise)
+ok(await f.evaluate(() => !!document.querySelector("#lpaneBody .info-name") && getComputedStyle(document.querySelector("#lpane")).display !== "none" || document.querySelector('#info .dock-tabs [data-tab="card"]').getAttribute("aria-selected") === "true" && !document.querySelector("#infoBody").hidden), "tapping a card shows it (on the left of the table)");
+const sz = await f.evaluate(() => { const fs = (s) => { const e = document.querySelector(s); return e ? parseFloat(getComputedStyle(e).fontSize) : 0; }; const t = document.querySelector('#info .dock-tabs [aria-selected="true"]'); const lp = getComputedStyle(document.querySelector("#lpane")).display !== "none" ? "#lpaneBody" : "#infoBody"; return { name: fs(lp + " .info-name"), text: fs(lp + " .info-text"), glow: getComputedStyle(t).boxShadow }; });
 ok(sz.name <= 14.5 && sz.text <= 12 && sz.text >= 10.5, "compact card text in landscape " + JSON.stringify(sz));
 ok(/rgb/.test(sz.glow), "the open tab glows");
 await page.screenshot({ path: `${out}/v76-card.png` });
