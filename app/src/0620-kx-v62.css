@@ -1081,3 +1081,8 @@
     grid-template-columns: 104px 1fr;
   }
 }
+.cb-meta .cb-dt {
+  font-size: 0.72rem;
+  color: var(--muted);
+  opacity: 0.85;
+}

@@ -88,7 +88,7 @@ async function loopSummon() {
     build(); await wait(500);
     const mine = [...f.querySelectorAll(".zone.me.mz")], z = mine.find((x) => !x.firstChild) || mine[0], r = z.getBoundingClientRect();
     const mats = mine.filter((x) => x.firstChild).map((x) => { const q = x.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; });
-    const ms = summonFx(style, { at: { x: r.left, y: r.top, w: r.width, h: r.height }, from: mats, level: 4, links: 0x2 | 0x80 | 0x20, title: "Your Monster" });
+    const ms = summonFx(style, { at: { x: r.left, y: r.top, w: r.width, h: r.height }, from: mats, level: 4, links: 0x2 | 0x80 | 0x20, title: style === "pendulum" ? `${mats.length + 1} monsters` : "Your Monster", scales: [{ art: "", n: 1 }, { art: "", n: 8 }], landing: [{ x: r.left + r.width / 2, y: r.top + r.height / 2 }, ...mats] });
     await wait(ms + 200); z.append(card()); entrance("rise", z, { big: true }); await wait(1600);
   }
 }

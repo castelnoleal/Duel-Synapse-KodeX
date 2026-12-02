@@ -926,7 +926,8 @@ body.replaying #table { padding-top: 54px; }
 .side .tabs [data-tab] { flex: 1 1 0; }
 @media (orientation: landscape) and (min-width: 640px) { #side .tabs [data-tab="log"], #side .tabs [data-tab="opts"] { display: none; } }
 /* defence position: the card turns sideways, so it shrinks to fit inside its zone instead of covering the next one */
-.zone .card.def { width: calc(var(--cw) * .69); height: calc(var(--ch) * .69); }
+/* a card in Defense Position lies across its zone: as big as the zone's width allows (full size on square zones) */
+.zone .card.def { --dh: min(var(--ch), calc(var(--z) * .94)); width: calc(var(--dh) * 59 / 86); height: var(--dh); }
 .zone .card.def .stat { font-size: 9px; }
 /* inside KodeX: leave room on the right of the opponent's box for KodeX's buttons (help, minimize, close) */
 @media (orientation: portrait), (max-width: 639px) {

@@ -1451,7 +1451,9 @@ function bindTable() {
   if ("IntersectionObserver" in window) new IntersectionObserver((es) => { onScreen = es[es.length - 1].isIntersecting; sleepSync(); }).observe(document.documentElement);
   document.addEventListener("visibilitychange", sleepSync);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeInfo(); });
-  $("#sheetMin").addEventListener("click", () => { const s = $("#sheet"); s.classList.toggle("min"); $("#sheetMin").textContent = s.classList.contains("min") ? "▴" : "▾"; });
+  // the prompt folds into a small glowing button (the field under it stays visible); a tap opens it again
+  $("#sheetMin").addEventListener("click", (e) => { e.stopPropagation(); const s = $("#sheet"); const tiny = !s.classList.contains("tiny"); s.classList.toggle("tiny", tiny); s.classList.toggle("min", tiny); $("#sheetMin").setAttribute("aria-label", tiny ? "Open the prompt" : "Fold the prompt"); });
+  $("#sheet").addEventListener("click", (e) => { const s = $("#sheet"); if (!s.classList.contains("tiny")) return; e.stopPropagation(); s.classList.remove("tiny", "min"); $("#sheetMin").setAttribute("aria-label", "Fold the prompt"); });
   document.addEventListener("click", (e) => { if (!e.target.closest(".menu") && !e.target.closest(".card")) hideMenu(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideMenu(); });
 }
@@ -1800,7 +1802,7 @@ function cardMarks(d, c, team, location, seq, faceDown) {
       for (let i = 0; i < Math.min(ov.length, 8); i++) { const u = el("i", "ovl-u"); u.style.setProperty("--i", i); orbit.append(u); }
       d.append(orbit);
     }
-    const b = el("span", "xyz-b", String(ov.length)); b.title = `${ov.length} Xyz Material${ov.length === 1 ? "" : "s"}: ` + ov.map((x) => name(x)).join(", ");
+    const b = el("span", "xyz-b"); b.append(el("i", null, "◈"), el("b", null, String(ov.length))); b.title = `${ov.length} Xyz Material${ov.length === 1 ? "" : "s"}: ` + ov.map((x) => name(x)).join(", ");
     b.setAttribute("aria-label", b.title); d.append(b);
   } else if (ov.length) d.append(el("span", "badge", String(ov.length)));
   // counters: one marker per kind
@@ -1830,11 +1832,22 @@ function cardMarks(d, c, team, location, seq, faceDown) {
     }
   }
   // what changed since it was last drawn: materials attached or detached
-  if (MARKS.has(k) && !reduceMotion() && !document.hidden && location === C.LOCATION_MZONE) {
-    if (now.ovl < prev.ovl) setTimeout(() => ovlFx(d, prev.ovl - now.ovl, false), 30);
-    else if (now.ovl > prev.ovl && prev.code === c.code) setTimeout(() => ovlFx(d, now.ovl - prev.ovl, true), 30);
+  if (!reduceMotion() && !document.hidden && location === C.LOCATION_MZONE && !faceDown) {
+    const n = now.ovl, was = prev.code === c.code ? prev.ovl : 0;
+    // an Xyz Monster arrives with its materials, gets more, or detaches some: say so on the card
+    if (n > was && (!prev.code || prev.code !== c.code)) setTimeout(() => { ovlFx(d, n, true); matFloat(d, `XYZ · ${n} MATERIAL${n === 1 ? "" : "S"}`, "in"); }, 260);
+    else if (MARKS.has(k) && n < was) setTimeout(() => { ovlFx(d, was - n, false); matFloat(d, `−${was - n} MATERIAL${was - n === 1 ? "" : "S"}`, "out"); }, 30);
+    else if (MARKS.has(k) && n > was) setTimeout(() => { ovlFx(d, n - was, true); matFloat(d, `+${n - was} MATERIAL${n - was === 1 ? "" : "S"}`, "in"); }, 30);
   }
   MARKS.set(k, now);
+}
+/** A short label that rises from a card ("XYZ · 2 MATERIALS", "−1 MATERIAL"). */
+function matFloat(card, text, kind) {
+  const r = visRect(card); if (!r) return;
+  const t = el("div", "mat-float " + kind, text); t.style.left = r.left + r.width / 2 + "px"; t.style.top = r.top + "px";
+  (document.getElementById("bigFx") || document.body).append(t);
+  t.animate([{ transform: "translate(-50%,-30%) scale(.6)", opacity: 0 }, { transform: "translate(-50%,-110%) scale(1.08)", opacity: 1, offset: .18 }, { transform: "translate(-50%,-150%) scale(1)", opacity: 1, offset: .75 }, { transform: "translate(-50%,-190%) scale(.96)", opacity: 0 }], { duration: 1700, easing: "cubic-bezier(.2,.8,.3,1)", fill: "both" });
+  setTimeout(() => t.remove(), 1800);
 }
 /** Overlay Units leaving (detached: they fly up and burst) or arriving (drawn into the card). */
 function ovlFx(card, n, attach) {
@@ -1929,9 +1942,30 @@ function summonFirst(p) {
   const pl = summonPlan(p); if (!pl) return false;
   const zone = document.getElementById(zoneId(pl.e.controller, C.LOCATION_MZONE, pl.e.sequence)), r = visRect(zone);
   if (!r) return false;
+  const extra = {}, ctrl = pl.e.controller, turn = S.packet && S.packet.turn;
+  let title = name(pl.e.code);
+  if (pl.method === "pendulum") {
+    // one Pendulum Summon, one animation: not again for the monsters that are still arriving from it
+    if (S.pendFx && S.pendFx.ctrl === ctrl && S.pendFx.turn === turn && Date.now() < S.pendFx.until) return false;
+    for (const q of S.pq) {
+      if (q === p || !q.events || q.smChecked) continue;
+      if (q.events.some((x) => x.type === M.CHAINING || x.type === M.CHAIN_SOLVING)) break;
+      const more = q.events.filter((x) => x.type === M.SPSUMMONING && x.location === C.LOCATION_MZONE && x.controller === ctrl);
+      if (!more.length) break;
+      q.smChecked = true;
+      for (const x of more) pl.from.push({ controller: ctrl, location: C.LOCATION_MZONE, sequence: x.sequence, landing: true });
+    }
+    const pz = S.packet && S.packet.state && S.packet.state.teams[ctrl] && S.packet.state.teams[ctrl].szone;
+    extra.scales = [0, 4].map((i) => { const c = pz && pz[i], d = c && c.code && S.db.get(c.code); return d ? { art: artUrl(c.code), n: i ? d.rscale : d.lscale } : { art: "", n: "?" }; });
+    const n = 1 + pl.from.filter((w) => w.landing).length;
+    if (n > 1) title = `${n} monsters`;
+  }
   const from = pl.from.map((w) => { const rr = visRect(placeEl(w)); return rr ? { x: rr.left + rr.width / 2, y: rr.top + rr.height / 2, landing: !!w.landing } : null; }).filter(Boolean);
-  const ms = summonFx(pl.method, { at: { x: r.left, y: r.top, w: r.width, h: r.height }, from, level: pl.level, links: pl.links, title: name(pl.e.code), quick: PREF.smFx === "quick" || (S.mode === "replay" && S.replay && S.replay.speed > 1.5) });
+  const at = { x: r.left, y: r.top, w: r.width, h: r.height };
+  if (pl.method === "pendulum") extra.landing = [{ x: at.x + at.w / 2, y: at.y + at.h / 2 }, ...from.filter((f) => f.landing)];
+  const ms = summonFx(pl.method, { at, from, level: pl.level, links: pl.links, title, quick: PREF.smFx === "quick" || (S.mode === "replay" && S.replay && S.replay.speed > 1.5), ...extra });
   if (!ms) return false;
+  if (pl.method === "pendulum") S.pendFx = { ctrl, turn, until: Date.now() + ms + 2500 };
   hold(ms + 60);
   return true;
 }
@@ -2136,7 +2170,9 @@ function infoTop() {
   if (d) return d;
   d = document.createElement("dialog"); d.id = "infoTop"; d.className = "info-top"; d.setAttribute("aria-label", "Card details");
   const i = $("#info"), home = i.parentNode, next = i.nextSibling;
-  d.addEventListener("close", () => { i.classList.remove("open"); home.insertBefore(i, next); document.body.classList.remove("info-over"); });
+  // "close" arrives a moment after close(): if the details were opened again for another card meanwhile (a tap on
+  // the next card of the Extra Deck list), they stay open with that card
+  d.addEventListener("close", () => { if (d.open) return; i.classList.remove("open"); home.insertBefore(i, next); document.body.classList.remove("info-over"); });
   // a tap beside the details closes them and goes on to the card or button under it (quick navigation)
   d.addEventListener("click", (e) => {
     if (e.target !== d) return;
@@ -2161,6 +2197,12 @@ const LANDSCAPE = matchMedia("(orientation: landscape) and (min-width: 640px)");
 function showInfo(c, team, location, open = true) {
   if (!c || !c.code) return;
   const panel = $("#info");
+  // landscape: the card goes to the left of the table (Settings › Left of the table), not over the field
+  if (lpRoute()) {
+    if (open === true && panel.classList.contains("open")) closeInfo();
+    lpShow(c, team, location);
+    return;
+  }
   if (open === false && !panel.classList.contains("open") && !LANDSCAPE.matches) return;
   if (open === true) openInfo();
   // in landscape a tapped card always shows on the Card tab (not left behind Log or Settings); hovering never switches
@@ -2169,6 +2211,36 @@ function showInfo(c, team, location, open = true) {
   b.replaceChildren();
   fillInfo(b, c, team, location);
   rulingsBlock(b, c.code, false);
+}
+// ----- the left of the table in landscape: the card you looked at (default), the duel log, or the chat -----
+// While a chain is built and resolves, the card makes way for the log; a moment after it resolves, the card is back.
+const LARGE = matchMedia("(orientation: landscape) and (min-width: 1500px) and (min-height: 800px)");
+const lpOn = () => LANDSCAPE.matches && !LARGE.matches;
+/** Does a card someone looks at go to the left of the table (rather than the card details panel)? */
+const lpRoute = () => lpOn() && PREF.leftPane === "card" && !otherModalOpen();
+let CHAT_HOME = null;
+function lpShow(c, team, location) {
+  const b = $("#lpaneBody"); if (!b) return;
+  b.replaceChildren(); fillInfo(b, c, team, location); rulingsBlock(b, c.code, false); b.scrollTop = 0;
+  S.lpCard = { c, team, location };
+  $("#lpane").classList.add("has");
+}
+function lpHold(on) {
+  const B = document.body; clearTimeout(lpHold.t);
+  if (on) { if (PREF.leftPane === "card") B.classList.add("lp-hold"); return; }
+  if (B.classList.contains("lp-hold")) lpHold.t = setTimeout(() => B.classList.remove("lp-hold"), 1600);
+}
+function leftPane(mode) {
+  mode = ["card", "log", "chat"].includes(mode) ? mode : "card";
+  PREF.leftPane = mode;
+  const B = document.body;
+  B.classList.remove("lp-card", "lp-log", "lp-chat", "lp-hold");
+  B.classList.add("lp-" + mode);
+  const chat = document.querySelector(".chat[data-pane=chat]"), box = $("#lchat");
+  if (!chat || !box) return;
+  if (!CHAT_HOME) { CHAT_HOME = document.createComment("chat"); chat.before(CHAT_HOME); }
+  if (mode === "chat" && lpOn()) { box.append(chat); chat.hidden = false; for (const t of document.querySelectorAll('.tabs [data-tab="chat"]')) t.classList.remove("unread"); S.unread = 0; badge(); }
+  else if (chat.parentNode === box) { CHAT_HOME.after(chat); const t = document.querySelector('#side .tabs [aria-selected="true"]'); chat.hidden = !t || t.dataset.tab !== "chat"; }
 }
 /** Card details (art, type, stats, text, materials) into `b`. */
 function fillInfo(b, c, team, location) {
@@ -2364,7 +2436,7 @@ function onCardClick(c, team, location, seq, d) {
   if (S.sel && S.sel.byKey && S.sel.byKey.has(k)) { S.sel.pickKey(k); return; }
   const acts = S.actions && S.actions.get(k);
   if (acts && acts.length) { showMenu(d, c, acts); return; }
-  if (peek) openInfo();
+  if (peek && !lpRoute()) openInfo();
   const pile = { [C.LOCATION_GRAVE]: "grave", [C.LOCATION_REMOVED]: "banished", [C.LOCATION_EXTRA]: "extra" }[location];
   if (pile) openPile(team, pile);
 }
@@ -2383,7 +2455,7 @@ function showMenu(anchor, c, acts) {
     m.append(el("div", "menu-note", cd.type & C.TYPE.TRAP ? "Traps are Set first and activated on a later turn." : "Can't be activated right now: its conditions aren't met, its once-per-turn was used, or another effect is stopping it."));
   if (c && c.code) {
     const info = el("button", null, "Card details"); info.type = "button";
-    info.addEventListener("click", () => { hideMenu(); openInfo(); });
+    info.addEventListener("click", () => { hideMenu(); if (lpRoute()) { const p = $("#lpane"); p.classList.remove("ping"); void p.offsetWidth; p.classList.add("ping"); } else openInfo(); });
     m.append(info);
   }
   m.hidden = false;
@@ -2778,7 +2850,7 @@ function unselectPrompt(msg, title) {
 function placePrompt(msg, title) {
   const free = placesFromMask(msg.field_mask, msg.player);
   openSheet(title || (msg.type === M.SELECT_DISFIELD ? "Choose a zone to make unusable" : "Choose a zone"), "");
-  $("#sheet").classList.add("min"); $("#sheetMin").textContent = "▴";
+  $("#sheet").classList.add("min");
   const picked = [];
   const byZone = new Map();
   for (const p of free) {
@@ -2929,7 +3001,7 @@ function rps(msg) {
 
 function openSheet(title, text) {
   const s = $("#sheet");
-  s.hidden = false; s.classList.remove("min"); $("#sheetMin").textContent = "▾";
+  s.hidden = false; s.classList.remove("min", "tiny");
   $("#sheetTitle").textContent = title;
   $("#sheetText").textContent = text || "";
   $("#sheetText").hidden = !text;
@@ -3012,6 +3084,7 @@ function addChat(who, text, fromOther, side) {
 /** Is the chat on screen right now (the side panel's or the landscape panel's Chat tab)? */
 function chatVisible() {
   const pane = document.querySelector(".chat[data-pane=chat]");
+  if (pane && pane.parentNode && pane.parentNode.id === "lchat" && lpOn()) return true;
   if (!pane || pane.hidden) return false;
   return $("#side").classList.contains("open");
 }
@@ -3185,6 +3258,7 @@ function fxEvents(p) {
     } else if (e.type === M.CHAINING) {
       S.chainLinks.length = Math.max(0, e.chain_size - 1); S.chainLinks[e.chain_size - 1] = { code: e.code, controller: e.controller };
       fxPush({ kind: "chain", e, name: p.names[e.controller], links: S.chainLinks.slice() }, base);
+      beat(0, () => lpHold(true));
     } else if (e.type === M.CHAIN_SOLVING) {
       // a lone activation resolves without ceremony; in a real chain every link is shown as it resolves
       const many = S.chainLinks.length > 1;
@@ -3194,7 +3268,7 @@ function fxEvents(p) {
       if (last && last.kind === "solve" && last.n === e.chain_size) { fxEndAt += ms - last.ms; last.kind = "negate"; last.ms = ms; }
       else fxPush({ kind: "negate", n: e.chain_size, link: S.chainLinks[e.chain_size - 1], total: S.chainLinks.length }, ms);
       if (!base) soundOnce("negate");
-    } else if (e.type === M.CHAIN_END) { S.chainLinks = []; fxPush({ kind: "end" }, 0); beat(0, () => { S.targets.clear(); applyTargets(); }); }
+    } else if (e.type === M.CHAIN_END) { S.chainLinks = []; fxPush({ kind: "end" }, 0); beat(0, () => { S.targets.clear(); applyTargets(); lpHold(false); }); }
     // cards targeted by an effect carry a target mark until that effect has fully resolved
     else if (e.type === M.BECOME_TARGET) {
       const link = Math.max(1, S.chainLinks.length), ks = (e.cards || []).map((c) => key(c.controller, c.location, c.sequence));
@@ -3663,7 +3737,7 @@ function saveFile(fileName, dataUrl) {
 if (window.parent === window) addEventListener("beforeunload", (e) => { if (S.active && S.packet && !S.packet.ended) { e.preventDefault(); e.returnValue = ""; } });
 
 window.__duel = S; // for automated tests and debugging
-window.__arena = { render: (p) => render(p), summonPlan, summonFirst, fly: (p) => { const l = flyCapture(p); if (l) flyRun(l); return l; }, actBtn, applyTargets, finishEmote, options, chainPrompt, toast, kxClear, kxBoxGet: () => kxBox, fxEvents: (p) => { fxEvents(p); try { bigFx(p); } catch (e) { console.warn(e); } return fxStart(); }, showReveal, toggleSide, watchCombo, restartDuel, tossShow };
+window.__arena = { render: (p) => render(p), summonPlan, summonFirst, lpHold, leftPane, openSheet, sheetButton, closeSheet, showInfo, openPile, addLog, fly: (p) => { const l = flyCapture(p); if (l) flyRun(l); return l; }, actBtn, applyTargets, finishEmote, options, chainPrompt, toast, kxClear, kxBoxGet: () => kxBox, fxEvents: (p) => { fxEvents(p); try { bigFx(p); } catch (e) { console.warn(e); } return fxStart(); }, showReveal, toggleSide, watchCombo, restartDuel, tossShow };
 window.__arenaFx = (p) => bigFx(p);
 window.__arenaCombo = (r) => rpToCombo(r || {});
 window.__arenaLeave = (fx, id, code) => { const z = document.getElementById(id), r = z && visRect(z.querySelector(".card") || z); if (r) flyRun([{ r, fx, code: code || 0, op: /^op/.test(id) }]); return !!r; };
@@ -3979,7 +4053,8 @@ function dockLayout() {
     selectTab(side.querySelector('.tabs [aria-selected="true"]') || side.querySelector(".tabs [data-tab]"));
   }
 }
-LANDSCAPE.addEventListener("change", dockLayout);
+LANDSCAPE.addEventListener("change", () => { dockLayout(); leftPane(PREF.leftPane); });
+LARGE.addEventListener("change", () => leftPane(PREF.leftPane));
 // Large text set in the phone's settings makes every letter bigger than the layout expects: measured once, and the
 // card panel in landscape is scaled back by that much so card text still fits beside the field.
 (function textScale() {
@@ -4055,7 +4130,7 @@ const sentMedia = new Set();
 // mute: per device
 const MUTE = Object.assign({ opp: false, chat: false, emotes: false, voices: false }, load("duel:mute", {}));
 // v60: how long a revealed card or an activated effect stays on screen, and the staple card animations
-const PREF = Object.assign({ fxMs: 1000, staples: true, tapOut: true, spPace: 2, smFx: "full" }, load("duel:pref", {}));
+const PREF = Object.assign({ fxMs: 1000, staples: true, tapOut: true, spPace: 2, smFx: "full", leftPane: "card" }, load("duel:pref", {}));
 /** Special card animations (staples such as Maxx "C", signature cards): 1 = their original length, 2 = twice (default). */
 /** How long a chat message stays on screen (Settings: Chat messages stay; twice the old 4.2 s by default). */
 function chatMs() { const v = Number(PREF.chatMs); return v >= 2000 && v <= 30000 ? v : 8400; }
@@ -4070,6 +4145,9 @@ function bindPrefs() {
   const cs = $("#prefChatMs");
   if (cs) { cs.value = String(chatMs()); if (!cs.value) cs.value = "8400"; cs.addEventListener("change", () => { PREF.chatMs = Number(cs.value) || 8400; save("duel:pref", PREF); }); }
   const cm = $("#prefChainMs");
+  leftPane(PREF.leftPane);
+  const lp = $("#prefLeft");
+  if (lp) { lp.value = ["card", "log", "chat"].includes(PREF.leftPane) ? PREF.leftPane : "card"; lp.addEventListener("change", () => { leftPane(lp.value); save("duel:pref", PREF); }); }
   const sm = $("#prefSmFx");
   if (sm) { sm.value = ["full", "quick", "off"].includes(PREF.smFx) ? PREF.smFx : "full"; sm.addEventListener("change", () => { PREF.smFx = sm.value; save("duel:pref", PREF); }); }
   if (cm) { cm.value = String(PREF.chainMs == null ? 900 : PREF.chainMs); if (!cm.value) cm.value = "900"; cm.addEventListener("change", () => { PREF.chainMs = Math.max(0, Math.min(3000, Number(cm.value) || 0)); save("duel:pref", PREF); }); }
