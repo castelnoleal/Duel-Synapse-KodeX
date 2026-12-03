@@ -330,14 +330,14 @@ body.at-table .blob { animation-duration: 60s; }
   box-shadow: 0 0 0 3px #0c0f1f, 0 0 30px var(--c), inset 0 0 22px color-mix(in srgb, var(--c) 40%, transparent); }
 .cf-word { font: 900 clamp(26px, 7.5vmin, 66px)/1 "Chakra Petch", system-ui, sans-serif; letter-spacing: .04em; color: #fff; text-shadow: 0 0 18px var(--c), 3px 3px 0 #000; white-space: nowrap; }
 .cf-sub { font: 800 clamp(10px, 1.8vmin, 14px)/1 "Chakra Petch", system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--c); }
-.cf-veil { inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 45%, transparent) 30%, #ffffff55 50%, color-mix(in srgb, var(--c) 45%, transparent) 70%, transparent); }
+.cf-veil { inset: 0; background: linear-gradient(90deg, transparent, var(--c) 30%, #ffffff55 50%, var(--c) 70%, transparent);  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 45%, transparent) 30%, #ffffff55 50%, color-mix(in srgb, var(--c) 45%, transparent) 70%, transparent); }
 .cf-slash { left: 50%; top: 50%; width: 140vmax; height: 14px; border-radius: 7px; background: var(--c); box-shadow: 0 0 30px var(--c), 0 0 0 4px #ffffffcc inset; transform-origin: 50% 50%; }
 .cf-ring { width: 70vmin; height: 70vmin; border-radius: 50%; border: 6px dashed var(--c); box-shadow: 0 0 40px var(--c), inset 0 0 40px var(--c); }
 .cf-ring.vortex { border-style: solid; border-width: 10px; border-color: var(--c) transparent var(--c) transparent; }
 .cf-bolt { top: 0; width: 6px; height: 100vh; margin-left: -3px; background: linear-gradient(#fff, var(--c)); box-shadow: 0 0 24px var(--c), 0 0 60px var(--c); clip-path: polygon(40% 0, 100% 30%, 30% 45%, 100% 70%, 0 100%, 60% 60%, 0 45%, 70% 25%); width: 60px; margin-left: -30px; }
 .cf-flash { inset: 0; background: #fff; mix-blend-mode: screen; }
-.cf-wave { width: 220vmax; height: 220vmax; border-radius: 50%; background: radial-gradient(circle, transparent 40%, color-mix(in srgb, var(--c) 55%, transparent) 50%, transparent 62%); }
-.cf-rays { width: 120vmin; height: 120vmin; border-radius: 50%; background: repeating-conic-gradient(color-mix(in srgb, var(--c) 55%, transparent) 0 5deg, transparent 5deg 18deg); -webkit-mask: radial-gradient(circle, #000 15%, transparent 68%); mask: radial-gradient(circle, #000 15%, transparent 68%); }
+.cf-wave { width: 220vmax; height: 220vmax; border-radius: 50%; background: radial-gradient(circle, transparent 40%, var(--c) 50%, transparent 62%);  background: radial-gradient(circle, transparent 40%, color-mix(in srgb, var(--c) 55%, transparent) 50%, transparent 62%); }
+.cf-rays { width: 120vmin; height: 120vmin; border-radius: 50%; background: repeating-conic-gradient(var(--c) 0 5deg, transparent 5deg 18deg);  background: repeating-conic-gradient(color-mix(in srgb, var(--c) 55%, transparent) 0 5deg, transparent 5deg 18deg); -webkit-mask: radial-gradient(circle, #000 15%, transparent 68%); mask: radial-gradient(circle, #000 15%, transparent 68%); }
 .cf-sun { top: 0; width: 40vmin; height: 40vmin; border-radius: 50%; background: radial-gradient(circle, #fff, #ffd46b 35%, #ff6a2a 70%, transparent 72%); box-shadow: 0 0 80px #ff8a3a; }
 .cf-big { font-size: clamp(80px, 26vmin, 220px); line-height: 1; filter: drop-shadow(0 0 30px var(--c)); }
 .cf-cardfan { width: clamp(70px, 16vmin, 130px); aspect-ratio: 59/86; border-radius: 8px; background: linear-gradient(160deg, #2b37a8, #7a4fd6 60%, #f0b429); border: 3px solid #fff; box-shadow: 0 0 26px var(--c); transform-origin: 50% 120%; }
@@ -1052,11 +1052,11 @@ html.no-zoom, html.no-zoom body { touch-action: pan-x pan-y; -webkit-text-size-a
 /* ---------- KodeX 10.5: summoning methods (summonfx.js) ---------- */
 .sm-fx { position: fixed; inset: 0; pointer-events: none; z-index: 61; overflow: hidden; contain: layout paint; }
 .sm-fx > * { position: fixed; pointer-events: none; }
-.sm-veil { inset: 0; background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--c) 18%, transparent) 0%, #05070fcc 70%); }
+.sm-veil { inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 0%, #05070fcc 70%);  background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--c) 18%, transparent) 0%, #05070fcc 70%); }
 .sm-veil.xyz { background: radial-gradient(ellipse at 50% 50%, #1a1040aa 0%, #020208e6 70%); }
 .sm-veil.tribute { background: radial-gradient(ellipse at 50% 50%, transparent 20%, #05070f99 80%); }
 .sm-ban { left: 50%; top: 18%; padding: 8px 40px 10px; display: grid; justify-items: center; gap: 2px; background: linear-gradient(90deg, transparent, #0b0f1ef0 12%, #0b0f1ef0 88%, transparent);
-  border-top: 3px solid var(--c); border-bottom: 3px solid var(--c); box-shadow: 0 0 30px color-mix(in srgb, var(--c) 45%, transparent); white-space: nowrap; max-width: 96vw; }
+  border-top: 3px solid var(--c); border-bottom: 3px solid var(--c); box-shadow: 0 0 30px var(--c);  box-shadow: 0 0 30px color-mix(in srgb, var(--c) 45%, transparent); white-space: nowrap; max-width: 96vw; }
 .sm-ban-w { font: 900 italic clamp(22px, 6.4vmin, 58px)/1 "Chakra Petch", system-ui, sans-serif; letter-spacing: .08em; color: #fff; -webkit-text-stroke: 1.5px #0b0f1e; paint-order: stroke fill;
   text-shadow: 0 0 18px var(--c), 0 0 36px var(--c), 3px 3px 0 #000; }
 .sm-ban-t { font: 800 clamp(11px, 2.2vmin, 17px)/1.2 "Chakra Petch", system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--c); max-width: 86vw; overflow: hidden; text-overflow: ellipsis; }
@@ -1073,7 +1073,7 @@ html.no-zoom, html.no-zoom body { touch-action: pan-x pan-y; -webkit-text-size-a
 .sm-vortex.b { background: conic-gradient(from 90deg, transparent 0 15%, #ffd0ffcc 22%, transparent 35%, #a06bffcc 60%, transparent 72%); }
 .sm-ring { border-radius: 50%; border: 3px solid #7dffb0; box-shadow: 0 0 14px #7dffb0, inset 0 0 12px #7dffb0aa; }
 .sm-star { color: #fff9d6; font-size: clamp(14px, 3vmin, 24px); text-shadow: 0 0 10px #ffe08a, 0 0 20px #7dffb0; }
-.sm-pillar { bottom: auto; height: 120vh; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 60%, transparent) 25%, #fff 50%, color-mix(in srgb, var(--c) 60%, transparent) 75%, transparent); filter: blur(2px); transform-origin: 50% 100%; }
+.sm-pillar { bottom: auto; height: 120vh; background: linear-gradient(90deg, transparent, var(--c) 25%, #fff 50%, var(--c) 75%, transparent);  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 60%, transparent) 25%, #fff 50%, color-mix(in srgb, var(--c) 60%, transparent) 75%, transparent); filter: blur(2px); transform-origin: 50% 100%; }
 .sm-pillar.ritual { background: linear-gradient(90deg, transparent, #5ee6e055 20%, #e6fffe 50%, #5ee6e055 80%, transparent); }
 .sm-galaxy { border-radius: 50%; background: radial-gradient(circle, #fff 0 3%, #ffe08a 6%, #b48bff 12%, transparent 24%),
   conic-gradient(from 0deg, #6b3bd6dd, transparent 14%, #ffd46b99 22%, transparent 38%, #3b6bd6cc 50%, transparent 64%, #ffd46b99 72%, transparent 88%, #6b3bd6dd);
@@ -1102,7 +1102,7 @@ html.no-zoom, html.no-zoom body { touch-action: pan-x pan-y; -webkit-text-size-a
 .sm-pend::after { content: ""; position: absolute; left: 50%; bottom: -22px; width: 44px; height: 44px; margin-left: -22px; rotate: 45deg; border-radius: 6px;
   background: linear-gradient(135deg, #fff, #ff8ad8 40%, #8a3aff); box-shadow: 0 0 24px #ff8ad8, 0 0 50px #8a3aff; }
 .sm-portal { border-radius: 50%; background: radial-gradient(ellipse, #fff 0%, #ffd0f0 18%, #ff8ad8 38%, #6b2ad6 60%, transparent 72%); box-shadow: 0 0 60px #ff8ad8; }
-.sm-ray { height: 10px; margin-top: -5px; transform-origin: 0 50%; background: linear-gradient(90deg, #fff, var(--c) 30%, color-mix(in srgb, var(--c) 30%, transparent)); box-shadow: 0 0 16px var(--c); border-radius: 5px; }
+.sm-ray { height: 10px; margin-top: -5px; transform-origin: 0 50%; background: linear-gradient(90deg, #fff, var(--c) 30%, transparent);  background: linear-gradient(90deg, #fff, var(--c) 30%, color-mix(in srgb, var(--c) 30%, transparent)); box-shadow: 0 0 16px var(--c); border-radius: 5px; }
 .sm-seal { border-radius: 50%; border: 3px solid #ffcf5a; background: repeating-conic-gradient(#ffcf5a33 0 8deg, transparent 8deg 22deg); box-shadow: 0 0 30px #ffcf5a, inset 0 0 20px #ffcf5a88; }
 body.sm-quake .arena, body.sm-quake #table > :not(.card-fx):not(.sm-fx) { animation: cfQuake .1s linear infinite; }
 
@@ -1110,8 +1110,8 @@ body.sm-quake .arena, body.sm-quake #table > :not(.card-fx):not(.sm-fx) { animat
 .cf-lb { left: 0; right: 0; height: 11vh; background: #000; z-index: 5; }
 .cf-lb.t { top: 0; box-shadow: 0 2px 0 #ffffff14; }
 .cf-lb.b { bottom: 0; box-shadow: 0 -2px 0 #ffffff14; }
-.cf-glint { top: 0; bottom: 0; left: 0; width: 40vw; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 40%, transparent) 40%, #ffffff66 50%, color-mix(in srgb, var(--c) 40%, transparent) 60%, transparent); mix-blend-mode: screen; }
-.cf-pulse { left: 50%; top: 46%; width: 90vmin; height: 90vmin; border-radius: 50%; border: 5px solid var(--c); box-shadow: 0 0 40px var(--c), inset 0 0 40px color-mix(in srgb, var(--c) 60%, transparent); }
+.cf-glint { top: 0; bottom: 0; left: 0; width: 40vw; background: linear-gradient(90deg, transparent, var(--c) 40%, #ffffff66 50%, var(--c) 60%, transparent);  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 40%, transparent) 40%, #ffffff66 50%, color-mix(in srgb, var(--c) 40%, transparent) 60%, transparent); mix-blend-mode: screen; }
+.cf-pulse { left: 50%; top: 46%; width: 90vmin; height: 90vmin; border-radius: 50%; border: 5px solid var(--c); box-shadow: 0 0 40px var(--c), inset 0 0 40px var(--c);  box-shadow: 0 0 40px var(--c), inset 0 0 40px color-mix(in srgb, var(--c) 60%, transparent); }
 body.cf-throb .arena, body.cf-throb #table > :not(.card-fx) { animation: cfThrob .4s ease-out; }
 @keyframes cfThrob { 0% { transform: scale(1.025); filter: brightness(.7) hue-rotate(-10deg); } 100% { transform: none; filter: none; } }
 .cf-aura.menacing { background: radial-gradient(ellipse at 50% 60%, #f0d0ff 0%, #b46bff 25%, #5a1aa8aa 50%, transparent 70%); filter: blur(6px); }
@@ -1184,31 +1184,32 @@ body.cf-golden .arena, body.cf-golden #table > :not(.card-fx) { filter: sepia(.9
 .cf-line, .cf-ace-tag { z-index: 6; }
 
 /* ---------- KodeX 10.5.1: Pendulum Summon (the sky, the Scales, the ring, the beams) ---------- */
-.pz-sky { inset: 0; background: radial-gradient(ellipse at 50% 30%, #bfe6ff 0%, #4aa8ff 22%, #1d5fd6 48%, #0a1f5c 78%, #050b24 100%); }
-.pz-sky::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 30% at 30% 70%, #ffffff30, transparent 70%), radial-gradient(ellipse 50% 24% at 75% 60%, #ffffff26, transparent 70%), radial-gradient(ellipse 70% 20% at 50% 90%, #ffffff22, transparent 70%); filter: blur(8px); }
-.pz-sky::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1.5px 1.5px at 82% 12%, #fff, transparent), radial-gradient(1px 1px at 64% 28%, #fff, transparent), radial-gradient(1px 1px at 30% 40%, #fff, transparent), radial-gradient(1.5px 1.5px at 90% 44%, #fff, transparent), radial-gradient(1px 1px at 8% 56%, #fff, transparent); opacity: .8; }
-.pz-ray { top: -10%; bottom: -10%; width: var(--w); background: linear-gradient(180deg, #ffffffcc, #bfe6ff44 60%, transparent); filter: blur(6px); transform-origin: 50% 0; mix-blend-mode: screen; }
-.pz-pend { width: 4px; transform-origin: 50% 0; background: linear-gradient(#e9f6ff, #9fd8ff); box-shadow: 0 0 10px #9fd8ff; }
-.pz-pend::before { content: ""; position: absolute; left: 50%; top: 0; width: 34px; height: 30px; margin-left: -17px; border-radius: 0 0 14px 14px; background: linear-gradient(#9fd8ff, #2a7bd6); box-shadow: 0 0 14px #9fd8ff; }
-.pz-pend::after { content: ""; position: absolute; left: 50%; bottom: -60px; width: 46px; height: 110px; margin-left: -23px; clip-path: polygon(50% 100%, 0 30%, 25% 0, 75% 0, 100% 30%);
-  background: linear-gradient(160deg, #e9fbff, #7fd0ff 35%, #1d6fd6 70%, #0b3a8a); filter: drop-shadow(0 0 16px #7fd0ff); }
-.pz-pend.r::after { background: linear-gradient(160deg, #fff0fa, #ffa8e0 35%, #d64fa8 70%, #7a1a5c); filter: drop-shadow(0 0 16px #ff8ad8); }
-.pz-card { aspect-ratio: 59/86; border-radius: 8px; background: #0a1f5c center / cover no-repeat; border: 3px solid #bfe6ff; box-shadow: 0 0 0 2px #1d5fd6, 0 0 40px #7fd0ff, 0 0 90px #4aa8ff99; }
-.pz-card.r { border-color: #ffd0f0; box-shadow: 0 0 0 2px #d64fa8, 0 0 40px #ff8ad8, 0 0 90px #ff8ad899; }
-.pz-card::after { content: ""; position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(115deg, transparent 30%, #ffffff66 46%, #bfe6ff55 52%, transparent 66%) 0 0 / 260% 100%; animation: tokSheen 1.8s ease-in-out infinite; mix-blend-mode: screen; }
-.pz-num { font: 900 italic 120px/1 "Chakra Petch", system-ui, sans-serif; color: #fff6d6; -webkit-text-stroke: 4px #b8780a; paint-order: stroke fill;
-  text-shadow: 0 0 20px #ffd46b, 0 0 50px #f0b429, 0 6px 0 #6a3a05; letter-spacing: -.04em; }
-.pz-num.r { color: #fff6fb; -webkit-text-stroke-color: #c0458e; text-shadow: 0 0 20px #ff8ad8, 0 0 50px #f0b429, 0 6px 0 #5a0f3a; }
-.pz-arc { border-radius: 0 0 999px 999px; border: 4px solid #e9fbff; border-top: none; box-shadow: 0 12px 30px #7fd0ff, inset 0 -12px 30px #7fd0ff88; filter: drop-shadow(0 0 10px #fff); }
-.pz-web { overflow: visible; }
-.pz-web ellipse { fill: none; stroke: #e9fbff; filter: drop-shadow(0 0 4px #7fd0ff); }
-.pz-web .w0 { stroke-width: 2.2; }
-.pz-web .w1 { stroke-width: 1; stroke-dasharray: 3 3; }
-.pz-web .w2 { stroke-width: 1.6; }
-.pz-web .wl { stroke: #bfe6ffcc; stroke-width: .8; }
-.pz-portal { border-radius: 50%; background: radial-gradient(ellipse, #fff 0%, #ffd0f0 22%, #ff6aa8 46%, #c41d5a 66%, transparent 74%); box-shadow: 0 0 50px #ff8ad8, 0 0 120px #ff6aa8; }
-.pz-beam { height: 16px; margin-top: -8px; border-radius: 8px; background: linear-gradient(90deg, #fff, var(--c) 26%, color-mix(in srgb, var(--c) 40%, transparent)); box-shadow: 0 0 24px var(--c), 0 0 50px var(--c); }
-.pz-white { inset: 0; background: radial-gradient(ellipse at 50% 30%, #fff, #e9fbffcc 40%, #bfe6ff66); }
+.pz-sky { inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 22%, #e4f4ff 0%, #8fcbff 16%, #3f8ff0 38%, #1a4fb8 62%, #0b2266 84%, #061238 100%); }
+.pz-sky::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 34% 12% at 28% 70%, #ffffff38, transparent), radial-gradient(ellipse 30% 10% at 74% 62%, #ffffff30, transparent), radial-gradient(ellipse 50% 9% at 50% 88%, #ffffff26, transparent); }
+.pz-sky::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(2px 2px at 12% 18%, #fff, transparent), radial-gradient(2px 2px at 82% 12%, #fff, transparent), radial-gradient(1.5px 1.5px at 64% 30%, #fff, transparent), radial-gradient(1.5px 1.5px at 30% 40%, #fff, transparent), radial-gradient(2px 2px at 90% 46%, #fff, transparent), radial-gradient(1.5px 1.5px at 8% 56%, #fff, transparent); }
+.pz-ray { top: -10%; bottom: -10%; background: linear-gradient(180deg, #ffffffaa, #ffffff22 55%, transparent); transform-origin: 50% 0; }
+.pz-pend { width: 6px; transform-origin: 50% 0; background: linear-gradient(#ffffff, #bfe6ff); box-shadow: 0 0 8px #9fd8ff; border-radius: 3px; }
+.pz-pend::before { content: ""; position: absolute; left: 50%; top: -4px; width: 34px; height: 26px; margin-left: -17px; border-radius: 0 0 14px 14px; background: linear-gradient(#bfe6ff, #2a7bd6); box-shadow: 0 0 12px #7fd0ff; }
+.pz-pend::after { content: ""; position: absolute; left: 50%; bottom: -54px; width: 42px; height: 96px; margin-left: -21px; clip-path: polygon(50% 100%, 0 30%, 25% 0, 75% 0, 100% 30%);
+  background: linear-gradient(160deg, #ffffff, #8fd6ff 30%, #2a7bd6 66%, #0b3a8a); }
+.pz-pend.r::before { background: linear-gradient(#ffd0f0, #c0458e); box-shadow: 0 0 12px #ff8ad8; }
+.pz-pend.r::after { background: linear-gradient(160deg, #ffffff, #ffb0e2 30%, #d64fa8 66%, #6a1450); }
+.pz-card { border-radius: 8px; background: #0b2266 center / cover no-repeat; border: 3px solid #e4f4ff; box-shadow: 0 0 0 3px #2a7bd6, 0 0 26px #7fd0ff, 0 0 60px #4aa8ffaa; overflow: hidden; }
+.pz-card.r { border-color: #ffe4f4; box-shadow: 0 0 0 3px #c0458e, 0 0 26px #ff8ad8, 0 0 60px #ff8ad8aa; }
+.pz-card::after { content: ""; position: absolute; inset: -40%; background: linear-gradient(115deg, transparent 42%, #ffffff55 50%, transparent 58%); animation: pzSheen 1.6s ease-in-out infinite; }
+@keyframes pzSheen { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+.pz-num { text-align: center; font-weight: 900; font-style: italic; line-height: 1; font-family: "Chakra Petch", system-ui, sans-serif; color: #fff4cc; -webkit-text-stroke: 3px #9a5a05; paint-order: stroke fill;
+  text-shadow: 0 0 14px #ffd46b, 0 5px 0 #5a3204, 0 9px 18px #000a; letter-spacing: -.04em; }
+.pz-num.r { color: #fff0f8; -webkit-text-stroke-color: #a8306e; text-shadow: 0 0 14px #ff8ad8, 0 5px 0 #4a0a2c, 0 9px 18px #000a; }
+.pz-arc { border-radius: 0 0 999px 999px; border: 5px solid #ffffff; border-top: 0; box-shadow: 0 10px 22px #7fd0ffaa, inset 0 -10px 22px #7fd0ff77; transform-origin: 50% 0; }
+.pz-swing { width: 6px; transform-origin: 50% 0; background: linear-gradient(#ffffff, #ffd0f0); border-radius: 3px; }
+.pz-swing::after { content: ""; position: absolute; left: 50%; bottom: -30px; width: 40px; height: 40px; margin-left: -20px; transform: rotate(45deg); border-radius: 6px; background: linear-gradient(135deg, #ffffff, #ff8ad8 45%, #7a3ad6); box-shadow: 0 0 22px #ff8ad8; }
+.pz-ring { border-radius: 50%; border: 3px solid #ffffff; box-shadow: 0 0 18px #ff8ad8, inset 0 0 14px #ffd0f0; }
+.pz-portal { border-radius: 50%; background: radial-gradient(ellipse, #ffffff 0%, #ffe0f2 18%, #ff7ab8 40%, #c41d5a 60%, #6a0a3a 72%, transparent 74%); box-shadow: 0 0 40px #ff8ad8, 0 0 90px #ff6aa888; }
+.pz-beam { height: 12px; border-radius: 6px; transform-origin: 0 50%; }
+.pz-mon { border-radius: 4px; background: #1a2247 center / cover no-repeat; border: 2px solid #fff; }
+.pz-land { border-radius: 12px; border: 3px solid #fff; }
+.pz-white { inset: 0; background: radial-gradient(ellipse at 50% 22%, #ffffff, #ffe8f6cc 40%, #bfe6ff55); }
 .sm-ban.pendulum { top: auto; bottom: 7%; }
 
 /* ---------- KodeX 10.5.1: the left of the table, the prompt on the right ---------- */
@@ -1249,8 +1250,10 @@ body.cf-golden .arena, body.cf-golden #table > :not(.card-fx) { filter: sepia(.9
 @keyframes lpIn { from { opacity: 0; transform: translateY(6px); } }
 
 /* the prompt: see-through (only its words and buttons are solid), and in landscape on the right, clear of the field */
-.sheet { background: linear-gradient(180deg, #171d3aa8, #10142aa8) !important; border-color: #6f7dff55; }
-.sheet .sheet-head h3, .sheet .sheet-text { text-shadow: 0 1px 3px #000, 0 0 10px #000c; }
+.sheet { background: linear-gradient(180deg, #171d3ae0, #10142ae0) !important; border-color: #6f7dff55; }
+.sheet .sheet-head h3, .sheet .sheet-text { text-shadow: 0 1px 2px #000; color: #f2f4ff; }
+/* KodeX 10.5.2: what the prompt says (an effect's text, a question) sits on a solid panel, readable over any field */
+.sheet:not(.tiny) .sheet-text:not(:empty) { background: #0b0f22f2; border: 1px solid #ffffff14; border-radius: 10px; padding: 8px 10px; opacity: 1; line-height: 1.45; }
 @media (orientation: landscape) and (min-width: 640px) {
   .sheet:not(.min) { left: auto !important; right: 8px; bottom: 62px; top: auto; width: clamp(210px, calc(var(--R) + 40px), 330px); max-height: calc(100dvh - 128px); transform: none; }
   /* cards to choose, or a chain to read: wider, the cards scroll sideways */
@@ -1276,3 +1279,68 @@ body.cf-golden .arena, body.cf-golden #table > :not(.card-fx) { filter: sepia(.9
 }
 #lpane.ping { animation: lpPing .7s ease-out; }
 @keyframes lpPing { 0% { box-shadow: 0 0 0 3px #8d99ff, 0 0 30px #6f7dffaa; } 100% { box-shadow: 0 10px 28px #0007; } }
+
+/* ---------- KodeX 10.5.2: effects every phone draws the same ----------
+   Effects no longer filter or shake each part of the table: a filter on every panel (and a shake that replaced each
+   part's own transform, the field's tilt included) made phones redraw the whole screen each frame, and the tilted
+   field jumped flat. Now: one tint layer over the table, and the field alone shakes (with `translate`, which keeps its
+   tilt). Blurs, blend modes and glow filters on big effect layers are gone too (soft gradients draw the same). */
+body.cf-frozen .arena, body.cf-frozen #table > :not(.card-fx), body.cf-sepia .arena, body.cf-sepia #table > :not(.card-fx),
+body.cf-inv .arena, body.cf-inv #table > :not(.card-fx), body.cf-redshift .arena, body.cf-redshift #table > :not(.card-fx),
+body.cf-violet .arena, body.cf-violet #table > :not(.card-fx), body.cf-whiteout .arena, body.cf-whiteout #table > :not(.card-fx),
+body.cf-shadowed .arena, body.cf-shadowed #table > :not(.card-fx), body.cf-golden .arena, body.cf-golden #table > :not(.card-fx),
+body.ef-comeback .arena, body.ef-comeback #table > :not(.end-fx):not(.card-fx) { filter: none !important; transition: none !important; }
+body.cf-inv .card-fx .cf-hero { filter: none !important; }
+body.cf-quake .arena, body.cf-quake #table > :not(.card-fx), body.sm-quake .arena, body.sm-quake #table > :not(.card-fx):not(.sm-fx),
+body.cf-throb .arena, body.cf-throb #table > :not(.card-fx) { animation: none !important; }
+body.cf-quake .mat-wrap, body.sm-quake .mat-wrap { animation: kxShake .11s linear infinite !important; }
+body.cf-throb .mat-wrap { animation: kxThrob .4s ease-out !important; }
+@keyframes kxShake { 0%, 100% { translate: 0 0; } 25% { translate: 4px -3px; } 50% { translate: -4px 3px; } 75% { translate: 3px 4px; } }
+@keyframes kxThrob { 0% { scale: 1.025; } 100% { scale: 1; } }
+/* the tint: one layer over the table, under the effect itself */
+body::after { content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0; transition: opacity .18s; }
+body.cf-frozen::after { opacity: 1; background: #8c94a8; mix-blend-mode: saturation; }
+body.cf-sepia::after { opacity: .55; background: #a8742a; mix-blend-mode: color; }
+body.cf-inv::after { opacity: 1; background: #fff; mix-blend-mode: difference; transition: none; }
+body.cf-redshift::after { opacity: .7; background: #c4202a; mix-blend-mode: color; }
+body.cf-violet::after { opacity: .62; background: #7a2ad6; mix-blend-mode: color; }
+body.cf-whiteout::after { opacity: .85; background: #fff; transition: none; }
+body.cf-shadowed::after { opacity: .72; background: radial-gradient(ellipse at 50% 46%, #1a0a3a99, #050210f2 70%); }
+body.cf-golden::after { opacity: .6; background: #c8921a; mix-blend-mode: color; }
+body.ef-comeback::after { opacity: 1; background: #fff; mix-blend-mode: difference; }
+/* glows and blurs that phones struggle with */
+.sm-fx svg *, .card-fx svg *, .mv-svg { filter: none !important; }
+.sm-vortex, .sm-galaxy, .sm-pillar, .cf-mist, .cf-pillar, .cf-aura, .cf-aura.menacing, .mv-ghost, .cf-hero.solid.wire img { filter: none !important; }
+.cf-aura { animation: kxFlicker .2s steps(2) infinite !important; }
+@keyframes kxFlicker { 50% { opacity: .82; } }
+.sm-flash, .cf-glint, .cf-flash, .mv-slice, .pz-card::after { mix-blend-mode: normal !important; }
+.cf-glint { opacity: .5; }
+.sm-circuit .lc-frame, .sm-circle .mc { stroke-width: 3; }
+.cf-dm-circle .o { stroke-width: 2.2; }
+.cf-meye .lid { stroke-width: 5; }
+/* no standing GPU layer for every spark: animations get theirs while they run */
+.card-fx > * { will-change: auto; }
+
+/* ---------- KodeX 10.5.2: piles as stacks of cards (the Deck, Extra Deck, GY, banishment) ---------- */
+.zone > .stk { display: none; }
+body:not(.view-flat) .zone > .stk:not([hidden]) { display: block; position: absolute; left: 50%; top: 50%; width: var(--cw); height: var(--ch); border-radius: 4px; pointer-events: none;
+  transform: translate(-50%, calc(-50% + var(--t))); z-index: 0;
+  background: linear-gradient(90deg, #00000066, transparent 18%, transparent 82%, #00000066), repeating-linear-gradient(0deg, #e8ecf6 0 1px, #8890ac 1px 2px), #9aa3c2;
+  box-shadow: 0 calc(var(--t) * .6) calc(var(--t) * 1.4) #000b, 0 1px 0 #00000080; }
+body:not(.view-flat) .zone > .stk:not([hidden]) + .card { translate: 0 calc(var(--t) * -.35); box-shadow: 0 2px 0 #c9d0e8, 0 3px 4px #0009; }
+body:not(.view-flat) .zone.pile > .card, body:not(.view-flat) .zone > .stk + .card { position: relative; z-index: 1; }
+/* KodeX 10.5.2: card details. The stats are slim chips (label and value on one line), so the card text starts
+   sooner in a short landscape screen; Rulings sits on its own line with its two buttons side by side, the same size. */
+.rulings-head h4 { flex: 1 0 100%; margin: 0; }
+.rulings-head .btn.small { flex: 1 1 0; min-width: 0; justify-content: center; white-space: nowrap; line-height: 1.1; padding: 0 12px; }
+.peek-body .rulings-head { padding-right: 0; }
+@media (orientation: landscape) and (max-height: 900px) {
+  #info .info-body > .stats, .lpane-body .stats, .peek-body .stats { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 4px; clear: both; }
+  #info .info-body > .stats .stat, .lpane-body .stat, .peek-body .stats .stat { flex: 0 0 auto; flex-direction: row; align-items: baseline; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 13px; min-width: 0; line-height: 1.25; }
+  #info .info-body > .stats .stat b, .lpane-body .stat b, .peek-body .stats .stat b { font-size: 9px; }
+  .lpane-body .stat span { font-size: 13px; }
+}
+/* the prompt's words are never cut at two lines: a long effect text scrolls inside its panel */
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 460px) {
+  .sheet .sheet-text { display: block; -webkit-line-clamp: unset; max-height: 7.6em; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+}

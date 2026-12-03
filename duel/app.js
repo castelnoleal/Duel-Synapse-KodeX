@@ -1925,7 +1925,7 @@ function summonPlan(p) {
       // a Pendulum Summon: Pendulum Monsters from the hand or face-up from the Extra Deck, not by an effect
       const pz = S.packet && S.packet.state && S.packet.state.teams[e.controller] && S.packet.state.teams[e.controller].szone, scale = (c) => c && c.code && !c.hidden && S.db.get(c.code) && S.db.get(c.code).type & T.PENDULUM;
       if (t & T.PENDULUM && !chained && (fromLoc === C.LOCATION_HAND || fromLoc === C.LOCATION_EXTRA) && pz && scale(pz[0]) && scale(pz[4])) {
-        const others = evs.filter((x) => x !== e && x.type === M.SPSUMMONING && x.location === C.LOCATION_MZONE && x.controller === e.controller).map((x) => ({ controller: x.controller, location: C.LOCATION_MZONE, sequence: x.sequence, landing: true }));
+        const others = evs.filter((x) => x !== e && x.type === M.SPSUMMONING && x.location === C.LOCATION_MZONE && x.controller === e.controller).map((x) => ({ controller: x.controller, location: C.LOCATION_MZONE, sequence: x.sequence, landing: true, code: x.code }));
         return plan("pendulum", others);
       }
     } else {
@@ -1953,16 +1953,17 @@ function summonFirst(p) {
       const more = q.events.filter((x) => x.type === M.SPSUMMONING && x.location === C.LOCATION_MZONE && x.controller === ctrl);
       if (!more.length) break;
       q.smChecked = true;
-      for (const x of more) pl.from.push({ controller: ctrl, location: C.LOCATION_MZONE, sequence: x.sequence, landing: true });
+      for (const x of more) pl.from.push({ controller: ctrl, location: C.LOCATION_MZONE, sequence: x.sequence, landing: true, code: x.code });
     }
     const pz = S.packet && S.packet.state && S.packet.state.teams[ctrl] && S.packet.state.teams[ctrl].szone;
     extra.scales = [0, 4].map((i) => { const c = pz && pz[i], d = c && c.code && S.db.get(c.code); return d ? { art: artUrl(c.code), n: i ? d.rscale : d.lscale } : { art: "", n: "?" }; });
     const n = 1 + pl.from.filter((w) => w.landing).length;
     if (n > 1) title = `${n} monsters`;
   }
-  const from = pl.from.map((w) => { const rr = visRect(placeEl(w)); return rr ? { x: rr.left + rr.width / 2, y: rr.top + rr.height / 2, landing: !!w.landing } : null; }).filter(Boolean);
+  const from = pl.from.map((w) => { const rr = visRect(placeEl(w)); return rr ? { x: rr.left + rr.width / 2, y: rr.top + rr.height / 2, w: rr.width, h: rr.height, landing: !!w.landing, art: w.code ? artUrl(w.code) : "" } : null; }).filter(Boolean);
   const at = { x: r.left, y: r.top, w: r.width, h: r.height };
-  if (pl.method === "pendulum") extra.landing = [{ x: at.x + at.w / 2, y: at.y + at.h / 2 }, ...from.filter((f) => f.landing)];
+  // the monsters of a Pendulum Summon, in the order they come out (left to right on the field)
+  if (pl.method === "pendulum") extra.landing = [{ x: at.x + at.w / 2, y: at.y + at.h / 2, w: at.w, h: at.h, art: artUrl(pl.e.code) }, ...from.filter((f) => f.landing)].sort((a, b) => a.x - b.x);
   const ms = summonFx(pl.method, { at, from, level: pl.level, links: pl.links, title, quick: PREF.smFx === "quick" || (S.mode === "replay" && S.replay && S.replay.speed > 1.5), ...extra });
   if (!ms) return false;
   if (pl.method === "pendulum") S.pendFx = { ctrl, turn, until: Date.now() + ms + 2500 };
@@ -2086,6 +2087,8 @@ function render(p) {
   // the page and putting it back on each update made pictures blink on phones). Only what changed is touched.
   const want = new Map();
   const put = (zone, node) => { if (!zone) return; let l = want.get(zone); if (!l) want.set(zone, l = []); l.push(node); };
+  // a pile is drawn as a stack of cards: the more cards, the thicker (on the tilted field it reads as 3D)
+  const stk = (zone, n) => { let c = CNT_CACHE.get(zone.id + ":stk"); if (!c) { c = el("span", "stk"); c.setAttribute("aria-hidden", "true"); CNT_CACHE.set(zone.id + ":stk", c); } const t = n > 1 ? Math.max(2, Math.round(Math.min(n, 60) * 0.16)) : 0; c.style.setProperty("--t", t + "px"); c.hidden = !t; return c; };
   const cnt = (zone, n) => { let c = CNT_CACHE.get(zone.id); if (!c) { c = el("span", "cnt"); CNT_CACHE.set(zone.id, c); } if (c.textContent !== String(n)) c.textContent = String(n); return c; };
   for (const t of [0, 1]) {
     const z = st.teams[t];
@@ -2102,7 +2105,7 @@ function render(p) {
         let d;
         if (back || (k === "extra" && (!top || top.hidden))) { d = BACK_CACHE.get(zone.id); if (!d) { d = el("div", "card back"); d.dataset.side = rel; if (rel === "op") d.classList.add("op-back"); BACK_CACHE.set(zone.id, d); } }
         else d = cardEl(top, t, loc, idx, { static: true, reuse: true });
-        put(zone, d); put(zone, cnt(zone, list.length));
+        put(zone, stk(zone, list.length)); put(zone, d); put(zone, cnt(zone, list.length));
       }
     }
     const deckZone = document.getElementById(`${rel}-deck`);
@@ -2110,7 +2113,7 @@ function render(p) {
       const dk = "deck:" + rel + ":" + (z.deckTop || 0);
       let d = BACK_CACHE.get(dk);
       if (!d) { d = el("div", "card back"); d.dataset.side = rel; if (rel === "op") d.classList.add("op-back"); if (z.deckTop) { d.className = "card"; d.append(cardImg(z.deckTop, name(z.deckTop))); } BACK_CACHE.set(dk, d); }
-      put(deckZone, d); put(deckZone, cnt(deckZone, z.deck));
+      put(deckZone, stk(deckZone, z.deck)); put(deckZone, d); put(deckZone, cnt(deckZone, z.deck));
     }
   }
   for (const z of document.querySelectorAll("#field .zone")) {
@@ -2184,13 +2187,33 @@ function infoTop() {
   document.body.append(d);
   return d;
 }
+// In landscape the details go inside the open pop-up itself (drawn at the left of the screen, beside it): a second
+// modal on top would freeze the pop-up, so its list (a long Extra Deck, a Graveyard) could no longer be scrolled.
+let INFO_HOME = null;
+function infoHome() {
+  const i = $("#info");
+  if (!i.classList.contains("in-dlg") || !INFO_HOME) return;
+  i.classList.remove("in-dlg", "open"); INFO_HOME[0].insertBefore(i, INFO_HOME[1]); INFO_HOME = null;
+  if (!document.querySelector("#infoTop[open]")) document.body.classList.remove("info-over");
+}
 function openInfo() {
   const i = $("#info");
-  if (otherModalOpen()) { const d = infoTop(); if (i.parentNode !== d) d.append(i); if (!d.open) d.showModal(); document.body.classList.add("info-over"); }
+  if (otherModalOpen()) {
+    const host = LANDSCAPE.matches && [...document.querySelectorAll("dialog[open]")].filter((d) => d.id !== "infoTop" && d.contains(i) === false).pop();
+    if (host || i.classList.contains("in-dlg")) {
+      if (host && i.parentNode !== host) {
+        if (!INFO_HOME) INFO_HOME = [i.parentNode, i.nextSibling];
+        host.append(i); i.classList.add("in-dlg");
+        if (!host.dataset.infoHome) { host.dataset.infoHome = "1"; host.addEventListener("close", () => { if ($("#info").parentNode === host) infoHome(); }); }
+      }
+      document.body.classList.add("info-over");
+    } else { const d = infoTop(); if (i.parentNode !== d) d.append(i); if (!d.open) d.showModal(); document.body.classList.add("info-over"); }
+  }
   i.classList.add("open");
 }
 function closeInfo() {
   $("#info").classList.remove("open");
+  infoHome();
   const d = $("#infoTop"); if (d && d.open) d.close();
 }
 const LANDSCAPE = matchMedia("(orientation: landscape) and (min-width: 640px)");
