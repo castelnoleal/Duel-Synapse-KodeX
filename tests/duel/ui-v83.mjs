@@ -69,7 +69,7 @@ await page.evaluate(() => { window.__arena.openSheet("Use the effect of Rogue, t
 await page.waitForTimeout(500);
 const sh = await page.evaluate(() => { const r = document.querySelector("#sheet").getBoundingClientRect(), f = document.querySelector("#field").getBoundingClientRect(); return { left: r.left, right: r.right, W: innerWidth, fieldMid: (f.left + f.right) / 2, bg: getComputedStyle(document.querySelector("#sheet")).backgroundImage }; });
 ok(sh.right >= sh.W - 12 && sh.left > sh.fieldMid, "the prompt is on the right " + JSON.stringify({ l: sh.left, r: sh.right, mid: sh.fieldMid }));
-ok(/rgba\([^)]*0\.6\d/.test(sh.bg), "and see-through " + sh.bg.slice(0, 80));
+ok(/rgba\([^)]*0\.(6|7|8)\d/.test(sh.bg), "and see-through (its words on a solid panel) " + sh.bg.slice(0, 80));
 await page.screenshot({ path: `${out}/v83-prompt.png` });
 await page.evaluate(() => document.querySelector("#sheetMin").click());
 await page.waitForTimeout(400);

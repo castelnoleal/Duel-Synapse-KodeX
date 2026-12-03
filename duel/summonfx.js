@@ -83,7 +83,8 @@ export function summonFx(method, opts = {}) {
   if (reduced() || !METHODS.includes(method) || !at) return 0;
   SPD = quick ? .55 : 1;
   const L = layer(), col = COL[method], cx = { x: at.x + at.w / 2, y: at.y + at.h / 2 }, S = Math.max(at.w, at.h, Math.min(innerWidth, innerHeight) * .15);
-  const base = { fusion: 2300, synchro: 2400, xyz: 2400, link: 2300, ritual: 2400, pendulum: 3800, tribute: 1400 }[method];
+  const nLand = Math.max(1, Math.min(7, (s.landing || []).length || 1));
+  const base = { fusion: 2300, synchro: 2400, xyz: 2400, link: 2300, ritual: 2400, pendulum: 2100 + nLand * 460 + 260 + 900, tribute: 1400 }[method];
   const T = base, real = Math.round(T * SPD);
   play("sm_" + method);
   veil(L, method, T);
@@ -166,8 +167,8 @@ export function summonFx(method, opts = {}) {
       const ring = [...runes].map((r, i) => `<text class="rn" transform="rotate(${i * 15}) translate(0 -80)" text-anchor="middle">${r}</text>`).join("");
       const c = svgEl(`<circle class="mc" r="92"/><circle class="mc thin" r="70"/><circle class="mc thin" r="40"/>${ring}<path class="mc-star" d="M0-70 41 56-66-22H66L-41 56Z"/><path class="mc-star b" d="M0 70 41-56-66 22H66L-41-56Z"/>`, "sm-circle");
       c.style.left = px(cx.x); c.style.top = px(cx.y + at.h * .2); c.style.width = c.style.height = px(S * 3.4); L.append(c); gone(c, T);
-      A(c, [{ transform: "translate(-50%,-50%) rotateX(62deg) scale(0) rotate(0)", opacity: 0 }, { transform: "translate(-50%,-50%) rotateX(62deg) scale(1) rotate(90deg)", opacity: 1, offset: .25 },
-        { transform: "translate(-50%,-50%) rotateX(62deg) scale(1.05) rotate(220deg)", opacity: 1, offset: .78 }, { transform: "translate(-50%,-50%) rotateX(62deg) scale(1.4) rotate(260deg)", opacity: 0 }], { duration: T, easing: "cubic-bezier(.2,.8,.3,1)" });
+      A(c, [{ transform: "translate(-50%,-50%) scaleY(0.47) scale(0) rotate(0)", opacity: 0 }, { transform: "translate(-50%,-50%) scaleY(0.47) scale(1) rotate(90deg)", opacity: 1, offset: .25 },
+        { transform: "translate(-50%,-50%) scaleY(0.47) scale(1.05) rotate(220deg)", opacity: 1, offset: .78 }, { transform: "translate(-50%,-50%) scaleY(0.47) scale(1.4) rotate(260deg)", opacity: 0 }], { duration: T, easing: "cubic-bezier(.2,.8,.3,1)" });
       orbs(L, from, cx, "#ff9a5a", { t0: 200, dur: 800, cls: "ritual" });
       const p = div("sm-pillar ritual", { left: px(cx.x), top: px(cx.y + at.h * .3), width: px(S * 1.5), "--c": col }); L.append(p); gone(p, T);
       A(p, [{ transform: "translate(-50%,-100%) scaleY(0)", opacity: 0 }, { transform: "translate(-50%,-100%) scaleY(0)", opacity: 0, offset: .5 }, { transform: "translate(-50%,-100%) scaleY(1)", opacity: 1, offset: .64 }, { transform: "translate(-50%,-100%) scaleY(1) scaleX(.3)", opacity: 0 }], { duration: T, easing: "cubic-bezier(.2,.9,.3,1)" });
@@ -176,62 +177,75 @@ export function summonFx(method, opts = {}) {
       break;
     }
     case "pendulum": {
-      // Swing, Pendulum: the sky opens, each Pendulum Scale card swings in on its crystal with its Scale in gold, a
-      // ring of light weaves itself between them, the portal opens and a beam strikes every zone a monster lands in,
-      // all at once (one Pendulum Summon, however many monsters).
-      const W = innerWidth, H = innerHeight, m = Math.min(W, H), land = s.landing && s.landing.length ? s.landing : [cx];
+      // Swing, Pendulum! In three acts. The opening: the sky opens, each Pendulum Scale swings in on its crystal with
+      // its Scale in big gold numbers, the pendulum sweeps between them and the portal opens. Then the monsters come
+      // through the portal one by one, each on its own beam of light, into its zone. The closing: the portal seals
+      // with a flash and the sky clears. Flat (2D) transforms and plain gradients only, so every phone draws it the same.
+      const W = innerWidth, H = innerHeight, m = Math.min(W, H);
+      const land = (s.landing && s.landing.length ? s.landing : [{ ...cx, w: at.w, h: at.h }]).slice(0, 7), n = land.length;
+      const OPEN = 2100, STEP = 460, t1 = OPEN, tEnd = OPEN + n * STEP + 260, CLOSE = 900;
+      const P = { x: W / 2, y: Math.max(54, H * .2) };              // the portal
       const sky = div("pz-sky"); L.append(sky); gone(sky, T);
-      A(sky, [{ opacity: 0 }, { opacity: 1, offset: .07 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: T });
-      for (let i = 0; i < 7; i++) { const r = div("pz-ray", { left: px(rnd(.05, .95) * W), "--w": px(rnd(.04, .1) * W) }); L.append(r); gone(r, T); A(r, [{ opacity: 0, transform: "skewX(-14deg) scaleY(.4)" }, { opacity: rnd(.25, .55), transform: "skewX(-14deg) scaleY(1)", offset: .2 }, { opacity: rnd(.2, .5), offset: .8 }, { opacity: 0 }], { duration: T }); }
+      A(sky, [{ opacity: 0 }, { opacity: 1, offset: 120 / T }, { opacity: 1, offset: 1800 / T }, { opacity: .2, offset: OPEN / T }, { opacity: .2, offset: tEnd / T }, { opacity: 1, offset: (tEnd + 160) / T }, { opacity: 0 }], { duration: T });
+      for (let i = 0; i < 5; i++) { const r = div("pz-ray", { left: px((.1 + i * .2 + rnd(-.05, .05)) * W), width: px(rnd(.05, .11) * W) }); L.append(r); gone(r, T); A(r, [{ opacity: 0, transform: "skewX(-14deg) scaleY(.5)" }, { opacity: rnd(.3, .55), transform: "skewX(-14deg) scaleY(1)", offset: .2 * OPEN / T }, { opacity: 0, transform: "skewX(-14deg) scaleY(1)", offset: OPEN / T }, { opacity: 0 }], { duration: T }); }
+      // the two Pendulum Scales
       const sc = (s.scales || []).slice(0, 2);
       while (sc.length < 2) sc.push({ n: sc.length ? 8 : 1, art: "" });
-      const cardW = Math.min(W * .26, H * .34, 240);
+      const cardW = Math.round(Math.min(W * .2, H * .3, 210)), cardH = Math.round(cardW * 86 / 59);
       sc.forEach((x, k) => {
-        const t0 = k ? .27 : .06, side = k ? 1 : -1, xpos = W / 2 + side * Math.min(W * .27, m * .62), ypos = H * .44;
-        // the crystal on its chain swings in from the top and settles behind the card
-        const pend = div("pz-pend" + (k ? " r" : ""), { left: px(xpos), top: px(-8), height: px(ypos + cardW * .7) }); L.append(pend); gone(pend, T);
-        A(pend, [{ transform: `translateX(-50%) rotate(${side * -70}deg)`, opacity: 0 }, { transform: `translateX(-50%) rotate(${side * -70}deg)`, opacity: 0, offset: t0 },
-          { transform: `translateX(-50%) rotate(${side * 22}deg)`, opacity: 1, offset: t0 + .08 }, { transform: `translateX(-50%) rotate(${side * -9}deg)`, offset: t0 + .14 }, { transform: "translateX(-50%) rotate(0deg)", opacity: 1, offset: t0 + .2 },
-          { transform: "translateX(-50%) rotate(0deg)", opacity: 1, offset: .74 }, { transform: "translateX(-50%) rotate(0deg)", opacity: 0, offset: .82 }, { opacity: 0 }], { duration: T, easing: "ease-in-out" });
-        // the Scale card, a hologram in a blue frame
-        const c = div("pz-card" + (k ? " r" : ""), { left: px(xpos), top: px(ypos), width: px(cardW) });
+        const side = k ? 1 : -1, t0 = k ? 620 : 140, xs = W / 2 + side * Math.min(W * .3, m * .66), ys = H * .42;
+        const xEnd = W / 2 + side * Math.min(W * .4, m * .9), yEnd = Math.max(cardH * .34 + 8, H * .2), f = (t) => Math.min(.999, t / T);
+        // the crystal on its chain swings in from the top (a pendulum, pivoting at the top of the screen)
+        const len = ys + cardH * .2, pend = div("pz-pend" + (k ? " r" : ""), { left: px(xs - 3), top: "0px", height: px(len) }); L.append(pend); gone(pend, T);
+        A(pend, [{ transform: `rotate(${side * 75}deg)`, opacity: 0 }, { transform: `rotate(${side * 75}deg)`, opacity: 1, offset: f(t0) }, { transform: `rotate(${side * -24}deg)`, offset: f(t0 + 260) },
+          { transform: `rotate(${side * 10}deg)`, offset: f(t0 + 420) }, { transform: "rotate(0deg)", opacity: 1, offset: f(t0 + 560) }, { transform: "rotate(0deg)", opacity: 1, offset: f(1800) }, { transform: "rotate(0deg)", opacity: 0, offset: f(OPEN) }, { opacity: 0 }], { duration: T, easing: "ease-in-out" });
+        // the Scale card, in a frame of its colour
+        const c = div("pz-card" + (k ? " r" : ""), { left: px(xs - cardW / 2), top: px(ys - cardH / 2), width: px(cardW), height: px(cardH) });
         if (x.art) c.style.backgroundImage = `url("${x.art}")`;
         L.append(c); gone(c, T);
-        A(c, [{ transform: "translate(-50%,-50%) rotateY(70deg) scale(.4)", opacity: 0 }, { transform: "translate(-50%,-50%) rotateY(70deg) scale(.4)", opacity: 0, offset: t0 + .04 },
-          { transform: `translate(-50%,-50%) rotateY(${side * -14}deg) scale(1.06)`, opacity: 1, offset: t0 + .12 }, { transform: `translate(-50%,-50%) rotateY(${side * -10}deg) scale(1)`, opacity: 1, offset: t0 + .18 },
-          { transform: `translate(-50%,-50%) translateY(-${m * .04}px) rotateY(${side * -18}deg) scale(.82)`, opacity: .95, offset: .58 }, { transform: `translate(-50%,-50%) translateY(-${m * .05}px) rotateY(${side * -18}deg) scale(.8)`, opacity: .9, offset: .8 }, { transform: `translate(-50%,-50%) scale(.6)`, opacity: 0 }],
-        { duration: T, easing: "cubic-bezier(.2,.9,.3,1)" });
-        after(T * (t0 + .12), () => { flash(L, { x: xpos, y: ypos }, k ? "#ffd0f0" : "#bfe6ff", cardW * 2.2, 0); play("chain", k ? 2 : 1); });
-        // its Scale, in big gold numbers, stamps in under it
-        const num = div("pz-num" + (k ? " r" : ""), { left: px(xpos), top: px(ypos + cardW * .78) }, String(x.n ?? "?"));
-        num.style.fontSize = px(Math.min(cardW * .9, H * .3));
+        const dx = xEnd - xs, dy = yEnd - ys;
+        A(c, [{ transform: "scale(.2) rotate(-20deg)", opacity: 0 }, { transform: "scale(.2) rotate(-20deg)", opacity: 0, offset: f(t0 + 300) }, { transform: "scale(1.1) rotate(0deg)", opacity: 1, offset: f(t0 + 480) },
+          { transform: "scale(1)", opacity: 1, offset: f(t0 + 600) }, { transform: "scale(1)", opacity: 1, offset: f(1800) }, { transform: `translate(${px(dx)}, ${px(dy)}) scale(.5)`, opacity: 1, offset: f(OPEN + 200) },
+          { transform: `translate(${px(dx)}, ${px(dy)}) scale(.5)`, opacity: 1, offset: f(tEnd) }, { transform: `translate(${px(dx)}, ${px(dy)}) scale(.3)`, opacity: 0, offset: f(tEnd + 400) }, { opacity: 0 }], { duration: T, easing: "cubic-bezier(.2,.9,.3,1)" });
+        after(t0 + 360, () => { flash(L, { x: xs, y: ys }, k ? "#ffd0f0" : "#bfe6ff", cardW * 2.4, 0); play("chain", k ? 2 : 1); });
+        // its Scale, stamped in gold under it
+        const fs = Math.round(Math.min(cardW * .95, H * .28)), num = div("pz-num" + (k ? " r" : ""), { left: px(xs - fs), top: px(ys + cardH * .5 - fs * .3), width: px(fs * 2), fontSize: px(fs) }, String(x.n ?? "?"));
         L.append(num); gone(num, T);
-        A(num, [{ transform: "translate(-50%,-50%) scale(2.6) rotate(-12deg)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(2.6) rotate(-12deg)", opacity: 0, offset: t0 + .13 },
-          { transform: "translate(-50%,-50%) scale(.92) rotate(0)", opacity: 1, offset: t0 + .19 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: t0 + .23 },
-          { transform: "translate(-50%,-50%) scale(.7)", opacity: .9, offset: .58 }, { transform: "translate(-50%,-50%) scale(.66)", opacity: 0, offset: .66 }, { opacity: 0 }], { duration: T, easing: "cubic-bezier(.2,1.4,.4,1)" });
+        A(num, [{ transform: "scale(2.8) rotate(-12deg)", opacity: 0 }, { transform: "scale(2.8) rotate(-12deg)", opacity: 0, offset: f(t0 + 520) }, { transform: "scale(.9) rotate(0)", opacity: 1, offset: f(t0 + 640) },
+          { transform: "scale(1)", opacity: 1, offset: f(t0 + 720) }, { transform: "scale(1)", opacity: 1, offset: f(1800) }, { transform: "scale(.6)", opacity: 0, offset: f(OPEN) }, { opacity: 0 }], { duration: T, easing: "cubic-bezier(.2,1.4,.4,1)" });
       });
-      // the swing between them: an arc of light
-      const arcW = Math.min(W * .62, m * 1.4);
-      const arc = div("pz-arc", { left: px(W / 2), top: px(H * .2), width: px(arcW), height: px(arcW * .42) }); L.append(arc); gone(arc, T);
-      A(arc, [{ opacity: 0, transform: "translateX(-50%) scaleX(.2)" }, { opacity: 0, offset: .46 }, { opacity: 1, transform: "translateX(-50%) scaleX(1)", offset: .54 }, { opacity: .8, offset: .8 }, { opacity: 0 }], { duration: T, easing: "cubic-bezier(.2,.9,.3,1)" });
-      // the ring of light weaving itself, and the portal in its middle
-      const top = { x: W / 2, y: H * .3 }, rw = Math.min(W * .5, m * 1.1);
-      const web = svgEl(`<ellipse class="w0" rx="96" ry="96"/><ellipse class="w1" rx="74" ry="74"/><ellipse class="w2" rx="44" ry="44"/>${Array.from({ length: 24 }, (_, i) => { const a = i * 15 * Math.PI / 180, b = (i * 15 + 52) * Math.PI / 180; return `<path class="wl" d="M${(Math.cos(a) * 96).toFixed(1)} ${(Math.sin(a) * 96).toFixed(1)}L${(Math.cos(b) * 44).toFixed(1)} ${(Math.sin(b) * 44).toFixed(1)}"/>`; }).join("")}`, "pz-web");
-      web.style.left = px(top.x); web.style.top = px(top.y); web.style.width = px(rw); web.style.height = px(rw); L.append(web); gone(web, T);
-      A(web, [{ transform: "translate(-50%,-50%) perspective(600px) rotateX(64deg) scale(.1) rotate(0)", opacity: 0 }, { transform: "translate(-50%,-50%) perspective(600px) rotateX(64deg) scale(.1) rotate(0)", opacity: 0, offset: .52 },
-        { transform: "translate(-50%,-50%) perspective(600px) rotateX(64deg) scale(1) rotate(80deg)", opacity: 1, offset: .62 }, { transform: "translate(-50%,-50%) perspective(600px) rotateX(64deg) scale(1.04) rotate(160deg)", opacity: 1, offset: .9 }, { transform: "translate(-50%,-50%) perspective(600px) rotateX(64deg) scale(1.3) rotate(180deg)", opacity: 0 }], { duration: T, easing: "cubic-bezier(.2,.8,.3,1)" });
-      const portal = div("pz-portal", { left: px(top.x), top: px(top.y), width: px(rw * .42), height: px(rw * .42 * .44) }); L.append(portal); gone(portal, T);
-      A(portal, [{ transform: "translate(-50%,-50%) scale(0)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(0)", opacity: 0, offset: .6 }, { transform: "translate(-50%,-50%) scale(1.15)", opacity: 1, offset: .68 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: .74 }, { transform: "translate(-50%,-50%) scale(1.05)", opacity: 1, offset: .9 }, { transform: "translate(-50%,-50%) scale(1.6)", opacity: 0 }], { duration: T, easing: "cubic-bezier(.2,.9,.3,1)" });
-      // the beams: one for every monster, all together
-      const cols = ["#7fe0ff", "#7dffb0", "#ff8ad8", "#ffd46b", "#b98bff"];
-      land.slice(0, 7).forEach((t, i) => {
-        const dx = t.x - top.x, dy = t.y - top.y, len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) * 180 / Math.PI, c = cols[i % cols.length];
-        const ray = div("sm-ray pz-beam", { left: px(top.x), top: px(top.y), width: px(len), "--c": c }); L.append(ray); gone(ray, T);
-        A(ray, [{ transform: `rotate(${ang}deg) scaleX(0)`, opacity: 0 }, { transform: `rotate(${ang}deg) scaleX(0)`, opacity: 1, offset: .74 + i * .012 }, { transform: `rotate(${ang}deg) scaleX(1)`, opacity: 1, offset: .8 + i * .012 }, { transform: `rotate(${ang}deg) scaleX(1) scaleY(1.6)`, opacity: .9, offset: .88 }, { transform: `rotate(${ang}deg) scaleX(1) scaleY(0)`, opacity: 0 }], { duration: T, easing: "cubic-bezier(.3,.8,.3,1)" });
-        after(T * (.8 + i * .012), () => { shock(L, t, c, 0, .9); sparks(L, t, c, 12, 0, S * 1.3); });
+      // the swing: a crystal sweeps from one Scale to the other, leaving an arc of light
+      const R = Math.min(W * .3, m * .66), arc = div("pz-arc", { left: px(W / 2 - R), top: px(H * .42 - R * .7), width: px(R * 2), height: px(R * 1.25) }); L.append(arc); gone(arc, T);
+      A(arc, [{ opacity: 0, transform: "scaleX(.1)" }, { opacity: 0, offset: 1150 / T }, { opacity: 1, transform: "scaleX(1)", offset: 1550 / T }, { opacity: .7, offset: 1850 / T }, { opacity: 0, offset: OPEN / T }, { opacity: 0 }], { duration: T, easing: "ease-out" });
+      const sw = div("pz-swing", { left: px(W / 2 - 3), top: px(H * .42 - R * .7 - 10), height: px(R * 1.25 + 10) }); L.append(sw); gone(sw, T);
+      A(sw, [{ transform: "rotate(62deg)", opacity: 0 }, { transform: "rotate(62deg)", opacity: 1, offset: 1150 / T }, { transform: "rotate(-62deg)", opacity: 1, offset: 1550 / T }, { transform: "rotate(0deg)", opacity: 1, offset: 1820 / T }, { transform: "rotate(0deg)", opacity: 0, offset: OPEN / T }, { opacity: 0 }], { duration: T, easing: "ease-in-out" });
+      // the portal opens at the top: rings of light, then the gate itself
+      const pw = Math.min(W * .34, m * .78), ph = pw * .36;
+      for (let i = 0; i < 3; i++) { const r = div("pz-ring", { left: px(P.x - pw * .7), top: px(P.y - ph * .7), width: px(pw * 1.4), height: px(ph * 1.4) }); L.append(r); gone(r, T); A(r, [{ transform: "scale(.1)", opacity: 0 }, { transform: "scale(.1)", opacity: 1, offset: (1750 + i * 110) / T }, { transform: "scale(1.5)", opacity: 0, offset: (2250 + i * 110) / T }, { opacity: 0 }], { duration: T, easing: "ease-out" }); }
+      const portal = div("pz-portal", { left: px(P.x - pw / 2), top: px(P.y - ph / 2), width: px(pw), height: px(ph) }); L.append(portal); gone(portal, T);
+      A(portal, [{ transform: "scale(0)", opacity: 0 }, { transform: "scale(0)", opacity: 0, offset: 1800 / T }, { transform: "scale(1.15)", opacity: 1, offset: 1980 / T }, { transform: "scale(1)", opacity: 1, offset: OPEN / T },
+        { transform: "scale(1)", opacity: 1, offset: tEnd / T }, { transform: "scale(1.25)", opacity: 1, offset: (tEnd + 140) / T }, { transform: "scale(0)", opacity: 0, offset: (tEnd + 420) / T }, { opacity: 0 }], { duration: T, easing: "cubic-bezier(.2,.9,.3,1)" });
+      after(1800, () => { play("chain", 3); vibrate([30]); });
+      // the monsters, one by one: a beam, the card rides it down into its zone, the zone flashes
+      const cols = ["#7fe0ff", "#ff8ad8", "#7dffb0", "#ffd46b", "#b98bff"];
+      land.forEach((z, i) => {
+        const t = t1 + i * STEP, c = cols[i % cols.length], zw = z.w || at.w, zh = z.h || at.h;
+        const dx = z.x - P.x, dy = z.y - P.y, len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) * 180 / Math.PI;
+        const ray = div("pz-beam", { left: px(P.x), top: px(P.y - 6), width: px(len), background: `linear-gradient(90deg, #fff, ${c} 30%, ${c}55)`, boxShadow: `0 0 18px ${c}` }); L.append(ray); gone(ray, T);
+        A(ray, [{ transform: `rotate(${ang}deg) scaleX(0)`, opacity: 0 }, { transform: `rotate(${ang}deg) scaleX(0)`, opacity: 1, offset: t / T }, { transform: `rotate(${ang}deg) scaleX(1)`, opacity: 1, offset: (t + 220) / T }, { transform: `rotate(${ang}deg) scaleX(1)`, opacity: .55, offset: (t + 420) / T }, { transform: `rotate(${ang}deg) scaleX(1)`, opacity: .3, offset: tEnd / T }, { transform: `rotate(${ang}deg) scaleX(1)`, opacity: 0, offset: (tEnd + 200) / T }, { opacity: 0 }], { duration: T, easing: "ease-out" });
+        const cw = Math.round(Math.min(zw, zh * 59 / 86) * .92), ch = Math.round(cw * 86 / 59);
+        const card = div("pz-mon", { left: px(z.x - cw / 2), top: px(z.y - ch / 2), width: px(cw), height: px(ch), borderColor: c, boxShadow: `0 0 16px ${c}, 0 0 4px #fff` });
+        if (z.art) card.style.backgroundImage = `url("${z.art}")`;
+        L.append(card); gone(card, T);
+        A(card, [{ transform: `translate(${px(-dx)}, ${px(-dy)}) scale(.15) rotate(-180deg)`, opacity: 0 }, { transform: `translate(${px(-dx)}, ${px(-dy)}) scale(.15) rotate(-180deg)`, opacity: 0, offset: (t + 60) / T },
+          { transform: `translate(${px(-dx * .3)}, ${px(-dy * .3)}) scale(.9) rotate(-20deg)`, opacity: 1, offset: (t + 300) / T }, { transform: "translate(0,0) scale(1.18) rotate(0deg)", opacity: 1, offset: (t + 400) / T },
+          { transform: "scale(1)", opacity: 1, offset: (t + 500) / T }, { transform: "scale(1)", opacity: 1, offset: (tEnd + 380) / T }, { transform: "scale(1)", opacity: 0, offset: (tEnd + 620) / T }, { opacity: 0 }], { duration: T, easing: "cubic-bezier(.3,.7,.3,1)" });
+        after(t + 400, () => { shock(L, z, c, 0, .7); sparks(L, z, c, 10, 0, Math.max(zw, zh) * 1.2); const g = div("pz-land", { left: px(z.x - zw * .7), top: px(z.y - zh * .7), width: px(zw * 1.4), height: px(zh * 1.4), borderColor: c }); L.append(g); gone(g, 700); A(g, [{ transform: "scale(.5)", opacity: 1 }, { transform: "scale(1.3)", opacity: 0 }], { duration: 650, easing: "ease-out" }); play("chain", Math.min(4, i + 1)); vibrate([25]); });
       });
-      after(T * .8, () => { const w = div("pz-white"); L.append(w); gone(w, 700); A(w, [{ opacity: 0 }, { opacity: .85, offset: .15 }, { opacity: 0 }], { duration: 650 }); });
-      quake(T * .8, 420);
+      // the closing: the portal seals with a flash
+      after(tEnd + 140, () => { flash(L, P, "#ffd0f0", pw * 2.4, 0); shock(L, P, "#ff8ad8", 0, .9); });
+      after(tEnd + 120, () => { const w = div("pz-white"); L.append(w); gone(w, 600); A(w, [{ opacity: 0 }, { opacity: .55, offset: .2 }, { opacity: 0 }], { duration: 560 }); });
+      quake(tEnd + 140, 300);
       break;
     }
     default: { // tribute: the offerings break into light that is drawn down into the zone; a golden seal stamps it
