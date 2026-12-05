@@ -1,13 +1,18 @@
 {
   "v": 1,
-  "rev": 3,
-  "updated": "2026-12-05T08:37:49.998Z",
+  "rev": 4,
+  "updated": "2026-12-05T08:41:29.098Z",
   "about": "KodeX live list. Edit it with KodeX Control (kodex.meiocg.org/control/). Every KodeX (web, Android, iPhone) reads it within minutes.",
   "news": [],
   "ads": [],
   "promos": [
     {
       "h": "e7a793c19b72d51ee4977a677a8a29e4683cae36fe7821477463923e4dca38c4",
+      "days": 5,
+      "until": "2026-12-12"
+    },
+    {
+      "h": "240a6f129545acab8d7cf82d6f64155196005488b8e5831aef8cba7a7152ab12",
       "days": 5,
       "until": "2026-12-12"
     }
