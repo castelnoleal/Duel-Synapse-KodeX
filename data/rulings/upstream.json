@@ -2,7 +2,7 @@
   "database": "MEIOCG YGOResources Q&A History",
   "upstream": "https://github.com/db-ygoresources-com/yugioh-qa-history",
   "branch": "main",
-  "upstream_commit": "8e5ab4f307cb8f5a996e4100c6ec801b3ec5b797",
-  "upstream_commit_date": "2026-12-05T04:36:32Z",
-  "synced_at_utc": "2026-12-05T20:30:58Z"
+  "upstream_commit": "4cdf67eb5c83aca7645a5dfdef626db389c84295",
+  "upstream_commit_date": "2026-12-06T07:34:33Z",
+  "synced_at_utc": "2026-12-06T07:36:33Z"
 }
