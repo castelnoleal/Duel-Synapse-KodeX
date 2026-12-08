@@ -199,3 +199,9 @@ Card data comes from Project Ignis. MEIOCG is not affiliated with or endorsed by
 * **No filters on the field.** Effects used to put CSS filters (`filter`, `backdrop-filter`, blur, blend modes) and 3D `rotateX` on the field's parts and on large effect layers. Many WebViews drew them wrong (flicker, blank layers, the field losing its tilt). Now an effect tints the screen with one `body::after` layer, the whole mat shakes (`kxShake`, on `translate`, so the tilt stays), 3D turns are drawn as `scaleY`, and every `color-mix()` has a plain colour before it. The rules are at the end of `meiocg.css` ("KodeX 10.5.2").
 * **3D piles.** `stk()` in `app.js` puts a `.stk` under the top card of the Deck, Extra Deck, GY and banished pile, as thick as the pile (`--t`); it shows only on the tilted field.
 * **Lists and details.** In landscape `openInfo()` puts the card details inside the open pop-up (`#info.in-dlg`, drawn at the left), so the list stays scrollable; `infoHome()` puts them back when the pop-up closes. Portrait keeps `#infoTop`.
+
+### The folded prompt, face-down banished cards, end credits (10.5.3)
+
+* **Folded prompt.** `placeTiny()` puts `#sheet.tiny` in the first free spot (under the status line or the phases, beside the field, beside the hand, over or under the plates, a corner), never over the LP plates, the phases, the buttons, the hands or the field; it narrows to fit when it must. It runs when the prompt folds, on resize and after each render.
+* **Face-down banished.** `cardEl()` marks a face-down banished card its owner can see with `.fd-ban` and a *FACE-DOWN* ribbon (`.fd-tag`), on the pile and in its list.
+* **End credits** (`video.js`): *kodex.meiocg.org* always, and MEIOCG's Facebook and YouTube unless the credits say `social: false` (KodeX Premium's choice).
