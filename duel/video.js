@@ -642,11 +642,13 @@ export class Clip {
     if (c.custom && c.handle) { line(c.handle, y, 30 * u, TH[1], .42, { weight: 700 }); y += 50 * u; }
     if (c.custom && c.line) { line(c.line, y, 26 * u, "#c9d0f2", .48, { weight: 600, italic: true }); y += 50 * u; }
     // MEIOCG, always
-    const by2 = H - (wide ? 90 : 150) * u, f = E(.55, .7);
+    // MEIOCG's Facebook and YouTube (KodeX Premium may leave them out: credits.social === false); kodex.meiocg.org stays
+    const social = c.social !== false, by2 = H - (wide ? (social ? 128 : 90) : (social ? 190 : 150)) * u, f = E(.55, .7);
     if (f > 0) {
       g.save(); g.globalAlpha = f; const lw = Math.min(W * .5, 520 * u) * f; g.fillStyle = TH[0]; g.fillRect(cx - lw / 2, by2 - 46 * u, lw, 2 * u); g.restore();
       line("MADE WITH DUEL SYNAPSE: KODEX", by2, 24 * u, "#ffffff", .58, { weight: 800 });
-      line("MEIOCG · META INSIDER OCG · meiocg.org", by2 + 38 * u, 20 * u, TH[0], .62, { weight: 700 });
+      line("kodex.meiocg.org  ·  MEIOCG · META INSIDER OCG", by2 + 38 * u, 20 * u, TH[0], .62, { weight: 700 });
+      if (social) line("f  facebook.com/meiocgOfficial     ▶  youtube.com/@meiocg", by2 + 74 * u, 20 * u, "#e6eaf7", .66, { weight: 700 });
     }
   }
   caption(c) {
@@ -699,8 +701,8 @@ export class Clip {
     if (this.outroT0) { const k = Math.min(1, (now - this.outroT0) / this.outroMs); this.drawOutro(k); return; }
     if (this.o.watermark) {
       const u = this.u, g = this.g; g.globalAlpha = 0.85;
-      this.text("KodeX · meiocg.org", this.W - 30 * u, this.H - 34 * u, 22 * u, "#fff", { weight: 700, align: "right" });
-      const tw = g.measureText("KodeX · meiocg.org").width;
+      this.text("kodex.meiocg.org", this.W - 30 * u, this.H - 34 * u, 22 * u, "#fff", { weight: 700, align: "right" });
+      const tw = g.measureText("kodex.meiocg.org").width;
       if (this.logo && this.logo.ok) g.drawImage(this.logo.img, this.W - 30 * u - tw - 52 * u, this.H - 68 * u, 44 * u, 44 * u);
       g.globalAlpha = 1;
     }

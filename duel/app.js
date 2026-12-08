@@ -1452,8 +1452,9 @@ function bindTable() {
   document.addEventListener("visibilitychange", sleepSync);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeInfo(); });
   // the prompt folds into a small glowing button (the field under it stays visible); a tap opens it again
-  $("#sheetMin").addEventListener("click", (e) => { e.stopPropagation(); const s = $("#sheet"); const tiny = !s.classList.contains("tiny"); s.classList.toggle("tiny", tiny); s.classList.toggle("min", tiny); $("#sheetMin").setAttribute("aria-label", tiny ? "Open the prompt" : "Fold the prompt"); });
-  $("#sheet").addEventListener("click", (e) => { const s = $("#sheet"); if (!s.classList.contains("tiny")) return; e.stopPropagation(); s.classList.remove("tiny", "min"); $("#sheetMin").setAttribute("aria-label", "Fold the prompt"); });
+  $("#sheetMin").addEventListener("click", (e) => { e.stopPropagation(); const s = $("#sheet"); const tiny = !s.classList.contains("tiny"); s.classList.toggle("tiny", tiny); s.classList.toggle("min", tiny); $("#sheetMin").setAttribute("aria-label", tiny ? "Open the prompt" : "Fold the prompt"); placeTiny(); });
+  $("#sheet").addEventListener("click", (e) => { const s = $("#sheet"); if (!s.classList.contains("tiny")) return; e.stopPropagation(); s.classList.remove("tiny", "min"); $("#sheetMin").setAttribute("aria-label", "Fold the prompt"); placeTiny(); });
+  addEventListener("resize", () => placeTiny());
   document.addEventListener("click", (e) => { if (!e.target.closest(".menu") && !e.target.closest(".card")) hideMenu(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideMenu(); });
 }
@@ -1750,7 +1751,12 @@ function cardEl(c, team, location, seq, opts = {}) {
   if (c && !c.hidden && c.code && faceDown && team === S.team && onField) {
     d.classList.add("peek"); d.append(cardImg(c.code, name(c.code)));
   } else if (faceDown && !(c && !c.hidden && location === C.LOCATION_HAND)) {
-    if (c && !c.hidden && c.code && (location === C.LOCATION_EXTRA || location === C.LOCATION_REMOVED)) d.append(cardImg(c.code, name(c.code)));
+    if (c && !c.hidden && c.code && (location === C.LOCATION_EXTRA || location === C.LOCATION_REMOVED)) {
+      d.append(cardImg(c.code, name(c.code)));
+      // a face-down banished card its owner can see: dimmed, with a back-pattern edge and a "Face-down" ribbon,
+      // so it never reads as a face-up banished card
+      if (location === C.LOCATION_REMOVED) { d.classList.add("fd-ban"); d.title = "Face-down banished"; const r = el("span", "fd-tag", "FACE-DOWN"); r.setAttribute("aria-label", "Face-down"); d.append(r); }
+    }
     else d.classList.add("back");
   } else if (c && c.code) d.append(cardImg(c.code, name(c.code)));
   else d.classList.add("back");
@@ -2054,7 +2060,9 @@ function applyPacket(p) {
   if (p.ended) showResult(p);
 }
 
+let TINY_RAF = 0;
 function render(p) {
+  if ($("#sheet")?.classList.contains("tiny") && !TINY_RAF) TINY_RAF = requestAnimationFrame(() => { TINY_RAF = 0; placeTiny(); });
   if (!p.state) return;
   const st = p.state;
   const me = S.team === 2 ? 0 : S.team, op = 1 - me;
@@ -3022,9 +3030,48 @@ function rps(msg) {
   $("#sheetBody").append(chips);
 }
 
+/** The folded prompt (a small glowing button) goes where it covers nothing that matters: the first free spot among
+ * under the phase bar, beside the field, above the hand, or a corner, never over the LP, the phases, the buttons,
+ * the hands or the field. */
+function placeTiny() {
+  const s = $("#sheet"), props = ["left", "top", "right", "bottom", "width", "--tw"];
+  if (!s || !s.classList.contains("tiny") || s.hidden) { if (s && s.dataset.placed) { props.forEach((p) => s.style.removeProperty(p)); delete s.dataset.placed; } return; }
+  props.forEach((p) => s.style.removeProperty(p));
+  const W = innerWidth, H = innerHeight, m = 8, r0 = s.getBoundingClientRect(), h = r0.height;
+  const vis = (e) => e && !e.hidden && e.offsetParent !== null && getComputedStyle(e).visibility !== "hidden";
+  const box = (e) => e.getBoundingClientRect();
+  const obs = [".duelist.op", ".duelist.me", "#phases", "#turnNo", "#turnTimer", ".turnbar button", ".turnbar .draw-btn", "#field", "#chain li", "#lpane", "#feed", "#lchat", "header", "#status:not(:empty)", ".arena > button", ".fab", ".side-fab"]
+    .flatMap((q) => [...document.querySelectorAll(q)]).filter(vis).map(box).filter((r) => r.width && r.height);
+  for (const hd of ["#myHand", "#opHand"]) { const cs = [...document.querySelectorAll(hd + " .card")].map(box); if (cs.length) obs.push({ left: Math.min(...cs.map((r) => r.left)), right: Math.max(...cs.map((r) => r.right)), top: Math.min(...cs.map((r) => r.top)), bottom: Math.max(...cs.map((r) => r.bottom)) }); }
+  // buttons floating over the arena (menu, chat, emotes…) are obstacles too
+  document.querySelectorAll("button, a.btn").forEach((e) => { if (s.contains(e) || !vis(e)) return; const r = box(e); if (r.width && r.height && r.width < 140 && getComputedStyle(e).position === "fixed") obs.push(r); });
+  const hit = (x, y, w) => x < m || y < m || x + w > W - m || y + h > H - m || obs.some((r) => x < r.right + 4 && x + w > r.left - 4 && y < r.bottom + 4 && y + h > r.top - 4);
+  const q = (sel) => { const e = document.querySelector(sel); return vis(e) ? box(e) : null; };
+  const tb = q("#phases"), st = q("#status:not(:empty)"), fd = q("#field"), me = q(".duelist.me"), op = q(".duelist.op"), hd = obs.length ? q("#myHand") : null;
+  const cands = (w) => {
+    const c = [];
+    if (st) c.push([(W - w) / 2, st.bottom + m]);
+    if (tb) c.push([(W - w) / 2, tb.bottom + m], [W - w - m, tb.bottom + m]);
+    if (fd) c.push([fd.right + m, fd.bottom - h], [fd.right + m, fd.top + (fd.height - h) / 2], [fd.left - w - m, fd.bottom - h]);
+    if (hd) { const cs = [...document.querySelectorAll("#myHand .card")].map(box); if (cs.length) { const l = Math.min(...cs.map((r) => r.left)), r = Math.max(...cs.map((r) => r.right)); c.push([r + m, H - h - m], [l - w - m, H - h - m]); } }
+    if (me) c.push([(W - w) / 2, me.top - h - m]);
+    if (op) c.push([(W - w) / 2, op.bottom + m]);
+    c.push([W - w - m, H - h - m], [(W - w) / 2, H - h - m], [m, H - h - m]);
+    return c;
+  };
+  for (const w of [r0.width, 180, 140].filter((x, i, a) => x <= r0.width && a.indexOf(x) === i)) {
+    const ok = cands(w).find(([x, y]) => !hit(x, y, w));
+    if (!ok) continue;
+    s.style.setProperty("left", Math.round(ok[0]) + "px", "important"); s.style.setProperty("top", Math.round(ok[1]) + "px", "important");
+    s.style.setProperty("right", "auto", "important"); s.style.setProperty("bottom", "auto", "important");
+    if (w < r0.width) { s.style.setProperty("width", w + "px", "important"); s.style.setProperty("--tw", Math.max(60, w - 64) + "px"); }
+    s.dataset.placed = "1"; return;
+  }
+  // nowhere free: the stylesheet's place
+}
 function openSheet(title, text) {
   const s = $("#sheet");
-  s.hidden = false; s.classList.remove("min", "tiny");
+  s.hidden = false; s.classList.remove("min", "tiny"); placeTiny();
   $("#sheetTitle").textContent = title;
   $("#sheetText").textContent = text || "";
   $("#sheetText").hidden = !text;
@@ -3033,7 +3080,7 @@ function openSheet(title, text) {
   s.querySelectorAll(":scope > .chain-list").forEach((x) => x.remove());
 }
 function closeSheet() {
-  $("#sheet").hidden = true;
+  $("#sheet").hidden = true; placeTiny();
   document.querySelectorAll(".card.selectable, .card.selected").forEach((c) => c.classList.remove("selectable", "selected"));
   document.querySelectorAll(".zone.free").forEach((x) => x.classList.remove("free", "picked"));
   S.sel = null;

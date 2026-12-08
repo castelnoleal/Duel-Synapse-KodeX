@@ -627,8 +627,8 @@ function buildDeckPosterSvg(d, W, H, bg, meta) {
     return /spell/.test(t) ? 'S' : /trap/.test(t) ? 'T' : 'M';
   };
   const date = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
-  const pc = PLACE_COL[meta.place],
-    pl = (PLACES.find(x => x[0] === meta.place) || ['', ''])[1];
+  const pc = placeLabel(meta) ? PLACE_COL[meta.place] : null,
+    pl = placeLabel(meta);
   const logo = (() => {
     const i = document.querySelector('header .logo img');
     return i && /^data:image\//.test(i.src) ? i.src : '';
@@ -692,8 +692,8 @@ function buildDeckPosterSvg(d, W, H, bg, meta) {
       `<g transform="translate(${bx},34)" font-family="${F}"><path d="M115 0 L230 34 L230 120 Q230 170 115 196 Q0 170 0 120 L0 34Z" fill="#0c0f1f" fill-opacity=".85" stroke="url(#pl)" stroke-width="5" filter="url(#glow)"/><path d="M115 14 L214 44 L214 118 Q214 158 115 180 Q16 158 16 118 L16 44Z" fill="none" stroke="url(#pl)" stroke-opacity=".5" stroke-width="2"/>` +
         (meta.place === 'champ'
           ? `<path transform="translate(85,36) scale(1.25)" d="M8 0h32v8h8v8c0 9-6 15-14 16-2 5-6 8-10 9v7h10v6H14v-6h10v-7c-4-1-8-4-10-9C6 31 0 25 0 16V8h8zM6 13v3c0 5 3 9 8 10-2-4-2-8-2-13zm36 0h-6c0 5 0 9-2 13 5-1 8-5 8-10z" fill="url(#pl)"/>`
-          : `<text x="115" y="96" font-size="${meta.place === 'play' ? 44 : 52}" font-weight="900" font-style="italic" fill="url(#pl)" text-anchor="middle" stroke="#0b0e1f" stroke-width="3" paint-order="stroke">${meta.place === 'play' ? '★' : X(pl.replace(/\D+/g, ''))}</text>`) +
-        `<text x="115" y="${meta.place === 'champ' ? 132 : 126}" font-size="${pl.length > 12 ? 20 : 24}" font-weight="900" fill="url(#pl)" text-anchor="middle" letter-spacing="3">${X(pl.split(' · ')[0].toUpperCase())}</text><text x="115" y="156" font-size="11" font-weight="700" fill="#c9d0f2" text-anchor="middle" letter-spacing="3">${meta.event ? X(String(meta.event).toUpperCase().slice(0, 24)) : 'PLACEMENT'}</text></g>`
+          : `<text x="115" y="96" font-size="${meta.place === 'play' ? 44 : 52}" font-weight="900" font-style="italic" fill="url(#pl)" text-anchor="middle" stroke="#0b0e1f" stroke-width="3" paint-order="stroke">${meta.place === 'play' || !/\d/.test(pl) ? '★' : X(pl.replace(/\D+/g, '').slice(0, 3))}</text>`) +
+        `<text x="115" y="${meta.place === 'champ' ? 132 : 126}" font-size="${pl.length > 15 ? 16 : pl.length > 12 ? 20 : 24}" font-weight="900" fill="url(#pl)" text-anchor="middle" letter-spacing="3">${X(pl.split(' · ')[0].toUpperCase())}</text><text x="115" y="156" font-size="11" font-weight="700" fill="#c9d0f2" text-anchor="middle" letter-spacing="3">${meta.event ? X(String(meta.event).toUpperCase().slice(0, 24)) : 'PLACEMENT'}</text></g>`
     );
   }
   let y = top;

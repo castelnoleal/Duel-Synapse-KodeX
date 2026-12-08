@@ -155,6 +155,7 @@ function diPreset(d) {
     player: p.player || (pf ? pf.name : ''),
     event: p.event || '',
     place: p.place || '',
+    rank: p.rank || '',
     note: '',
     date: diToday(),
     profile: p.profile !== false,
@@ -229,8 +230,8 @@ function buildSquareDeckSvg(d, meta, bg) {
     return /spell/.test(t) ? 'S' : /trap/.test(t) ? 'T' : 'M';
   };
   const pf = meta.profile ? diProfile() : null,
-    pc = PLACE_COL[meta.place],
-    pl = (PLACES.find(x => x[0] === meta.place) || ['', ''])[1];
+    pc = placeLabel(meta) ? PLACE_COL[meta.place] : null,
+    pl = placeLabel(meta);
   const pad = 56,
     right = pf || pc ? 430 : 0,
     tw = W - pad * 2 - right,
@@ -305,7 +306,7 @@ function buildSquareDeckSvg(d, meta, bg) {
     const bx = W - pad - 200,
       by = pf ? 168 : 60;
     o.push(
-      `<g transform="translate(${bx},${by})"><rect width="200" height="64" rx="32" fill="${P.head}" stroke="url(#dpl)" stroke-width="3"/><text x="100" y="41" font-family="${F}" font-size="${pl.length > 12 ? 18 : 24}" font-weight="800" fill="url(#dpl)" text-anchor="middle" letter-spacing="2">${X(pl.split(' · ')[0].toUpperCase())}</text></g>`
+      `<g transform="translate(${bx},${by})"><rect width="200" height="64" rx="32" fill="${P.head}" stroke="url(#dpl)" stroke-width="3"/><text x="100" y="41" font-family="${F}" font-size="${pl.length > 15 ? 15 : pl.length > 12 ? 18 : 24}" font-weight="800" fill="url(#dpl)" text-anchor="middle" letter-spacing="2">${X(pl.split(' · ')[0].toUpperCase())}</text></g>`
     );
   }
   // sections
@@ -379,6 +380,7 @@ function posterOptions(id) {
  ${inp('title', 'Title', 'Deck name', 40)}${inp('reg', 'Regulation', 'e.g. OCG · Forbidden & Limited', 60)}
  <div class="di-2">${inp('player', 'Player', 'Your name', 32)}${inp('date', 'Date', '', '', 'date')}</div>
  <div class="di-2">${inp('event', 'Event', 'e.g. Regional Qualifier', 48)}<label><span>Placement</span><select data-pm="place">${PLACES.map(([k, l]) => `<option value="${k}"${(p.place || '') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
+ <label class="di-rank"${p.place === 'rank' ? '' : ' hidden'}><span>Your rank</span><input data-pm="rank" maxlength="18" placeholder="e.g. 5, 3rd, Top 12" value="${esc(p.rank || '')}"></label>
  ${inp('note', 'Note', 'Optional line under the title', 110)}
  <label class="pm-c"><input type="checkbox" data-pm="profile"${p.profile ? ' checked' : ''}${pf ? '' : ' disabled'}><span>${pf ? 'Show my MEIOCG profile (' + esc(pf.name) + ')' : 'MEIOCG profile: set one up in Settings to show it here'}</span></label>
  <label class="pm-c"><input type="checkbox" data-pm="types"${p.types ? ' checked' : ''}><span>Show card-type counts</span></label>
@@ -417,6 +419,13 @@ function posterOptions(id) {
   m.querySelectorAll('[data-pm]').forEach(x =>
     x.addEventListener(x.tagName === 'SELECT' || x.type === 'checkbox' || x.type === 'date' ? 'change' : 'input', draw)
   );
+  // "Other rank…": the duelist types their own (5 → 5th place, Top 12…)
+  const plSel = m.querySelector('select[data-pm="place"]'),
+    rkBox = m.querySelector('.di-rank');
+  plSel.addEventListener('change', () => {
+    rkBox.hidden = plSel.value !== 'rank';
+    if (!rkBox.hidden) rkBox.querySelector('input').focus();
+  });
   m.querySelector('[data-pmgo]').onclick = () => {
     const o = read();
     S.s('poster_meta', {
@@ -425,6 +434,7 @@ function posterOptions(id) {
       player: o.player,
       event: o.event,
       place: o.place,
+      rank: o.rank,
       profile: o.profile,
       types: o.types
     });
