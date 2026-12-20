@@ -77,10 +77,12 @@ function build(decks) {
     const rep = g.decks.slice().sort((a, b) => b.w - a.w || a.weeks - b.weeks)[0];
     const main = rep.main.map(card).filter(Boolean), extra = rep.extra.map(card).filter(Boolean);
     let tr = null;
-    try {
+    // cards too new for the card list: shown, but not rated until the list has them
+    if (main.length < rep.main.length * 0.9) tr = null;
+    else try {
       const A = DeckStats.analyze(main.filter((c) => !isExtra(c)).map(conv), [...main.filter(isExtra), ...extra].map(conv), { trials: 6000 });
       tr = DeckStats.traits(A, main.map((c) => c.name));
-    } catch (e) { console.warn("Could not rate", g.key, e.message); continue; }
+    } catch (e) { console.warn("Could not rate", g.key, e.message); }
     // the cards most of these decks play (for recognising a deck as this one)
     const freq = {};
     for (const d of g.decks) for (const id of new Set(d.main)) freq[id] = (freq[id] || 0) + 1;
@@ -94,7 +96,17 @@ function build(decks) {
       core, cover: core[0] || Number(main[0] && main[0].id) || 0, traits: tr,
     });
   }
-  return out;
+  // the same deck name twice (two engines that both go by it): one row, the bigger one rated
+  const byName = new Map();
+  for (const o of out) {
+    const k = o.name.toLowerCase().split(/\s+/).sort().join(" ");
+    const a = byName.get(k);
+    if (!a) { byName.set(k, o); continue; }
+    a.share = Math.round((a.share + o.share) * 10) / 10; a.decks += o.decks; a.wins += o.wins; a.tops += o.tops;
+    a.events = [...new Set([...a.events, ...o.events])].slice(0, 4);
+    if (!a.traits && o.traits) a.traits = o.traits;
+  }
+  return [...byName.values()].sort((a, b) => b.share - a.share);
 }
 
 const input = arg("--input", "");

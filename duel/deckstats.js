@@ -122,7 +122,7 @@ const DeckStats = (() => {
     // How this monster gets onto the field from the hand
     const lv = c.level || 0;
     const noNS = /cannot be normal summoned|must (?:first )?be (?:special summoned|ritual summoned)/i.test(body) || /ritual/i.test(c.sub);
-    const tributeless = /without tributing/i.test(body) && /(?:opponent has \d or more cards in their hand|you control no monsters|opponent controls (?:more|a) monsters?)/i.test(body) && !/opponent controls (?:more|a) monsters?[^.]{0,30}without tributing/i.test(body);
+    const tributeless = /without tributing/i.test(body) && (/(?:opponent has \d or more cards in their hand|you control no monsters)/i.test(body) || /(?:^|\. )you can normal summon this card without tributing/i.test(body)) && !/if your opponent controls (?:more|a) monsters?[^.]{0,40}without tributing/i.test(body);
     const nsOK = mon && !noNS && (lv <= 4 || tributeless);
     const ss = [];
     for (const cl of clauses) {
@@ -171,6 +171,9 @@ const DeckStats = (() => {
     // Bodies without a deck effect: the reveal line itself and free Special Summons still start Xyz/Link plays
     if (mon && reveal && !out.some((l) => l.src === "reveal")) out.push({ how: "reveal", deck: false, adds: false, gives: null, monsterFx: true, needs: [{ hand: Object.assign(parseFilter(reveal[2], self), { other: true }), n: 1 }], ns: false, src: "reveal", body2: true });
     for (const l of out) l.alone = !l.needs.length;
+    // how it reaches the field: by Normal Summon (no Tribute needed going first), or by Special Summoning itself from
+    // the hand (with what that needs)
+    out.nsOK = nsOK; out.ss = ss;
     return out;
   }
   /** Can this monster come out of the hand by itself (no Normal Summon, nothing else needed)? */
@@ -251,6 +254,18 @@ const DeckStats = (() => {
     // a Level 5+ monster Normal Summoned without Tributing that only searches is one body: it opens nothing unless
     // what it searches can come out too
     open = open.filter((o) => !o.l.weakNS || (cards[o.h].targets.get(o.l) || []).some((id) => cards[id].freeBody));
+    // Two bodies on the field start most Xyz and Link plays: one Normal Summon plus monsters that Special Summon
+    // themselves from the hand (what they need must be in the hand too)
+    {
+      const nsCard = hand.findIndex((h) => cards[h].lines.nsOK);
+      let ssN = 0, spare = hand.length - (nsCard >= 0 ? 1 : 0);
+      hand.forEach((h, k) => {
+        if (k === nsCard) return;
+        const w = (cards[h].lines.ss || []).find((x) => x.needs.every((q) => q.any && q.any < spare));
+        if (w) { ssN++; spare -= 1 + w.needs.reduce((t, q) => t + q.any, 0); }
+      });
+      if ((nsCard >= 0 ? 1 : 0) + ssN >= 2 && !open.length) open.push({ h: hand[nsCard >= 0 ? nsCard : 0], idx: Math.max(0, nsCard), l: { how: "bodies", needs: [{ any: 1 }], ns: nsCard >= 0, deck: false, adds: false, monsterFx: true, alone: false } });
+    }
     const liveCards = new Set(open.map((o) => o.h));
     // independent lines: one per card, and only one of them may use the Normal Summon
     const perCard = new Map();
