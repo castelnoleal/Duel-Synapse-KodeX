@@ -8,9 +8,11 @@ const payload = Buffer.from(JSON.stringify(deck)).toString("base64").replace(/\+
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 await page.goto(`${base}/duel/#deck=${payload}`);
+// The lobby keeps the card list folded until asked for.
+await page.click(".deck-show", { timeout: 30000 });
 await page.waitForSelector(".deck-grid img", { timeout: 30000 });
-await page.waitForFunction(() => [...document.querySelectorAll(".deck-grid img")].every((i) => i.complete), null, { timeout: 30000 }).catch(() => {});
-const r = await page.$$eval(".deck-grid img", (imgs) => imgs.map((i) => ({ src: i.currentSrc, ok: i.complete && i.naturalWidth > 0 })));
+await page.waitForFunction(() => [...document.querySelectorAll(".deck-grid img")].every((i) => i.complete && !i.src.startsWith("data:")), null, { timeout: 30000 }).catch(() => {});
+const r = await page.$$eval(".deck-grid img", (imgs) => imgs.map((i) => ({ src: i.currentSrc, ok: i.complete && i.naturalWidth > 0 && !i.currentSrc.startsWith("data:") })));
 const placeholders = await page.$$eval(".deck-grid .nm", (n) => n.length);
 await page.screenshot({ path: `${out}/live-lobby.png` });
 await browser.close();
