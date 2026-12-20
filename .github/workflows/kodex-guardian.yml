@@ -5,7 +5,7 @@ name: KodeX Guardian
 # To pause it: set the repository variable KODEX_GUARDIAN to off.
 on:
   push:
-    branches: ["main", "kodex-guardian"]
+    branches: ["main"]
   schedule:
     - cron: "13,43 * * * *"
   workflow_dispatch:
@@ -156,7 +156,7 @@ jobs:
           while read -r sha files; do
             [ -z "$sha" ] && continue
             { echo "@$GITHUB_REPOSITORY_OWNER $sha changed these files on main without a pull request:"; echo; echo "$files" | tr ' ' '\n' | sed '/^$/d; s/.*/- `&`/'; echo
-              echo "**Was this you?** Then close this issue. If not, follow *If someone broke in* in GUARDIAN.md. Nothing was undone."; } > /tmp/b.md
+              echo "**Was this you?** Then close this issue. If not, follow *If someone broke in* in GUARDIAN.md. Anything in it that still works was left as it is."; } > /tmp/b.md
             open_issue "KodeX Guardian: direct change to main (${sha:0:8})" /tmp/b.md all
           done < /tmp/direct.txt
           [ -z "$bad" ] || exit 1
