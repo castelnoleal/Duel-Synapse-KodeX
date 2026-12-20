@@ -69,7 +69,7 @@ export const RULES = {
   "duel/source.html": html(2000, "Duel Synapse"),
   "sw.js": js(500), "app/sw.js": js(200),
   "server/worker.js": js(6000), "server/duel-room.js": js(1500), "server/playbook.js": js(1500),
-  "server/players.js": js(1500), "server/translate.js": js(3000), "server/lens.js": js(1500), "server/translation-worker.js": js(3000),
+  "server/players.js": js(1500), "server/translate.js": js(3000), "server/names.js": js(200000), "server/lens.js": js(1500), "server/translation-worker.js": js(3000),
   "price-relay/worker.js": js(200),
   "wrangler.json": obj((j) => j.name === "duel-synapse-kodex" && j.main === "server/worker.js" && size(j.durable_objects) && j.ai?.binding === "AI" && Array.isArray(j.migrations), "the Worker settings are damaged"),
   "CNAME": (buf) => need(buf.toString("utf8").trim() === "kodex.meiocg.org", "the site's address was changed"),
