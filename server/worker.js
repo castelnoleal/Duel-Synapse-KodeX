@@ -370,6 +370,15 @@ export default {
           "X-Content-Type-Options": "nosniff",
         });
       }
+      // The decks topping tournaments now, rated for matchups (live/meta.json, rebuilt every day by build-meta.yml)
+      if (url.pathname === "/live/meta.json") {
+        return withHeaders(await githubFile("live/meta.json", env, 900), {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "public, max-age=900",
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+        });
+      }
       const livePic = url.pathname.match(/^\/live\/(media|skins)\/([a-z0-9_-]{1,80}\.(jpg|png|webp))$/);
       if (livePic) {
         return withHeaders(await githubFile(`live/${livePic[1]}/${livePic[2]}`, env, 2592000), {

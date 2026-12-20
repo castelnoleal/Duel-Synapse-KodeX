@@ -1,0 +1,40 @@
+name: Build tournament meta
+
+# live/meta.json: the decks topping OCG and TCG tournaments over the last weeks (from YGOPRODeck's tournament deck
+# lists), rated with duel/deckstats.js. KodeX reads it from https://kodex.meiocg.org/live/meta.json to show each deck's
+# matchups, so it follows the format by itself. If the lists can't be fetched, the last good file stays.
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build_meta.mjs'
+      - 'duel/deckstats.js'
+      - '.github/workflows/build-meta.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-meta
+  cancel-in-progress: false
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rate the tournament decks
+        run: node scripts/build_meta.mjs
+      - name: Publish
+        run: |
+          git config user.name 'MEIOCG Database Bot'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add live/meta.json
+          if git diff --cached --quiet; then echo 'No meta changes.'; else git commit -m 'Build tournament meta'; for i in 1 2 3 4 5; do git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); git pull --rebase origin "${GITHUB_REF_NAME:-main}"; done; fi
