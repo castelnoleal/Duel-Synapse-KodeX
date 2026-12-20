@@ -19,8 +19,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KodeX">
 <link rel="apple-touch-icon" href="icons/kodex-180.png">
-<meta name="kodex-build" content="KODEX-10.5.3">
-<meta name="kodex-release" content="85">
+<meta name="kodex-build" content="KODEX-10.5.4">
+<meta name="kodex-release" content="86">
 <meta name="kodex-edition" content="free">
 <meta name="copyright" content="© 2023-2026 Meta Insider OCG (MEIOCG). All rights reserved. Permission required: metainsiderocg@gmail.com">
 <link rel="license" href="https://kodex.meiocg.org/license">
@@ -4497,6 +4497,7 @@ const FG = [
       'Fairy',
       'Fiend',
       'Fish',
+      'Illusion',
       'Insect',
       'Machine',
       'Plant',
@@ -23668,6 +23669,202 @@ const DeckStats = (() => {
     return { role, tag };
   }
 
+  // ---------- how each card really opens: its lines and what they need (KodeX 10.5.4) ----------
+  // A starter only counts in a hand when what it asks for is there: a card to discard or send, another card to reveal
+  // ("K9-66a Jokul" needs another Level 5 monster in hand), a Normal Summon nobody else used, a monster on the field.
+  // Lines can also be fed by a search from another card in the same hand. Every number comes from dealing many hands.
+  const NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 };
+  const RACE_W = ["Beast-Warrior", "Winged Beast", "Sea Serpent", "Divine-Beast", "Spellcaster", "Dinosaur", "Cyberse", "Illusion", "Machine", "Psychic", "Reptile", "Thunder", "Warrior", "Zombie", "Dragon", "Insect", "Beast", "Fairy", "Fiend", "Plant", "Aqua", "Fish", "Pyro", "Rock", "Wyrm"];
+  const SUB_W = ["Tuner", "Pendulum", "Ritual", "Normal", "Effect", "Flip", "Gemini", "Spirit", "Union", "Toon"];
+  /** What a phrase like '1 non-Aqua "K9" monster' or '1 Level 5 monster' or '1 "Solfachord" card' asks for. */
+  function parseFilter(ph, self) {
+    ph = String(ph || "");
+    const f = { names: [], not: [], level: null, lvOp: "=", attr: null, race: null, kind: null, subs: [], other: /\bother\b/i.test(ph), self };
+    for (const m of ph.matchAll(/(non-)?"([^"]{2,60})"/g)) (m[1] ? f.not : f.names).push(m[2].toLowerCase());
+    const lv = /level (\d+)(?: or (lower|less|higher|more))?/i.exec(ph); if (lv) { f.level = +lv[1]; f.lvOp = /lower|less/i.test(lv[2] || "") ? "<=" : /higher|more/i.test(lv[2] || "") ? ">=" : "="; }
+    const at = /\b(LIGHT|DARK|EARTH|WATER|FIRE|WIND|DIVINE)\b/.exec(ph); if (at && !new RegExp("non-" + at[1]).test(ph)) f.attr = at[1];
+    for (const r of RACE_W) { const i = ph.toLowerCase().indexOf(r.toLowerCase()); if (i >= 0) { if (ph.slice(Math.max(0, i - 4), i).toLowerCase() === "non-") f.not.push(r.toLowerCase()); else if (!f.race) f.race = r; } }
+    for (const m of ph.matchAll(/non-(LIGHT|DARK|EARTH|WATER|FIRE|WIND|DIVINE|Tuner|Pendulum|Effect|Normal)/g)) f.not.push(m[1].toLowerCase());
+    for (const s of SUB_W) { const m = new RegExp("(^|[^-])\\b" + s + "\\b").exec(ph); if (m && !/non$/i.test(ph.slice(0, m.index + m[1].length))) f.subs.push(s.toLowerCase()); }
+    f.kind = /spell\/trap|spell or trap/i.test(ph) ? "st" : /\bmonsters?\b/i.test(ph) ? "monster" : /\bspells?\b/i.test(ph) ? "spell" : /\btraps?\b/i.test(ph) ? "trap" : null;
+    return f;
+  }
+  const isNamed = (c, q) => { const n = String(c.name || "").toLowerCase(); return n === q || n.includes(q) || String(c.arch || "").toLowerCase() === q || String(c.desc || "").toLowerCase().includes(`always treated as a "${q}"`); };
+  function fits(c, f) {
+    if (!c || !f) return false;
+    if (f.other && f.self && c.name === f.self) return false;
+    if (f.names.length && !f.names.some((q) => isNamed(c, q))) return false;
+    const subTxt = (c.sub + " " + c.ext + " " + (c.subs || "")).toLowerCase();
+    for (const q of f.not) if (isNamed(c, q) || String(c.race).toLowerCase() === q || String(c.attr).toLowerCase() === q || subTxt.includes(q)) return false;
+    if (f.kind === "monster" && c.kind !== "monster") return false;
+    if (f.kind === "spell" && c.kind !== "spell") return false;
+    if (f.kind === "trap" && c.kind !== "trap") return false;
+    if (f.kind === "st" && c.kind === "monster") return false;
+    if (f.level != null) { if (c.kind !== "monster") return false; const L = c.level || 0; if (f.lvOp === "=" ? L !== f.level : f.lvOp === "<=" ? L > f.level : L < f.level) return false; }
+    if (f.attr && String(c.attr).toUpperCase() !== f.attr) return false;
+    if (f.race && String(c.race).toLowerCase() !== f.race.toLowerCase()) return false;
+    for (const s of f.subs) if (s !== "effect" && !subTxt.includes(s)) return false;
+    return true;
+  }
+  /** The lines a card can open from the hand. Each: { how, needs:[{any:n}|{hand:filter}|{field:filter}], ns, deck, adds, gives, alone } */
+  function linesOf(c) {
+    if (c.kind === "trap" || c.ext) return [];
+    const t = String(c.desc || "").replace(/\s+/g, " "), self = c.name, out = [];
+    const mon = c.kind === "monster";
+    if (mon && /\[ ?pendulum effect ?\]/i.test(t)) { /* use the monster text */ }
+    const body = mon ? t.replace(/^.*?\[ ?monster effect ?\]/i, "") : t;
+    const handTrapLike = /\(quick effect\)[^.]{0,120}?discard this card|during your opponent's (?:turn|main phase)[^.]{0,80}?(?:discard|from your hand)/i.test(body);
+    if (mon && handTrapLike && !/add [^.;]{0,80}? from your deck/i.test(body.replace(/\(quick effect\)[^.]*?discard this card[^.]*\./i, ""))) return [];
+    const clauses = body.split(/\.\s+(?=[A-Z●"(])|●/).map((x) => x.trim()).filter(Boolean);
+    // How this monster gets onto the field from the hand
+    const lv = c.level || 0;
+    const noNS = /cannot be normal summoned|must (?:first )?be (?:special summoned|ritual summoned)/i.test(body) || /ritual/i.test(c.sub);
+    const tributeless = /without tributing/i.test(body) && /(?:opponent has \d or more cards in their hand|you control no monsters|opponent controls (?:more|a) monsters?)/i.test(body) && !/opponent controls (?:more|a) monsters?[^.]{0,30}without tributing/i.test(body);
+    const nsOK = mon && !noNS && (lv <= 4 || tributeless);
+    const ss = [];
+    for (const cl of clauses) {
+      const m = /(.*?)(?:you can )?special summon this card(?: \(from your hand\)| from your hand(?: or (?:gy|graveyard))?)?(?: in (?:attack|defense) position)?(?: by ([^.]+))?/i.exec(cl);
+      if (!m || !/special summon this card/i.test(cl) || /if this card is (?:in your (?:gy|graveyard)|banished|sent)/i.test(cl) || /from your (?:gy|graveyard)\b(?! or)/i.test(cl.split(/special summon this card/i)[1] || "") || /during your opponent's|opponent (?:has )?activated|if your opponent (?:special summons|activates)|when (?:your )?opponent/i.test(cl)) continue;
+      const needs = [], pre = (m[1] || "") + " " + (m[2] || "");
+      if (/if your opponent controls (?:a|more) monsters?/i.test(pre) && !/or if/i.test(pre)) continue; // never true going first
+      const ctl = /if you control (?:a|an) ([^,:;]{2,70}?)(?: monster)?[,:]/i.exec(pre); if (ctl && !/no monsters/i.test(ctl[0])) needs.push({ field: parseFilter(ctl[1] + " monster", self) });
+      const cost = /(?:send|discard|banish|tribute|reveal|shuffle)(?:ing)? (\d|one|a|two) ([^.;]{0,70}?)(?: from (?:your hand|your hand or field|your hand and\/or field|your hand or gy)| to the (?:gy|graveyard))/i.exec(pre);
+      if (cost) { const ph = cost[2]; needs.push(/\bcards?\b/i.test(ph) && !/"/.test(ph) && !/monster|spell|trap/i.test(ph) ? { any: NUM[cost[1].toLowerCase()] || 1 } : { hand: parseFilter(ph, self), n: NUM[cost[1].toLowerCase()] || 1 }); }
+      else if (/\btribut(?:e|ing) (?:\d|one|a)\b/i.test(pre)) needs.push({ field: parseFilter("monster", self) });
+      ss.push({ needs });
+    }
+    const reveal = /reveal this card and (\d|one|a) (?:other )?([^.;]{2,80}?) in your hand[^.;]*; special summon both/i.exec(body);
+    // Each clause that does something worth starting from
+    for (const cl of clauses) {
+      const add = /\badd (?:up to )?(\d|one|two|a)? ?([^.;]{0,90}?) from your (?:main )?deck(?: or (?:gy|graveyard))?(?: to your hand)?/i.exec(cl);
+      const dss = /special summon (?:up to )?(\d|one|two|a)? ?([^.;]{0,90}?) from your (?:hand or )?(?:main )?deck/i.exec(cl);
+      const setD = /set (?:1|one) ([^.;]{0,60}?) (?:directly )?from your deck/i.exec(cl);
+      const mill = /send (?:1|one|up to \w+) ([^.;]{0,60}?) from your deck to the (?:gy|graveyard)/i.exec(cl);
+      const rit = /ritual summon[^.;]{0,80}?from your (?:hand|deck)/i.test(cl);
+      if (!add && !dss && !setD && !mill && !(rit && !mon)) continue;
+      if (/if this card is (?:sent to the (?:gy|graveyard)|banished|in your (?:gy|graveyard)|destroyed|tributed|detached|used as)|while this card is in your (?:gy|graveyard)|during the end phase|during your opponent's|(?:your )?opponent (?:has )?activated|if your opponent (?:special summons|activates|controls a)|during (?:the|your) standby phase|when (?:a|your) opponent|you can banish this card from your (?:gy|graveyard)/i.test(cl)) continue;
+      if (/\(quick effect\)/i.test(cl) && /discard this card/i.test(cl) && !add) continue;
+      const needs = [];
+      const pre = cl.split(";")[0];
+      const cost = cl.includes(";") ? /(?:discard|send|banish|reveal|shuffle|tribute) (\d|one|a|two) ([^.;]{0,70}?)(?: from (?:your hand|your hand or field|your hand and\/or field|your hand and\/or gy|your hand or gy)| to the (?:gy|graveyard)|$)/i.exec(pre) : null;
+      if (cost && !/this card/i.test(cost[0])) { const ph = cost[2]; if (/field|you control/i.test(cost[0]) && /tribute/i.test(cost[0])) needs.push({ field: parseFilter(ph, self) }); else needs.push(/\bcards?\b/i.test(ph) && !/"/.test(ph) && !/monster|spell|trap/i.test(ph) ? { any: NUM[cost[1].toLowerCase()] || 1 } : { hand: parseFilter(ph, self), n: NUM[cost[1].toLowerCase()] || 1 }); }
+      else if (/\bdiscard (\d|one|a) (?:other )?cards?\b(?!.{0,8}this)/i.test(cl)) needs.push({ any: 1 });
+      else if (/tribute (?:1|one) ([^.;]{0,50}?)(?:;|,)/i.test(pre) && !/from your hand/i.test(pre)) needs.push({ field: parseFilter(/tribute (?:1|one) ([^.;]{0,50}?)(?:;|,)/i.exec(pre)[1], self) });
+      const ctl = /^(?:if|while) you control (?:a|an) ([^,:;]{2,70}?)(?: monster)?[,:]/i.exec(cl); if (ctl && !/no monsters/i.test(ctl[0])) needs.push({ field: parseFilter(ctl[1] + " monster", self) });
+      const shPh = add ? add[2] : dss ? dss[2] : setD ? setD[1] : mill ? mill[1] : "monster";
+      const gives = parseFilter(shPh, self);
+      const kindOf = add ? "search" : dss ? "summon" : setD ? "set" : mill ? "mill" : "ritual";
+      const base = { how: kindOf, deck: true, adds: !!add, gives: add ? gives : null, monsterFx: mon };
+      if (!mon) { out.push({ ...base, needs, ns: false, src: "activate" }); continue; }
+      const onSummon = /if this card is (?:normal (?:or special )?|special |flip )?summoned|if this card is normal or special summoned|when this card is normal summoned/i.test(cl);
+      const special = /if this card is special summoned/i.test(cl) && !/normal or special/i.test(cl);
+      const fromHand = /discard this card|reveal this card|(?:if|while) this card is in your hand|from your hand\)?[;:]|\(from your hand\)/i.test(pre) || /^you can discard this card/i.test(cl);
+      if (fromHand && !onSummon) { out.push({ ...base, needs, ns: false, src: "hand" }); continue; }
+      // a monster effect used once it is on the field (or when it arrives)
+      if (nsOK && !special) out.push({ ...base, needs: [...needs], ns: true, src: "ns", weakNS: lv >= 5 && kindOf !== "summon" && kindOf !== "ritual" });
+      for (const w of ss) out.push({ ...base, needs: [...needs, ...w.needs], ns: false, src: "ss" });
+      if (reveal) out.push({ ...base, needs: [...needs, { hand: Object.assign(parseFilter(reveal[2], self), { other: true }), n: 1 }], ns: false, src: "reveal" });
+    }
+    // Bodies without a deck effect: the reveal line itself and free Special Summons still start Xyz/Link plays
+    if (mon && reveal && !out.some((l) => l.src === "reveal")) out.push({ how: "reveal", deck: false, adds: false, gives: null, monsterFx: true, needs: [{ hand: Object.assign(parseFilter(reveal[2], self), { other: true }), n: 1 }], ns: false, src: "reveal", body2: true });
+    for (const l of out) l.alone = !l.needs.length;
+    return out;
+  }
+  /** Can this monster come out of the hand by itself (no Normal Summon, nothing else needed)? */
+  function freeSS(c) {
+    if (c.kind !== "monster" || c.ext) return false;
+    const t = String(c.desc || "").replace(/^.*?\[ ?monster effect ?\]/i, "");
+    return /(?:^|\. )(?:if you control no monsters(?:, or [^,:]+)?[,:] )?you can special summon this card(?: \(from your hand\)| from your hand)?(?:\.|,? in )/i.test(t) && !/if your opponent controls (?:a|more) monsters?[^.]{0,40}special summon this card/i.test(t);
+  }
+  /** Words for what a line needs ("another Level 5 monster in hand"). */
+  function needWords(q) {
+    if (q.any) return q.any === 1 ? "1 other card to discard or send" : `${q.any} other cards`;
+    const f = q.hand || q.field, bits = [];
+    if (f.level != null) bits.push(`Level ${f.level}${f.lvOp === "<=" ? " or lower" : f.lvOp === ">=" ? " or higher" : ""}`);
+    if (f.attr) bits.push(f.attr);
+    if (f.race) bits.push(f.race);
+    if (f.names.length) bits.push(f.names.map((x) => `"${x.replace(/\b\w/g, (m) => m.toUpperCase())}"`).join(" or "));
+    bits.push(f.kind === "st" ? "Spell/Trap" : f.kind || "card");
+    return (q.hand ? (f.other ? "another " : "a ") : "a ") + bits.join(" ") + (q.hand ? " in hand" : " on your field");
+  }
+  function rng(seed) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
+  /**
+   * Deal many hands and see which really open. cards: [{ c, n, lines }]. Returns probabilities.
+   */
+  function dealHands(cards, n, trials = 12000, seed = 20261220) {
+    const deck = []; cards.forEach((x, i) => { for (let k = 0; k < x.n; k++) deck.push(i); });
+    const N = deck.length, r = rng(seed + n);
+    const res = { live: 0, strong: 0, ash: 0, droll: 0, veiler: 0, brick: 0, one: 0, oneHalf: 0, two: 0, nsOnly: 0, lines: 0 };
+    const usedBy = new Float64Array(cards.length), liveWhenDrawn = new Float64Array(cards.length), drawn = new Float64Array(cards.length);
+    if (N < n) return { ...res, usedBy: [], liveWhenDrawn: [] };
+    const hand = new Array(n), pool = deck.slice();
+    for (let t = 0; t < trials; t++) {
+      for (let i = 0; i < n; i++) { const j = i + Math.floor(r() * (N - i)); const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; hand[i] = pool[i]; }
+      const ev = evalHand(cards, hand);
+      if (ev.live) res.live++; else if (!ev.body) res.brick++;
+      if (ev.indep >= 2) res.strong++;
+      if (ev.ash) res.ash++; if (ev.droll) res.droll++; if (ev.veiler) res.veiler++;
+      if (ev.best === 1) res.one++; else if (ev.best === 1.5) res.oneHalf++; else if (ev.best === 2) res.two++;
+      res.lines += ev.indep;
+      const seen = new Set(hand);
+      for (const i of seen) { drawn[i]++; if (ev.liveCards.has(i)) liveWhenDrawn[i]++; }
+      for (const i of ev.liveCards) usedBy[i]++;
+    }
+    for (const k in res) res[k] /= trials;
+    return { ...res, liveWhenDrawn: Array.from(liveWhenDrawn, (v, i) => (drawn[i] ? v / drawn[i] : null)) };
+  }
+  /** One hand: which lines are open, and how well the hand stands up to Ash Blossom, Droll & Lock Bird, Veiler. */
+  function evalHand(cards, hand) {
+    const inHand = hand.map((i) => cards[i]);
+    // searches open in this hand feed the others (two passes: a search can open a line that searches again)
+    let fed = [];
+    const satisfied = (x, idx, l) => {
+      let anyLeft = hand.length - 1;
+      for (const q of l.needs) {
+        if (q.any) { if (anyLeft < q.any) return false; anyLeft -= q.any; continue; }
+        if (q.hand) {
+          const pos = hand.findIndex((h, k) => k !== idx && fits(cards[h].c, q.hand));
+          if (pos >= 0) { anyLeft--; continue; }
+          if (fed.some((g) => g.from !== idx && g.ids.some((id) => fits(cards[id].c, q.hand)))) continue;
+          return false;
+        }
+        if (q.field) {
+          // another card in this hand must put a fitting monster on the field
+          const ok = hand.some((h, k) => k !== idx && (cards[h].body && fits(cards[h].c, q.field))) || fed.some((g) => g.from !== idx && g.ids.some((id) => cards[id].body && fits(cards[id].c, q.field)));
+          if (!ok) return false;
+        }
+      }
+      return true;
+    };
+    let open = [];
+    for (let pass = 0; pass < 2; pass++) {
+      open = [];
+      hand.forEach((h, idx) => {
+        if (hand.indexOf(h) !== idx) return;
+        for (const l of cards[h].lines) if (satisfied(cards[h], idx, l)) open.push({ h, idx, l });
+      });
+      fed = open.filter((o) => o.l.adds && o.l.gives).map((o) => ({ from: o.idx, ids: cards[o.h].targets.get(o.l) || [] }));
+    }
+    // a Level 5+ monster Normal Summoned without Tributing that only searches is one body: it opens nothing unless
+    // what it searches can come out too
+    open = open.filter((o) => !o.l.weakNS || (cards[o.h].targets.get(o.l) || []).some((id) => cards[id].freeBody));
+    const liveCards = new Set(open.map((o) => o.h));
+    // independent lines: one per card, and only one of them may use the Normal Summon
+    const perCard = new Map();
+    for (const o of open) { const p = perCard.get(o.h); if (!p || (p.ns && !o.l.ns) || (p.needs.length > o.l.needs.length)) perCard.set(o.h, o.l); }
+    const ls = [...perCard.values()];
+    const nonNS = ls.filter((l) => !l.ns).length, withNS = ls.some((l) => l.ns) ? 1 : 0;
+    const indep = nonNS + withNS;
+    const best = ls.length ? Math.min(...ls.map((l) => (l.alone ? 1 : l.needs.some((q) => q.any) && !l.needs.some((q) => q.hand || q.field) ? 1.5 : 2))) : 0;
+    const body = hand.some((h) => cards[h].freeBody);
+    return {
+      live: indep > 0, indep, best, liveCards, body,
+      ash: ls.some((l) => !l.deck) || indep >= 2,
+      droll: ls.some((l) => !l.adds) || (indep >= 2 && ls.filter((l) => !l.adds).length >= 1),
+      veiler: ls.some((l) => !l.monsterFx || l.src === "hand") || indep >= 2,
+    };
+  }
+
   // ---------- the analysis ----------
   /**
    * main/extra: lists of cards (one entry per copy): { id, name, kind: monster|spell|trap, sub, ext, level, atk, def,
@@ -23678,6 +23875,27 @@ const DeckStats = (() => {
     const N = main.length, uniq = new Map();
     for (const c of main) { const u = uniq.get(String(c.id)); if (u) u.n++; else uniq.set(String(c.id), { c, n: 1, ...rolesOf(c) }); }
     const cards = [...uniq.values()];
+    // the real lines of each card, what they search, and which cards come out by themselves
+    for (const x of cards) {
+      x.lines = linesOf(x.c); x.targets = new Map(); x.freeBody = freeSS(x.c);
+      x.body = x.c.kind === "monster" && !x.c.ext && (x.freeBody || ((x.c.level || 0) <= 4 && !/cannot be normal summoned|ritual/i.test((x.c.desc || "") + " " + x.c.sub)));
+      if (x.lines.length && !x.tag.handtrap) { x.tag.starter = true; if (x.role !== "starter" && x.role !== "breaker") x.role = "starter"; }
+      else if (x.role === "starter" && !x.lines.length) { x.tag.starter = false; x.role = x.tag.selfSS || x.tag.handSS ? "extender" : "other"; }
+    }
+    for (const x of cards) for (const l of x.lines) if (l.gives) x.targets.set(l, cards.map((y, i) => (fits(y.c, l.gives) ? i : -1)).filter((i) => i >= 0));
+    const sim5 = dealHands(cards, 5, opts.trials || 12000), sim6 = dealHands(cards, 6, opts.trials || 12000);
+    const lineCards = cards.map((x, i) => {
+      if (!x.lines.length) return null;
+      const ok = x.lines.filter((l) => !l.weakNS || (x.targets.get(l) || []).some((id) => cards[id].freeBody));
+      const pickL = ok.length ? ok : x.lines;
+      const alone = pickL.some((l) => l.alone && !l.weakNS);
+      const half = !alone && pickL.some((l) => l.needs.length && l.needs.every((q) => q.any));
+      const cls = alone ? "1 card" : half ? "1.5 cards" : "2+ cards";
+      const need = alone ? "" : [...new Set(pickL.filter((l) => !l.alone || l.weakNS).flatMap((l) => (l.weakNS && !l.needs.length ? [`a second monster to summon with it (alone it is just one Level ${x.c.level} monster)`] : l.needs.map(needWords))))].slice(0, 3).join("; or ");
+      return { id: x.c.id, name: x.c.name, n: x.n, cls, need, ns: pickL.every((l) => l.ns), deck: pickL.every((l) => l.deck), adds: pickL.every((l) => l.adds),
+        how: [...new Set(pickL.map((l) => l.how))], live5: sim5.liveWhenDrawn[i], live6: sim6.liveWhenDrawn[i] };
+    }).filter(Boolean).sort((a, b) => ({ "1 card": 0, "1.5 cards": 1, "2+ cards": 2 })[a.cls] - ({ "1 card": 0, "1.5 cards": 1, "2+ cards": 2 })[b.cls] || b.n - a.n);
+    for (const x of cards) x.role = x.role || "other";
     const count = (f) => cards.reduce((a, x) => a + (f(x) ? x.n : 0), 0);
     const roles = {}; for (const r of ROLE_ORDER) roles[r] = count((x) => x.role === r);
     const tagN = (k) => count((x) => x.tag[k]);
@@ -23701,6 +23919,11 @@ const DeckStats = (() => {
       };
     };
     const first = go(5), second = go(6);
+    // what really opens, from dealt hands (replaces "holds a starter", which counted starters that can't start alone)
+    const real = (g, sim) => Object.assign(g, { starter: sim.live, strong: sim.strong, brick: sim.brick, throughAsh: sim.ash, throughDroll: sim.droll, throughVeiler: sim.veiler,
+      oneCard: sim.one, oneHalf: sim.oneHalf, twoCard: sim.two, linesAvg: sim.lines, naiveStarter: atLeast(N, S, g.n) });
+    real(first, sim5); real(second, sim6);
+    first.fullCombo = Math.min(first.starter, first.fullCombo); second.fullCombo = Math.min(second.starter, second.fullCombo);
     const at40 = N > 40 ? atLeast(40, Math.round((S * 40) / N), 5) : null;
     // the cards one by one: how often you see at least one copy in your opening hand
     const perCard = cards.map((x) => ({ id: x.c.id, name: x.c.name, n: x.n, role: x.role, first: atLeast(N, x.n, 5), second: atLeast(N, x.n, 6) }))
@@ -23738,16 +23961,18 @@ const DeckStats = (() => {
     const pc = (v) => Math.round(v * 100);
     const band = (v, cuts, words) => { for (let i = 0; i < cuts.length; i++) if (v >= cuts[i]) return words[i]; return words[words.length - 1]; };
     const rating = [
-      { k: "con", label: "Consistency", v: pc(first.starter), word: band(first.starter, [0.92, 0.84, 0.72, 0.6], ["Very consistent", "Consistent", "Average", "Shaky", "Inconsistent"]),
-        why: `Chance to open at least 1 of your ${S} starters in 5 cards: ${(first.starter * 100).toFixed(1)}%` },
-      { k: "pow", label: "Strong openings", v: pc(first.strong), word: band(first.strong, [0.7, 0.55, 0.4], ["High", "Good", "Fair", "Low"]),
-        why: `2 starters, or a starter with an extender (${E} extenders), in 5 cards: ${(first.strong * 100).toFixed(1)}%` },
+      { k: "con", label: "Consistency", v: pc(first.starter), word: band(first.starter, [0.9, 0.8, 0.68, 0.55], ["Very consistent", "Consistent", "Average", "Shaky", "Inconsistent"]),
+        why: `5-card hands that can really start a line: ${(first.starter * 100).toFixed(1)}% (a starter only counts when what it needs is in the hand or can be searched; holding any starter: ${(first.naiveStarter * 100).toFixed(1)}%)` },
+      { k: "pow", label: "Strong openings", v: pc(first.strong), word: band(first.strong, [0.6, 0.45, 0.3], ["High", "Good", "Fair", "Low"]),
+        why: `Hands with 2 lines that work separately (only one of them may use the Normal Summon): ${(first.strong * 100).toFixed(1)}%` },
+      { k: "res", label: "Through hand traps", v: pc((first.throughAsh + first.throughDroll + first.throughVeiler) / 3), word: band((first.throughAsh + first.throughDroll + first.throughVeiler) / 3, [0.7, 0.55, 0.4], ["Resilient", "Fair", "Fragile", "Very fragile"]),
+        why: `Hands that still start after one Ash Blossom: ${pc(first.throughAsh)}%, after Droll & Lock Bird: ${pc(first.throughDroll)}%, after Effect Veiler / Infinite Impermanence: ${pc(first.throughVeiler)}%` },
       { k: "int", label: "Interaction (going second)", v: pc(second.interact), word: band(second.interact, [0.85, 0.7, 0.5], ["High", "Good", "Fair", "Low"]),
         why: `At least 1 of ${H} hand traps / ${I} interrupts in 6 cards: ${(second.interact * 100).toFixed(1)}%` },
       { k: "brk", label: "Board breaking", v: pc(second.breaker), word: band(second.breaker, [0.6, 0.4, 0.2], ["High", "Good", "Fair", "Low"]),
         why: `At least 1 of ${B} board breakers in 6 cards: ${(second.breaker * 100).toFixed(1)}%` },
       { k: "safe", label: "Brick safety", v: pc(1 - first.brick), word: band(1 - first.brick, [0.92, 0.84, 0.72], ["Safe", "Mostly safe", "Risky", "Brick-prone"]),
-        why: `Chance a 5-card hand has no starter and no extender: ${(first.brick * 100).toFixed(1)}%` },
+        why: `5-card hands with no working line and no monster that comes out by itself: ${(first.brick * 100).toFixed(1)}%` },
     ];
     if (strength) rating.push({ k: "atk", label: "Monster strength", v: pc(strength.top), word: band(strength.top, [0.9, 0.7, 0.45], ["Very high", "High", "Average", "Low"]),
       why: `Your 3 strongest main-deck monsters average ${Math.round(strength.topMean)} ATK: higher than ${pc(strength.top)}% of all monsters` });
@@ -23755,7 +23980,15 @@ const DeckStats = (() => {
     const weak = [], improve = [], suggest = [];
     const has = (name) => main.some((c) => c.name === name) || extra.some((c) => c.name === name);
     const known = (name) => (opts.known ? opts.known(name) : true);
-    if (S && ex.deck >= 0.6) weak.push({ k: "ash", t: `Ash Blossom & Joyous Spring and Droll & Lock Bird`, d: `${pc(ex.deck)}% of your starters use the Deck. Play more than one starter per hand when you can, or a way through (Called by the Grave, Crossout Designator).` });
+    const exTypes = Object.entries(exMake).sort((a, b) => b[1] - a[1]);
+    const dbar = extra.length ? exTypes[0][1] / extra.length : 0;
+    ex.dbarrier = dbar; ex.dbarrierType = exTypes.length ? exTypes[0][0] : "";
+    if (first.throughAsh < 0.45) weak.push({ k: "ash1", t: "One Ash Blossom stops most hands", d: `Only ${pc(first.throughAsh)}% of hands still start after one Ash Blossom & Joyous Spring: most hands have one line, and it uses the Deck.` });
+    if (first.throughDroll < 0.45) weak.push({ k: "droll", t: "Droll & Lock Bird", d: `Only ${pc(first.throughDroll)}% of hands have a line that does not add cards from the Deck.` });
+    if (extra.length >= 8 && dbar >= 0.7) weak.push({ k: "dbar", t: "Dimensional Barrier", d: `${pc(dbar)}% of your Extra Deck is ${exTypes[0][0]}: one declaration stops most of your plays.` });
+    const twoCard = lineCards.filter((x) => x.cls === "2+ cards").reduce((a, x) => a + x.n, 0);
+    if (twoCard >= 6) weak.push({ k: "two", t: "Starters that need a partner", d: `${twoCard} of your starters need a specific second card (${lineCards.filter((x) => x.cls === "2+ cards").slice(0, 3).map((x) => x.name).join(", ")}). Without it they are bricks.` });
+    if (S && ex.deck >= 0.6 && first.throughAsh >= 0.45) weak.push({ k: "ash", t: `Ash Blossom & Joyous Spring and Droll & Lock Bird`, d: `${pc(ex.deck)}% of your starters use the Deck. Play more than one starter per hand when you can, or a way through (Called by the Grave, Crossout Designator).` });
     if (ex.gy >= 0.3) weak.push({ k: "gy", t: "GY hate (D.D. Crow, Ghost Belle & Haunted Mansion, Dimension Shifter)", d: `${pc(ex.gy)}% of the deck has effects that use the GY.` });
     if (ex.summons >= 0.35) weak.push({ k: "ss", t: `Maxx "C" and Nibiru, the Primal Being`, d: `${pc(ex.summons)}% of the deck Special Summons; long combos give them value.` });
     if (ex.monsterFx >= 0.45) weak.push({ k: "veil", t: "Effect Veiler and Infinite Impermanence", d: `${pc(ex.monsterFx)}% of the deck are monsters that need their effects.` });
@@ -23776,7 +24009,7 @@ const DeckStats = (() => {
     return {
       N, extraN: extra.length, roles, ROLE_ORDER, ROLE_NAME, cards: cards.map((x) => ({ id: x.c.id, name: x.c.name, n: x.n, role: x.role, tag: x.tag })),
       first, second, at40, perCard, kinds, levels, atks, atkMed, atkMean, strength, exMake, archs, attrs, races, exposure: ex,
-      rating, weak, improve, suggest,
+      rating, weak, improve, suggest, lineCards, sim: { first: sim5, second: sim6 },
       // real-time "what if": the chance with a different number of starters or a different deck size
       whatIf: (starters, size, hand = 5) => atLeast(size, Math.min(size, starters), hand),
       seeBy: (copies, turns, goingFirst = true) => Array.from({ length: turns }, (_, t) => atLeast(N, copies, Math.min(N, (goingFirst ? 5 : 6) + t))),
@@ -23791,7 +24024,7 @@ const DeckStats = (() => {
     const ext = /link/i.test(t) ? "Link" : /xyz/i.test(t) ? "Xyz" : /synchro/i.test(t) ? "Synchro" : /fusion/i.test(t) ? "Fusion" : "";
     return { id: String(c.id), name: c.name || "", kind, sub: kind === "monster" ? (/ritual/i.test(t) ? "Ritual" : /normal/i.test(t) ? "Normal" : "") : r, ext,
       level: Number(c.lv || c.rk || c.lk || c.level || 0) || 0, atk: c.atk == null ? -1 : Number(c.atk), def: c.def == null ? -1 : Number(c.def),
-      attr: c.attr || c.attribute || "", race: kind === "monster" ? r : "", desc: c.desc || "", arch: c.arch || c.archetype || "" };
+      attr: c.attr || c.attribute || "", race: kind === "monster" ? r : "", desc: c.desc || "", arch: c.arch || c.archetype || "", subs: t };
   }
   /** Arena engine records (type, attribute and race as bit flags). */
   function fromEngine(c, K) {
@@ -23803,10 +24036,65 @@ const DeckStats = (() => {
     const attr = (K.ATTRIBUTES.find((a) => a[0] === c.attribute) || [0, ""])[1];
     let race = ""; for (let i = 0; i < K.RACES.length; i++) if ((c.race || 0) & (2 ** i)) { race = K.RACES[i]; break; }
     return { id: String(c.code), name: c.name || "", kind, sub, ext, level: (c.level || 0) & 0xff, atk: c.atk == null ? -1 : c.atk, def: c.def == null ? -1 : c.def,
-      attr: attr ? attr[0] + attr.slice(1).toLowerCase() : "", race: kind === "monster" ? race : "", desc: c.desc || "", arch: "" };
+      attr: attr ? attr[0] + attr.slice(1).toLowerCase() : "", race: kind === "monster" ? race : "", desc: c.desc || "", arch: "",
+      subs: [ty & T.TUNER ? "Tuner" : "", ty & T.PENDULUM ? "Pendulum" : "", ty & T.FLIP ? "Flip" : "", ty & T.EFFECT ? "Effect" : ""].join(" ") };
   }
 
-  return { analyze, fromKodex, fromEngine, atLeast, dist, multi, needFor, rolesOf, ROLE_ORDER, ROLE_NAME };
+  // ---------- matchups against the decks topping tournaments now (live/meta.json, rebuilt every day) ----------
+  const HT = {
+    ash: ["Ash Blossom & Joyous Spring"],
+    droll: ["Droll & Lock Bird"],
+    veiler: ["Effect Veiler", "Infinite Impermanence", "Ghost Ogre & Snow Rabbit"],
+    gy: ["Ghost Belle & Haunted Mansion", "D.D. Crow", "Dimension Shifter", "Bystial Magnamhut", "Bystial Saronir", "Bystial Druiswurm", "Called by the Grave", "Crossout Designator"],
+    summons: ['Maxx "C"', "Nibiru, the Primal Being", "Mulcharmy Fuwalos", "Mulcharmy Purulia", "Mulcharmy Meowls"],
+    dbarrier: ["Dimensional Barrier"],
+    breaker: ["Forbidden Droplet", "Evenly Matched", "Dark Ruler No More", "Triple Tactics Talent", "Harpie's Feather Duster", "Lightning Storm", "Kaiju Slumber", "Raigeki", "Super Polymerization"],
+  };
+  /** The few numbers a matchup needs, from an analysis and the Main Deck's card names. */
+  function traits(A, names) {
+    const hand = {};
+    for (const k in HT) hand[k] = names.filter((n) => HT[k].includes(n)).length;
+    const ex = A.exposure || {};
+    const r = (v) => Math.round((v || 0) * 1000) / 1000;
+    return { n: A.N, starter: r(A.first.starter), strong: r(A.first.strong), throughAsh: r(A.first.throughAsh), throughDroll: r(A.first.throughDroll), throughVeiler: r(A.first.throughVeiler),
+      interact: r(A.second.interact), breaker: r(A.second.breaker), gy: r(ex.gy), deck: r(ex.deck), summons: r(ex.summons), monsterFx: r(ex.monsterFx), dbarrier: r(ex.dbarrier), hand };
+  }
+  /**
+   * How a deck fares against one meta deck: 50 is even. Built from the two lists: who opens more often, who
+   * stands up to hand traps better, and how well each side's hand traps hit what the other side relies on.
+   */
+  function matchup(me, opp) {
+    const draw6 = (k, n) => (k > 0 ? atLeast(n || 40, k, 6) : 0), draw5 = (k, n) => (k > 0 ? atLeast(n || 40, k, 5) : 0);
+    const hits = (a, d, dn, an) => {
+      // what a's hand traps do to d (a going second draws 6; going first 5: average)
+      const g = (k) => (draw6(k, an) + draw5(k, an)) / 2;
+      return [
+        ["Ash Blossom", g(a.hand.ash) * d.deck * (1 - d.throughAsh)],
+        ["Droll & Lock Bird", g(a.hand.droll) * (1 - d.throughDroll)],
+        ["Veiler / Impermanence", g(a.hand.veiler) * d.monsterFx * (1 - d.throughVeiler) * 1.4],
+        ["GY hate", g(a.hand.gy) * d.gy * 0.9],
+        ['Maxx "C" / Nibiru', g(a.hand.summons) * d.summons * 0.9],
+        ["Dimensional Barrier", g(a.hand.dbarrier) * d.dbarrier],
+        ["Board breakers", g(a.hand.breaker) * 0.35],
+      ];
+    };
+    const mine = hits(me, opp, opp.n, me.n), theirs = hits(opp, me, me.n, opp.n);
+    const sum = (l) => l.reduce((t, x) => t + x[1], 0);
+    const parts = [
+      ["Opens more often", (me.starter - opp.starter) * 45],
+      ["Two-line hands", (me.strong - opp.strong) * 20],
+      ["Plays through hand traps", ((me.throughAsh + me.throughDroll + me.throughVeiler) - (opp.throughAsh + opp.throughDroll + opp.throughVeiler)) / 3 * 30],
+      ["Your hand traps hit them", sum(mine) * 22],
+      ["Their hand traps hit you", -sum(theirs) * 22],
+      ["Going second", (me.interact - opp.interact) * 8 + (me.breaker - opp.breaker) * 8],
+    ];
+    const score = Math.max(15, Math.min(85, Math.round(50 + parts.reduce((t, p) => t + p[1], 0))));
+    const why = parts.filter((p) => Math.abs(p[1]) >= 1.5).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3).map((p) => ({ t: p[0], v: Math.round(p[1]) }));
+    const best = mine.filter((x) => x[1] > 0.05).sort((a, b) => b[1] - a[1])[0], worst = theirs.filter((x) => x[1] > 0.05).sort((a, b) => b[1] - a[1])[0];
+    return { score, word: score >= 56 ? "Favorable" : score <= 44 ? "Unfavorable" : "Even", why, yourBest: best ? best[0] : "", theirBest: worst ? worst[0] : "" };
+  }
+
+  return { analyze, fromKodex, fromEngine, atLeast, dist, multi, needFor, rolesOf, linesOf, parseFilter, fits, traits, matchup, HT, ROLE_ORDER, ROLE_NAME };
 })();
 </script><script id="kx-v69-late">/* KodeX 10.2 (v69): finishing emote, combo sheet formats, deck statistics, banlists, help search, uploaded banners,
    NRS profile. Created by Castel Noleal, creator of MEIOCG. A project of Meta Insider OCG since 2023. */
@@ -23934,7 +24222,7 @@ function openDeckStats(id) {
     pick = (A.perCard.find(c => c.role === 'starter') || A.perCard[0] || {}).id;
   const m = openModal(
     `<div class="dk-hd"><h3>Deck statistics</h3><button class="ibtn" data-close aria-label="Close">${ic('x')}</button></div>
-<div class="ds"><div class="ds-top"><b>${esc(d.name)}</b><small>${A.N} Main · ${A.extraN} Extra · exact odds, works offline</small></div>
+<div class="ds"><div class="ds-top"><b>${esc(d.name)}</b><small>${A.N} Main · ${A.extraN} Extra · real lines from card text, works offline</small></div>
 <div class="ds-tabs" role="tablist">${[
       ['over', 'Overview'],
       ['hands', 'Opening hands'],
@@ -23963,14 +24251,15 @@ function openDeckStats(id) {
             `<button type="button" class="ds-r ds-hit" data-tip="${esc(r.why)}"><span>${esc(r.label)}</span><i><b style="width:${r.v}%"></b></i><em>${r.v}%</em><small>${esc(r.word)}</small></button>`
         )
         .join('')}</div>
-<p class="note">Each rating is a real chance: 84% consistency means 84 opening hands in 100 hold a starter. Tap one to see how it is worked out.</p>
+<p class="note">Each rating is a real chance from thousands of dealt hands: 80% consistency means 80 opening hands in 100 can really start a line, with what each starter needs (a card to discard, another card to reveal, the Normal Summon). Tap one to see how it is worked out.</p>
 ${seg()}<div class="ds-kp">${[
-        ['Open a starter', g.starter],
-        ['Strong opening', g.strong],
+        ['Opens a line', g.starter],
+        ['Two separate lines', g.strong],
         ['Starter + hand trap', g.fullCombo],
         ['A hand trap or interrupt', g.interact],
         ['A board breaker', g.breaker],
-        ['Brick (no starter, no extender)', g.brick, 1]
+        ['Still opens after Ash Blossom', g.throughAsh],
+        ['Brick (no working line)', g.brick, 1]
       ]
         .map(([l, v, bad]) => `<div class="ds-k${bad ? ' bad' : ''}"><b>${dsPc(v)}</b><small>${l}</small></div>`)
         .join(
@@ -28268,6 +28557,292 @@ function kxReleaseCard() {
   };
 }
 kxReleaseCard();
+</script><style id="kx-v86">/* KodeX 10.5.4: Deck statistics › Starters and Matchups */
+.kx-lns,
+.kx-mus {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kx-ln,
+.kx-mu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+}
+.kx-ln > img,
+.kx-mu > img,
+.kx-ln > i,
+.kx-mu > i {
+  width: 38px;
+  aspect-ratio: 59 / 86;
+  object-fit: cover;
+  border-radius: 4px;
+  flex: none;
+  background: #0006;
+}
+.kx-ln-t,
+.kx-mu-t {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.kx-ln-t b,
+.kx-mu-t b {
+  font-size: 14px;
+  line-height: 1.25;
+}
+.kx-ln-t b em {
+  font-style: normal;
+  color: var(--muted);
+  font-weight: 600;
+}
+.kx-ln-t small,
+.kx-mu-t small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.kx-ln-tags,
+.kx-mu-why {
+  opacity: 0.85;
+}
+.kx-ln-r {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex: none;
+}
+.kx-ln-r small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.kx-cls {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.kx-cls.one {
+  background: #38c9a633;
+  color: #5fe3c2;
+}
+.kx-cls.half {
+  background: #f0b42933;
+  color: #ffd36b;
+}
+.kx-cls.two {
+  background: #e0566b33;
+  color: #ff8a9b;
+}
+.kx-mu-s {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  width: 92px;
+  flex: none;
+}
+.kx-mu-s em {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 13px;
+}
+.kx-mu-s i {
+  display: block;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: #ffffff1a;
+  overflow: hidden;
+}
+.kx-mu-s i b {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #9aa4bd;
+}
+.kx-mu-s small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.kx-mu.good .kx-mu-s em {
+  color: #5fe3c2;
+}
+.kx-mu.good .kx-mu-s i b {
+  background: #38c9a6;
+}
+.kx-mu.bad .kx-mu-s em {
+  color: #ff8a9b;
+}
+.kx-mu.bad .kx-mu-s i b {
+  background: #e0566b;
+}
+.ds-tabs {
+  flex-wrap: wrap;
+}
+</style><script id="kx-v86-late">/* ===================================================================================================================
+   KodeX 10.5.4 · module: lines-and-matchups
+   Blueprint: app/BLUEPRINT.md. KodeX is created by Castel Noleal, creator of MEIOCG (Meta Insider OCG).
+   - Deck statistics › Starters: each starter's real line read from its text: a 1-card starter, a 1.5-card starter
+     (needs any other card, like Solfachord Happiness's discard) or a 2-card starter (needs a certain card, like
+     K9-66a Jokul's other Level 5), what it needs, how often it works when you draw it, and how hands stand up to
+     Ash Blossom, Droll & Lock Bird and Veiler. The numbers come from thousands of dealt hands (duel/deckstats.js).
+   - Deck statistics › Matchups: the deck against the decks topping OCG or TCG tournaments over the last weeks
+     (live/meta.json on kodex.meiocg.org, rebuilt every day from the tournament deck lists; KodeX keeps the last copy
+     for offline use). Nothing to update by hand: the list follows the tournaments by itself.
+   =================================================================================================================== */
+/* Deck statistics deal thousands of hands: the last deck's numbers are kept, so tabs and other screens reuse them */
+{
+  const dso = deckStatsOf,
+    memo = new Map();
+  deckStatsOf = function (d) {
+    const k = copies(d, 'main').map(c => c.id).join(',') + '|' + copies(d, 'extra').map(c => c.id).join(',');
+    if (memo.has(k)) return memo.get(k);
+    const A = dso.apply(this, arguments);
+    if (memo.size > 3) memo.clear();
+    memo.set(k, A);
+    return A;
+  };
+}
+const KX_META_URLS = ['https://kodex.meiocg.org/live/meta.json'];
+let kxMetaMem = null;
+/** The tournament meta: the saved copy at once, refreshed from the site when it is older than 6 hours. */
+async function kxMeta(force) {
+  if (!kxMetaMem) kxMetaMem = S.g('kx_meta', null);
+  const age = kxMetaMem && kxMetaMem._got ? Date.now() - kxMetaMem._got : Infinity;
+  if (!force && age < 6 * 3600e3) return kxMetaMem;
+  for (const u of KX_META_URLS) {
+    try {
+      const ctl = new AbortController(),
+        t = setTimeout(() => ctl.abort(), 8000);
+      const r = await fetch(u + '?t=' + Math.floor(Date.now() / 600e3), { signal: ctl.signal, cache: 'no-store' });
+      clearTimeout(t);
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (!j || !j.formats) continue;
+      j._got = Date.now();
+      kxMetaMem = j;
+      try {
+        S.s('kx_meta', j);
+      } catch (e) {}
+      return j;
+    } catch (e) {}
+  }
+  return kxMetaMem;
+}
+const kxPc = v => (v == null ? '–' : Math.round(v * 100) + '%');
+const kxCardImg = id => {
+  const c = cards.find(x => String(x.id) === String(id));
+  return c ? c.sm || c.img || '' : '';
+};
+function kxStartersHtml(A) {
+  const f = A.first,
+    s = A.second;
+  const chip = (v, l, bad) => `<div class="ds-k${bad ? ' bad' : ''}"><b>${kxPc(v)}</b><small>${l}</small></div>`;
+  const cls = { '1 card': 'one', '1.5 cards': 'half', '2+ cards': 'two' };
+  const rows = (A.lineCards || [])
+    .map(x => {
+      const img = kxCardImg(x.id);
+      const tags = [
+        x.ns ? 'uses the Normal Summon' : '',
+        x.adds ? 'adds from the Deck (Droll)' : x.deck ? 'uses the Deck (Ash)' : 'no Deck needed'
+      ].filter(Boolean);
+      return `<button type="button" class="kx-ln" data-quickview="${esc(x.id)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<i></i>'}<span class="kx-ln-t"><b>${esc(x.name)} <em>×${x.n}</em></b><small>${x.need ? 'Needs ' + esc(x.need) : 'Starts a line by itself'}</small><small class="kx-ln-tags">${tags.map(esc).join(' · ')}</small></span><span class="kx-ln-r"><span class="kx-cls ${cls[x.cls]}">${esc(x.cls)}</span><small>${kxPc(x.live5)} live when drawn</small></span></button>`;
+    })
+    .join('');
+  return `<h6>Opening hands, going first (5 cards)</h6><div class="ds-kp">${chip(f.starter, 'can start a line')}${chip(f.oneCard, 'have a 1-card starter')}${chip(f.oneHalf, 'best is a 1.5-card starter')}${chip(f.twoCard, 'need a 2-card combo')}${chip(f.strong, 'have 2 separate lines')}${chip(f.brick, 'brick', 1)}</div>
+<h6>After one hand trap</h6><div class="ds-kp">${chip(f.throughAsh, 'still start after Ash Blossom')}${chip(f.throughDroll, 'still start after Droll & Lock Bird')}${chip(f.throughVeiler, 'still start after Veiler / Impermanence')}${chip(s.starter, 'start a line going second (6 cards)')}</div>
+<h6>Your starters</h6>${rows ? `<div class="kx-lns">${rows}</div>` : '<p class="note">No card in this deck starts a line from the hand, going by the card text.</p>'}
+<p class="note">A starter counts only when its line works: what it discards, reveals or needs on the field must be in the same hand, or come from a search in that hand, and only one card can use the Normal Summon. Holding any starter: ${kxPc(f.naiveStarter)}; really starting: ${kxPc(f.starter)}.</p>`;
+}
+function kxMatchupsHtml(A, d, fmt, meta) {
+  const list = meta && meta.formats ? meta.formats[fmt] || [] : [];
+  const seg = `<div class="ds-seg" role="radiogroup" aria-label="Format"><button data-mfmt="ocg" class="${fmt === 'ocg' ? 'on' : ''}">OCG</button><button data-mfmt="tcg" class="${fmt === 'tcg' ? 'on' : ''}">TCG</button></div>`;
+  if (!list.length)
+    return `${seg}<div class="st-empty"><b>The tournament list isn't here yet</b><span>${navigator.onLine ? 'It loads from kodex.meiocg.org. Try again in a moment.' : 'Connect to the internet once; KodeX keeps the list for offline use.'}</span></div><button type="button" class="btn" data-mreload>Load the tournament list</button>`;
+  const names = copies(d, 'main').map(c => (resolveDeckCard(c) || c).name || '');
+  const mine = DeckStats.traits(A, names);
+  const myIds = new Set(copies(d, 'main').map(c => Number((resolveDeckCard(c) || c).id)));
+  const rows = list
+    .map(o => {
+      const mirror = o.core && o.core.length && o.core.filter(id => myIds.has(Number(id))).length >= Math.max(3, o.core.length * 0.5);
+      const m = mirror ? { score: 50, word: 'Mirror', why: [], yourBest: '', theirBest: '' } : DeckStats.matchup(mine, o.traits);
+      const img = kxCardImg(o.cover);
+      const tone = m.word === 'Favorable' ? 'good' : m.word === 'Unfavorable' ? 'bad' : 'even';
+      const why = m.why.map(w => `${w.v > 0 ? '+' : '−'} ${esc(w.t)}`).join(' · ');
+      return `<div class="kx-mu ${tone}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<i></i>'}<div class="kx-mu-t"><b>${esc(o.name)}</b><small>${o.share}% of tops · ${o.decks} list${o.decks === 1 ? '' : 's'}${o.wins ? ` · ${o.wins} win${o.wins === 1 ? '' : 's'}` : ''} · best ${esc(o.best || '')}</small>${why ? `<small class="kx-mu-why">${why}</small>` : ''}${m.yourBest || m.theirBest ? `<small class="kx-mu-why">${m.yourBest ? 'Your best answer: ' + esc(m.yourBest) : ''}${m.yourBest && m.theirBest ? ' · ' : ''}${m.theirBest ? 'Watch out for: ' + esc(m.theirBest) : ''}</small>` : ''}</div><div class="kx-mu-s"><em>${m.word}</em><i><b style="width:${m.score}%"></b></i><small>${m.score}/100</small></div></div>`;
+    })
+    .join('');
+  const when = meta.updated ? new Date(meta.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  return `${seg}<p class="note">Against the decks topping ${fmt.toUpperCase()} tournaments over the last ${meta.weeks || 10} weeks${when ? `, updated ${esc(when)}` : ''}. Rated from both deck lists: who opens more, who plays through hand traps, and whose hand traps hit what the other relies on.</p><div class="kx-mus">${rows}</div><p class="note">An estimate from the lists, not match results. Source: ${esc(meta.source || 'tournament deck lists')}; the list updates every day by itself.</p>`;
+}
+{
+  const ods = openDeckStats;
+  openDeckStats = function (id) {
+    ods.apply(this, arguments);
+    const m = document.querySelector('.ds-dlg');
+    const d = deckById(id);
+    if (!m || !d || m.dataset.kx86) return;
+    m.dataset.kx86 = '1';
+    const tabs = m.querySelector('.ds-tabs'),
+      body = m.querySelector('.ds-body');
+    if (!tabs || !body) return;
+    const A = deckStatsOf(d);
+    let fmt = S.g('kx_meta_fmt', 'ocg');
+    tabs.insertAdjacentHTML('beforeend', '<button role="tab" data-dt2="lines">Starters</button><button role="tab" data-dt2="mu">Matchups</button>');
+    const show = async which => {
+      tabs.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.dt2 === which)));
+      if (which === 'lines') body.innerHTML = kxStartersHtml(A);
+      else {
+        body.innerHTML = kxMatchupsHtml(A, d, fmt, kxMetaMem || S.g('kx_meta', null));
+        const meta = await kxMeta();
+        if (body.isConnected && tabs.querySelector('[data-dt2="mu"]').getAttribute('aria-selected') === 'true') body.innerHTML = kxMatchupsHtml(A, d, fmt, meta);
+      }
+    };
+    m.addEventListener(
+      'click',
+      async e => {
+        const t = e.target.closest('[data-dt2],[data-mfmt],[data-mreload]');
+        if (!t) return;
+        e.stopPropagation();
+        if (t.dataset.dt2) show(t.dataset.dt2);
+        else if (t.dataset.mfmt) {
+          fmt = t.dataset.mfmt;
+          S.s('kx_meta_fmt', fmt);
+          show('mu');
+        } else if (t.hasAttribute('data-mreload')) {
+          t.disabled = true;
+          t.textContent = 'Loading…';
+          await kxMeta(true);
+          show('mu');
+        }
+      },
+      true
+    );
+    // the built-in tabs take the selection back when tapped
+    tabs.addEventListener('click', e => {
+      const b = e.target.closest('[data-dt]');
+      if (b) tabs.querySelectorAll('[data-dt2]').forEach(x => x.setAttribute('aria-selected', 'false'));
+    });
+  };
+}
+// fetch the meta list quietly once KodeX is open, so Matchups works offline later
+setTimeout(() => {
+  if (navigator.onLine) kxMeta().catch(() => {});
+}, 6000);
 </script>
 </body>
 </html>

@@ -5,7 +5,7 @@ import { CardDB, ScriptStore } from "./engine/data.js";
 import { DuelHost } from "./engine/host.js";
 import { botAnswer } from "./engine/bot.js";
 import { observe } from "./engine/smart.js";
-import { Book, Recorder, comboHints } from "./engine/learn.js";
+import { Book, Recorder, comboHints, decodeResponse } from "./engine/learn.js";
 import { practice } from "./engine/trainer.js";
 import { readReplay } from "./engine/replayfile.js";
 import { StreamHost, streamUsable } from "./engine/stream.js";
@@ -13,7 +13,7 @@ import { StreamHost, streamUsable } from "./engine/stream.js";
 let core, db, store, host, bots = {}, mems = {}, retries = {}, lastReplay = null, lastNames = null;
 // Synapse AI learning: the play book for this duel's decks, card-text combo links, and a recorder for people's plays.
 let book = new Book(), hints = new Map(), rec = null, training = false;
-const hasRows = (r) => r && (r.seq.length || r.pick.length || r.resp.length);
+const hasRows = (r) => r && (r.seq.length || r.pick.length || r.resp.length || (r.lines || []).length || (r.scripts || []).length);
 const post = (m) => self.postMessage(m);
 
 async function getJSON(url) {
@@ -98,6 +98,37 @@ async function replayScripts(r, progress) {
   await store.preload(codes.filter((c) => db.has(c)), progress);
 }
 
+/**
+ * Synapse AI learns from a replay: the duel is run again quietly from its recorded answers, and both players' turns
+ * (their plays and every choice in them) go into the play book, the same as a duel played here. Once per replay.
+ */
+const learnedReplays = new Set();
+function learnReplay(r) {
+  if (!r || r.streamed || !r.responses || !r.responses.length) return null;
+  let h = 0; for (const b of r.responses.slice(0, 400)) for (let i = 0; i < b.length; i++) h = (h * 31 + b[i]) | 0;
+  const sig = r.responses.length + ":" + h;
+  if (learnedReplays.has(sig)) return null;
+  learnedReplays.add(sig);
+  const lr = new Recorder();
+  let x = null, i = 0, guard = 0, bad = 0;
+  try {
+    x = replayHost(r, (viewer, p) => {
+      if (!p || !p.state) return;
+      if (viewer !== 3) return;                   // a replay shows everything, hands included
+      if (p.events && p.events.some((e) => e.type === 1)) bad++; else bad = 0;
+      lr.observe(0, p); lr.observe(1, p);
+    });
+    x.start();
+    while (x.pending && !x.ended && i < r.responses.length && guard++ < 40000 && bad <= 8) {
+      const pend = x.pending, bytes = r.responses[i++];
+      const ans = decodeResponse(pend.msg, bytes);
+      if (ans && pend.player < 2) lr.answer(pend.player, pend.msg, ans, pend.hint);
+      x.respondRaw(bytes);
+    }
+  } catch { /* what was read so far is still learned */ }
+  try { if (x) x.destroy(); } catch { /* gone */ }
+  return lr.flush();
+}
 const soon = (f) => { const ch = new MessageChannel(); ch.port1.onmessage = () => { ch.port1.close(); f(); }; ch.port2.postMessage(0); };   // next task, without the 4 ms timer floor
 let rp = null;
 function replayStep() {
@@ -194,6 +225,7 @@ self.onmessage = async (ev) => {
       const codes = [...r.rules, ...r.decks.flatMap((d) => [...d.main, ...d.extra])];
       const unknown = [...new Set(codes)].filter((c) => !db.has(c));
       await replayScripts(r, (done, total) => post({ t: "progress", done, total }));
+      if (m.learn !== false) { const rows = learnReplay(r); if (hasRows(rows)) post({ t: "learn", rows, source: "replay" }); }
       rp = { r, i: 0, speed: m.speed || 1, paused: false, timer: 0, turnAt: [], turnSeen: 0, seek: null };
       post({ t: "replayinfo", names: r.names, kind: r.kind, mode: r.streamed ? "recorded" : "rerun", turns: r.turns || 0, answers: r.streamed ? r.answers : r.responses.length, steps: r.responses.length, unknown: r.streamed ? 0 : unknown.length, time: r.time });
       host = replayHost(r, emit);
@@ -206,6 +238,7 @@ self.onmessage = async (ev) => {
       let r;
       try { r = openReplay(new Uint8Array(m.bytes)); } catch (e) { post({ t: "replayscan", id: m.id, error: String(e.message || e) }); return; }
       await replayScripts(r, () => {});
+      { const rows = learnReplay(r); if (hasRows(rows)) post({ t: "learn", rows, source: "replay" }); }
       const steps = [];
       let h = null, i = 0, guard = 0, bad = 0;
       try {

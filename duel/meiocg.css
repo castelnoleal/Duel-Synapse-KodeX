@@ -1352,3 +1352,34 @@ body:not(.view-flat) .zone.pile > .card, body:not(.view-flat) .zone > .stk + .ca
 .card.fd-ban::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; background: linear-gradient(115deg, transparent 35%, #c7d0ff40 50%, transparent 65%) 0 0 / 260% 100% no-repeat; animation: fdSheen 3.2s ease-in-out infinite; }
 @keyframes fdSheen { 0% { background-position: 120% 0; } 60%, 100% { background-position: -40% 0; } }
 @media (prefers-reduced-motion: reduce) { .card.fd-ban::before { animation: none; } }
+/* KodeX 10.5.4: clearer buttons and labels at the table.
+   - The card menu: the card's picture and name on top, an icon for each action, the first action stands out, big
+     touch targets, and it opens with a short scale (transform and opacity only, so it never stutters).
+   - The phase bar says what a tap does: "Battle", "Main 2", "End Turn" in full on the phases you can go to.
+   - The chain button says "Chain" above its setting (All, Less, Off).
+   - Every button answers a press at once (a quick squeeze). */
+.menu { min-width: 220px; padding: 6px; gap: 3px; transform-origin: 50% 100%; animation: kxMenuIn .14s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes kxMenuIn { from { opacity: 0; transform: scale(.92) translateY(6px); } to { opacity: 1; transform: none; } }
+.menu .menu-title { display: flex; align-items: center; gap: 10px; padding: 4px 8px 8px; font-size: 13px; font-weight: 800; color: #e9edff; }
+.menu .menu-title .menu-art { width: 30px; height: 44px; object-fit: cover; border-radius: 3px; flex: none; box-shadow: 0 2px 6px #000a; }
+.menu .menu-title span { min-width: 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+.menu button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; font-size: 14.5px; font-weight: 700; transition: background .12s, transform .1s; }
+.menu button svg, .menu button > i { flex: none; width: 18px; height: 18px; color: #9fb0ff; }
+.menu button.pri { background: linear-gradient(90deg, #3b4bd8, #5b6cff); color: #fff; box-shadow: 0 4px 14px -4px #5b6cffaa; }
+.menu button.pri svg { color: #fff; }
+.menu button.pri:hover, .menu button.pri:focus-visible { background: linear-gradient(90deg, #4757e6, #6a7aff); }
+.menu button.info-b { color: #aab4d8; font-weight: 600; border-top: 1px solid var(--line); border-radius: 0 0 9px 9px; margin-top: 2px; }
+.menu .menu-note { padding: 6px 12px; font-size: 12px; line-height: 1.4; color: #9aa4bd; }
+.menu button:active, .phases button.go:active, .chain-btn:active, .quick-btn:active, .side-fab:active, .emote-fab:active, .sheet .btn:active { transform: scale(.94); }
+@media (prefers-reduced-motion: reduce) { .menu { animation: none; } }
+/* phase bar: full words on the phases you can go to (not in the sideways layout, which already shows them) */
+@media (orientation: portrait), (max-width: 639px) {
+  .phases button.go { font-size: 0; padding: 0 12px; }
+  .phases button.go::before { content: attr(data-long); font-size: 12px; font-weight: 900; letter-spacing: .03em; }
+  .phases button.go[data-k="EP"] { background: linear-gradient(90deg, #b8860b, #f0b429); color: #1a1405; box-shadow: 0 4px 14px -4px #f0b429aa; }
+  .phases button.go[data-k="BP"] { background: linear-gradient(90deg, #a1263c, #e0566b); color: #fff; box-shadow: 0 4px 14px -4px #e0566baa; }
+}
+/* chain button: what it is, then its setting */
+.chain-btn .cb-l { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1; gap: 1px; }
+.chain-btn .cb-l small { font: 700 8px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+.chain-btn .cb-l b { min-width: 0; text-align: left; }

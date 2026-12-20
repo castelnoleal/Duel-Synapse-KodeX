@@ -284,11 +284,12 @@ function deckSummary(d) {
       rows.append(row);
     }
     const keys = el("div", "ds-mk");
-    for (const [l, v] of [["Starter going first", A.first.starter], ["Starter going second", A.second.starter], ["Hand trap going second", A.second.interact], ["Brick going first", A.first.brick]]) {
+    for (const [l, v] of [["Opens a line going first", A.first.starter], ["Still opens after Ash Blossom", A.first.throughAsh], ["Hand trap going second", A.second.interact], ["Brick going first", A.first.brick]]) {
       const k = el("div"); k.append(el("b", null, (v * 100).toFixed(1) + "%"), el("small", null, l)); keys.append(k);
     }
     const roles = el("p", "ds-mroles", A.ROLE_ORDER.filter((r) => A.roles[r]).map((r) => `${A.ROLE_NAME[r]} ${A.roles[r]}`).join(" · "));
     box.append(el("h4", null, "Deck stats"), rows, keys, roles);
+    if (A.lineCards && A.lineCards.length) box.append(el("p", "ds-mroles", "Starters: " + A.lineCards.slice(0, 6).map((x) => `${x.name} (${x.cls})`).join(" · ")));
     if (A.weak.length) box.append(el("p", "ds-mweak", "Weak to: " + A.weak.map((w) => w.t).join("; ")));
   } catch (e) { box.append(el("p", "ds-mroles", "Stats are not available for this deck.")); }
   return box;
@@ -763,6 +764,7 @@ async function watchCombo(raw, { keep = false } = {}) {
   S.mode = "replay"; S.replayTeam = 0; S.team = 0; S.control = "one";
   enterTable();
   const packets = comboPackets(c, S.db, [(S.myProfile && S.myProfile.name) || c.by || myName(), "Combo"]);
+  learnCombo(c);
   $("#replayBar").hidden = false; document.body.classList.add("replaying", "combo-play");
   // a combo where the opponent has cards (their turn, a hand trap, hand-ripping): their hand shows
   document.body.classList.toggle("combo-opp", c.t2 >= 0 || c.lines.some((l) => l.some((n) => n.cards.some((x) => x.o))));
@@ -772,6 +774,30 @@ async function watchCombo(raw, { keep = false } = {}) {
   rbWake();
   await done;
   if (S.replay && S.replay.combo === c && !S.rec) comboCtl({ paused: false });
+}
+/** Synapse AI learns a combo it is shown: each line's plays, in order, as a remembered turn (once per combo). */
+const LEARNED_COMBOS = new Set();
+function learnCombo(c) {
+  try {
+    const sig = JSON.stringify(c.lines).length + ":" + (c.title || "") + ":" + (c.hand || []).join(",");
+    if (LEARNED_COMBOS.has(sig)) return;
+    LEARNED_COMBOS.add(sig);
+    const lines = [], seq = [];
+    // the lines before the opponent's turn are one turn of plays, in order
+    const mine = (c.lines || []).slice(0, c.t2 >= 0 ? c.t2 : undefined);
+    {
+      const toks = [];
+      for (const line of mine) for (const step of line) for (const x of step.cards || []) {
+        if (!x.c || x.o || x.b) continue;
+        const d = S.db.get(x.c); if (!d) continue;
+        const a = x.a === "auto" || !x.a ? (d.type & C.TYPE.MONSTER && !(d.type & (C.TYPE.FUSION | C.TYPE.SYNCHRO | C.TYPE.XYZ | C.TYPE.LINK)) ? "ns" : "act") : x.a;
+        const tok = a === "ns" ? "S" + x.c : a === "ss" ? "P" + x.c : a === "set" ? (d.type & C.TYPE.MONSTER ? "M" : "T") + x.c : a === "act" || a === "eff" || a === "scale" ? "A" + x.c + ".0" : null;
+        if (tok && toks[toks.length - 1] !== tok) { const n = toks.length; seq.push([n > 1 ? toks[n - 2] : "", n ? toks[n - 1] : "", tok, 1]); toks.push(tok); }
+      }
+      if (toks.length >= 3) lines.push([toks.join(">"), 1.5]);
+    }
+    if (lines.length || seq.length) Learning.add({ seq, pick: [], resp: [], lines }, "combo");
+  } catch { /* a combo it can't read is just shown */ }
 }
 function comboShow(i, quiet) {
   const r = S.replay; if (!r || !r.combo) return;
@@ -2472,20 +2498,34 @@ function onCardClick(c, team, location, seq, d) {
   if (pile) openPile(team, pile);
 }
 
+/** A small icon for an action, read from its label (Normal Summon, Set, Activate, Attack…). */
+const MENU_ICON = [
+  [/^card details/i, '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'],
+  [/attack/i, '<path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/>'],
+  [/special summon|pendulum summon|link summon|synchro|xyz|fusion|ritual/i, '<path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1z"/>'],
+  [/normal summon|tribute summon|summon/i, '<path d="M12 19V5M5 12l7-7 7 7"/>'],
+  [/^set|set\b/i, '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6"/>'],
+  [/activate|use|apply/i, '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'],
+  [/position|flip|change/i, '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>'],
+];
+const menuIcon = (label) => { const m = MENU_ICON.find(([rx]) => rx.test(label)); return m ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${m[1]}</svg>` : '<i aria-hidden="true"></i>'; };
 function showMenu(anchor, c, acts) {
   const m = $("#menu");
   m.replaceChildren();
-  if (c && c.code) m.append(el("div", "menu-title", name(c.code)));
-  for (const a of acts) {
-    const b = el("button", null, a.label); b.type = "button"; b.setAttribute("role", "menuitem");
-    b.addEventListener("click", () => { hideMenu(); a.run(); });
-    m.append(b);
+  if (c && c.code) {
+    const t = el("div", "menu-title"); const im = cardImg(c.code, ""); im.classList.add("menu-art"); t.append(im, el("span", null, name(c.code))); m.append(t);
   }
+  acts.forEach((a, i) => {
+    const b = el("button", i === 0 ? "pri" : null); b.type = "button"; b.setAttribute("role", "menuitem");
+    b.innerHTML = menuIcon(a.label); b.append(el("span", null, a.label));
+    b.addEventListener("click", () => { hideMenu(); try { if (navigator.vibrate) navigator.vibrate(8); } catch { /* no vibration */ } a.run(); });
+    m.append(b);
+  });
   const cd = c && c.code && S.db.get(c.code);
   if (cd && cd.type & (C.TYPE.SPELL | C.TYPE.TRAP) && acts.every((x) => /^Set\b/.test(x.label)))
     m.append(el("div", "menu-note", cd.type & C.TYPE.TRAP ? "Traps are Set first and activated on a later turn." : "Can't be activated right now: its conditions aren't met, its once-per-turn was used, or another effect is stopping it."));
   if (c && c.code) {
-    const info = el("button", null, "Card details"); info.type = "button";
+    const info = el("button", "info-b"); info.type = "button"; info.innerHTML = menuIcon("Card details"); info.append(el("span", null, "Card details"));
     info.addEventListener("click", () => { hideMenu(); if (lpRoute()) { const p = $("#lpane"); p.classList.remove("ping"); void p.offsetWidth; p.classList.add("ping"); } else openInfo(); });
     m.append(info);
   }

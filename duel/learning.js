@@ -38,7 +38,12 @@ export const Learning = {
   },
   save() {
     this.book.prune(MAX_LOCAL);
-    if (!store.set(KEY, this.book.toJSON())) { this.book.prune(MAX_LOCAL / 2); store.set(KEY, this.book.toJSON()); }
+    if (!store.set(KEY, this.book.toJSON())) {
+      // storage full: keep the best-practised exact turns and half of the rest
+      const sc = Object.entries(this.book.scripts || {}).sort((a, b) => b[1].n - a[1].n);
+      this.book.scripts = Object.fromEntries(sc.slice(0, 80));
+      this.book.prune(MAX_LOCAL / 2); store.set(KEY, this.book.toJSON());
+    }
     store.set(OUTBOX, this.outbox);
     // Batch uploads: at most every 20 s while playing (the page also sends when a duel ends or the tab is hidden).
     const queued = this.outbox.seq.length + this.outbox.pick.length + this.outbox.resp.length + this.outbox.lines.length;

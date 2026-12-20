@@ -16,7 +16,7 @@ import { MSG, IDLE, BATTLE_ACT, TYPE, PHASE, LOCATION_HAND, LOCATION_MZONE, LOCA
   LOCATION_EXTRA, LOCATION_DECK, POS_FACEUP_ATTACK, POS_FACEUP_DEFENSE, POS_FACEDOWN_DEFENSE, POS_FACEDOWN_ATTACK, POS_FACEUP,
   POS_FACEDOWN, POS_DEFENSE } from "./constants.js";
 import { placesFromMask, findSum } from "./rules.js";
-import { idleToken, chainToken, codeOf, effectIndex } from "./learn.js";
+import { idleToken, chainToken, codeOf, effectIndex, answerFromStep } from "./learn.js";
 
 // Selection hints (HINTMSG_* in CardScripts/constant.lua)
 const H = { RELEASE: 500, DISCARD: 501, DESTROY: 502, REMOVE: 503, TOGRAVE: 504, RTOHAND: 505, ATOHAND: 506, TODECK: 507, SUMMON: 508,
@@ -378,6 +378,16 @@ function chain(msg, ctx) {
   return { index: null };
 }
 
+/** Which effect to choose: the one people picked for this card, else the first. */
+function option(msg, ctx) {
+  const src = ctx.mem.lastSrc || 0;
+  if (ctx.book && src && ctx.book.optRate) {
+    const r = msg.options.map((o, i) => ({ i, n: ctx.book.optRate(src, String(o)) })).sort((a, b) => b.n - a.n)[0];
+    if (r && r.n > 0) return { index: r.i };
+  }
+  return { index: 0 };
+}
+
 // ---------------------------------------------------------------------------
 // Picking cards
 function polarity(hint, sels, me) {
@@ -464,37 +474,71 @@ export function observe(packet, mem) {
   }
 }
 
+/**
+ * Exact combos: on its own turn the AI plays the best remembered whole turn for its hand answer by answer (the plays,
+ * and every choice inside them: what a search takes, what it discards, the option, the zone, the position), as long as
+ * the duel offers the same choices. When a choice isn't there it looks a few answers ahead to pick the turn up again,
+ * and after a few misses it goes back to its own judgement for the rest of the turn.
+ */
+function scriptAnswer(msg, ctx) {
+  if (!ctx.book || !ctx.book.bestScript || !ctx.view || ctx.view.turnPlayer !== msg.player) return null;
+  const mem = ctx.mem, turn = ctx.view.turn;
+  let st = mem.script;
+  if (!st || st.turn !== turn) {
+    const me = ctx.view.state && ctx.view.state.teams ? ctx.view.state.teams[msg.player] : null;
+    const codes = new Set(), hand = new Map();
+    if (me) for (const z of ["hand", "mzone", "szone", "grave", "banished"]) for (const c of me[z] || []) if (c && c.code) codes.add(Number(c.code));
+    if (me) for (const c of me.hand || []) if (c && c.code) hand.set(Number(c.code), (hand.get(Number(c.code)) || 0) + 1);
+    const inHand = (code) => hand.get(Number(code)) || 0;
+    inHand.size = me ? (me.hand || []).filter((c) => c && c.code).length : 0;
+    const best = codes.size ? ctx.book.bestScript((code) => codes.has(Number(code)), inHand) : null;
+    st = mem.script = best ? { turn, s: best.s, key: best.key, i: 0, miss: 0 } : { turn, off: true };
+  }
+  if (st.off || st.i >= st.s.length) return null;
+  for (let j = st.i; j < Math.min(st.s.length, st.i + 6); j++) {
+    const step = st.s[j];
+    if (step.t !== msg.type) continue;
+    const ans = answerFromStep(msg, step);
+    if (ans && ans.skip) { st.i = j + 1; return null; }   // this choice is the AI's own (other cards offered)
+    if (ans) { st.i = j + 1; return ans; }
+    if (j === st.i) break; // the very next answer of the turn can't be given here: don't skip ahead past it
+  }
+  if (++st.miss > 4) st.off = true;
+  return null;
+}
+
 export function smartAnswer(msg, ctx) {
   ctx.mem = ctx.mem || {};
   let r = null;
+  const sr = scriptAnswer(msg, ctx);
   switch (msg.type) {
     case MSG.SELECT_IDLECMD: {
       const m = turnMem(ctx);
-      r = comboIdle(msg, ctx, m) || learnedIdle(msg, ctx, m) || comboStart(msg, ctx, m) || exploreIdle(msg, ctx, m) || idle(msg, ctx);
+      r = sr || comboIdle(msg, ctx, m) || learnedIdle(msg, ctx, m) || comboStart(msg, ctx, m) || exploreIdle(msg, ctx, m) || idle(msg, ctx);
       const tok = r ? idleToken(msg, r) : null;
       if (tok) { m.seq.push(tok); ctx.mem.lastSrc = codeOf(tok); }
       break;
     }
-    case MSG.SELECT_BATTLECMD: r = battle(msg, ctx); break;
+    case MSG.SELECT_BATTLECMD: r = sr || battle(msg, ctx); break;
     case MSG.SELECT_CHAIN: {
-      r = chain(msg, ctx);
+      r = sr || chain(msg, ctx);
       const sel = r && r.index != null ? msg.selects[r.index] : null;
       if (sel) { ctx.mem.lastSrc = sel.code; if (ctx.view && ctx.view.turnPlayer === msg.player) turnMem(ctx).seq.push(chainToken(sel)); }
       break;
     }
     case MSG.SELECT_EFFECTYN:
-      r = { yes: true };
+      r = sr || { yes: true };
       if (msg.code) { ctx.mem.lastSrc = msg.code; if (ctx.view && ctx.view.turnPlayer === msg.player) turnMem(ctx).seq.push("C" + msg.code + "." + effectIndex(msg.code, msg.description)); }
       break;
-    case MSG.SELECT_YESNO: r = { yes: true }; break;
-    case MSG.SELECT_OPTION: r = { index: 0 }; break;
-    case MSG.SELECT_CARD: r = selectCard(msg, ctx); break;
-    case MSG.SELECT_UNSELECT_CARD: r = unselect(msg, ctx); break;
-    case MSG.SELECT_TRIBUTE: r = tribute(msg, ctx); break;
-    case MSG.SELECT_POSITION: r = position(msg, ctx); break;
-    case MSG.SELECT_PLACE: case MSG.SELECT_DISFIELD: r = place(msg, ctx); break;
-    case MSG.SELECT_SUM: r = { indices: findSum(msg) || [] }; break;
-    default: return null;
+    case MSG.SELECT_YESNO: r = sr || { yes: true }; break;
+    case MSG.SELECT_OPTION: r = sr || option(msg, ctx); break;
+    case MSG.SELECT_CARD: r = sr || selectCard(msg, ctx); break;
+    case MSG.SELECT_UNSELECT_CARD: r = sr || unselect(msg, ctx); break;
+    case MSG.SELECT_TRIBUTE: r = sr || tribute(msg, ctx); break;
+    case MSG.SELECT_POSITION: r = sr || position(msg, ctx); break;
+    case MSG.SELECT_PLACE: case MSG.SELECT_DISFIELD: r = sr || place(msg, ctx); break;
+    case MSG.SELECT_SUM: r = sr || { indices: findSum(msg) || [] }; break;
+    default: if (sr) r = sr; else return null;
   }
   return r ? { t: msg.type, ...r } : null;
 }

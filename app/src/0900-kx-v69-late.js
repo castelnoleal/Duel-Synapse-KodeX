@@ -124,7 +124,7 @@ function openDeckStats(id) {
     pick = (A.perCard.find(c => c.role === 'starter') || A.perCard[0] || {}).id;
   const m = openModal(
     `<div class="dk-hd"><h3>Deck statistics</h3><button class="ibtn" data-close aria-label="Close">${ic('x')}</button></div>
-<div class="ds"><div class="ds-top"><b>${esc(d.name)}</b><small>${A.N} Main · ${A.extraN} Extra · exact odds, works offline</small></div>
+<div class="ds"><div class="ds-top"><b>${esc(d.name)}</b><small>${A.N} Main · ${A.extraN} Extra · real lines from card text, works offline</small></div>
 <div class="ds-tabs" role="tablist">${[
       ['over', 'Overview'],
       ['hands', 'Opening hands'],
@@ -153,14 +153,15 @@ function openDeckStats(id) {
             `<button type="button" class="ds-r ds-hit" data-tip="${esc(r.why)}"><span>${esc(r.label)}</span><i><b style="width:${r.v}%"></b></i><em>${r.v}%</em><small>${esc(r.word)}</small></button>`
         )
         .join('')}</div>
-<p class="note">Each rating is a real chance: 84% consistency means 84 opening hands in 100 hold a starter. Tap one to see how it is worked out.</p>
+<p class="note">Each rating is a real chance from thousands of dealt hands: 80% consistency means 80 opening hands in 100 can really start a line, with what each starter needs (a card to discard, another card to reveal, the Normal Summon). Tap one to see how it is worked out.</p>
 ${seg()}<div class="ds-kp">${[
-        ['Open a starter', g.starter],
-        ['Strong opening', g.strong],
+        ['Opens a line', g.starter],
+        ['Two separate lines', g.strong],
         ['Starter + hand trap', g.fullCombo],
         ['A hand trap or interrupt', g.interact],
         ['A board breaker', g.breaker],
-        ['Brick (no starter, no extender)', g.brick, 1]
+        ['Still opens after Ash Blossom', g.throughAsh],
+        ['Brick (no working line)', g.brick, 1]
       ]
         .map(([l, v, bad]) => `<div class="ds-k${bad ? ' bad' : ''}"><b>${dsPc(v)}</b><small>${l}</small></div>`)
         .join(
