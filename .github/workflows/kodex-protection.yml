@@ -25,6 +25,9 @@ jobs:
           node scripts/guardian.mjs check
           node --test tests/guardian.test.mjs
 
+      - name: Translation tests
+        run: node --test tests/translate.test.mjs
+
       - name: Verify no obvious credential leaks
         run: |
           if grep -RInE 'GITHUB_TOKEN[[:space:]]*[:=]|ghp_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+' index.html scripts server --exclude-dir=.git --exclude='*.example'; then

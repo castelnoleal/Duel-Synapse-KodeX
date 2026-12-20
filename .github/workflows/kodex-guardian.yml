@@ -87,10 +87,11 @@ jobs:
             echo "main moved on during the check."; echo '{"found":[]}' > /tmp/live.json
           fi
           echo "bad=$(jq '.found | length' /tmp/live.json)" >> "$GITHUB_OUTPUT"
+          echo "redeploy=$(jq '[.found[] | select(.reportOnly | not)] | length' /tmp/live.json)" >> "$GITHUB_OUTPUT"
 
       - name: Redeploy the Worker
         id: deploy
-        if: (steps.live.outputs.bad != '0' || (steps.files.outputs.server != '0' && steps.save.outputs.sha != '')) && env.DRY != 'true' && env.ON_MAIN == 'true'
+        if: (steps.live.outputs.redeploy != '0' || (steps.files.outputs.server != '0' && steps.save.outputs.sha != '')) && env.DRY != 'true' && env.ON_MAIN == 'true'
         run: |
           # At most once every 2 hours, so a problem a redeploy can't fix doesn't loop.
           last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-worker.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at // "2000-01-01T00:00:00Z"')
