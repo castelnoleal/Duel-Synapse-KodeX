@@ -84,11 +84,15 @@ function kxMatchupsHtml(A, d, fmt, meta) {
   const rows = list
     .map(o => {
       const mirror = o.core && o.core.length && o.core.filter(id => myIds.has(Number(id))).length >= Math.max(3, o.core.length * 0.5);
-      const m = mirror ? { score: 50, word: 'Mirror', why: [], yourBest: '', theirBest: '' } : DeckStats.matchup(mine, o.traits);
+      const m = mirror
+        ? { score: 50, word: 'Mirror', why: [], yourBest: '', theirBest: '' }
+        : o.traits
+          ? DeckStats.matchup(mine, o.traits)
+          : { score: 50, word: 'Not rated yet', why: [], yourBest: '', theirBest: '', newCards: true };
       const img = kxCardImg(o.cover);
       const tone = m.word === 'Favorable' ? 'good' : m.word === 'Unfavorable' ? 'bad' : 'even';
       const why = m.why.map(w => `${w.v > 0 ? '+' : '−'} ${esc(w.t)}`).join(' · ');
-      return `<div class="kx-mu ${tone}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<i></i>'}<div class="kx-mu-t"><b>${esc(o.name)}</b><small>${o.share}% of tops · ${o.decks} list${o.decks === 1 ? '' : 's'}${o.wins ? ` · ${o.wins} win${o.wins === 1 ? '' : 's'}` : ''} · best ${esc(o.best || '')}</small>${why ? `<small class="kx-mu-why">${why}</small>` : ''}${m.yourBest || m.theirBest ? `<small class="kx-mu-why">${m.yourBest ? 'Your best answer: ' + esc(m.yourBest) : ''}${m.yourBest && m.theirBest ? ' · ' : ''}${m.theirBest ? 'Watch out for: ' + esc(m.theirBest) : ''}</small>` : ''}</div><div class="kx-mu-s"><em>${m.word}</em><i><b style="width:${m.score}%"></b></i><small>${m.score}/100</small></div></div>`;
+      return `<div class="kx-mu ${tone}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<i></i>'}<div class="kx-mu-t"><b>${esc(o.name)}</b><small>${o.share}% of tops · ${o.decks} list${o.decks === 1 ? '' : 's'}${o.wins ? ` · ${o.wins} win${o.wins === 1 ? '' : 's'}` : ''} · best ${esc(o.best || '')}</small>${why ? `<small class="kx-mu-why">${why}</small>` : ''}${m.newCards ? '<small class="kx-mu-why">Plays cards newer than KodeX\'s card list; rated once the list has them.</small>' : ''}${m.yourBest || m.theirBest ? `<small class="kx-mu-why">${m.yourBest ? 'Your best answer: ' + esc(m.yourBest) : ''}${m.yourBest && m.theirBest ? ' · ' : ''}${m.theirBest ? 'Watch out for: ' + esc(m.theirBest) : ''}</small>` : ''}</div><div class="kx-mu-s"><em>${m.word}</em><i><b style="width:${m.score}%"></b></i><small>${m.score}/100</small></div></div>`;
     })
     .join('');
   const when = meta.updated ? new Date(meta.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
