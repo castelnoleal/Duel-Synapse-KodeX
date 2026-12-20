@@ -17,6 +17,7 @@ Each repair is a normal commit and opens an issue, so you get an email and can u
 ## What it only reports
 
 * Code, workflows or keys changed on `main` without a pull request. It may be you, so nothing is undone.
+* Translation not working (it translates one new sentence every 6 hours to check).
 * Anything it could not fix.
 
 ## What it can't do

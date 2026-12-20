@@ -68,10 +68,10 @@ export const RULES = {
   "duel/index.html": html(18000, "Duel Synapse"),
   "duel/source.html": html(2000, "Duel Synapse"),
   "sw.js": js(500), "app/sw.js": js(200),
-  "server/worker.js": js(8000), "server/duel-room.js": js(1500), "server/playbook.js": js(1500),
-  "server/players.js": js(1500), "server/lens.js": js(1500), "server/translation-worker.js": js(3000),
+  "server/worker.js": js(6000), "server/duel-room.js": js(1500), "server/playbook.js": js(1500),
+  "server/players.js": js(1500), "server/translate.js": js(3000), "server/lens.js": js(1500), "server/translation-worker.js": js(3000),
   "price-relay/worker.js": js(200),
-  "wrangler.json": obj((j) => j.name === "duel-synapse-kodex" && j.main === "server/worker.js" && size(j.durable_objects) && Array.isArray(j.migrations), "the Worker settings are damaged"),
+  "wrangler.json": obj((j) => j.name === "duel-synapse-kodex" && j.main === "server/worker.js" && size(j.durable_objects) && j.ai?.binding === "AI" && Array.isArray(j.migrations), "the Worker settings are damaged"),
   "CNAME": (buf) => need(buf.toString("utf8").trim() === "kodex.meiocg.org", "the site's address was changed"),
   "meiocglogo.png": (buf) => need(buf.length > 1000 && buf.subarray(1, 4).toString() === "PNG", "not a picture"),
   "duel/engine/ocgcore.wasm": (buf) => { need(buf.length > 100000, "emptied or cut short"); need(WebAssembly.validate(buf), "the rules engine is damaged"); },
@@ -173,7 +173,7 @@ export function repair() {
 
 export async function live(base, { tries = 5, wait = 30000 } = {}) {
   const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
-  const ask = async (p) => { const r = await fetch(base + p, { redirect: "follow", signal: AbortSignal.timeout(30000), headers: { "User-Agent": "KodeX-Guardian" } }); return { status: r.status, type: r.headers.get("content-type") || "", body: Buffer.from(await r.arrayBuffer()) }; };
+  const ask = async (p, init = {}) => { const r = await fetch(base + p, { ...init, redirect: "follow", signal: AbortSignal.timeout(30000), headers: { "User-Agent": "KodeX-Guardian" } }); return { status: r.status, type: r.headers.get("content-type") || "", body: Buffer.from(await r.arrayBuffer()) }; };
   const page = (p, marker) => [p, (r) => need(r.status === 200 && r.type.includes("text/html") && r.body.includes(marker), `answers ${r.status} ${r.type}`)];
   const same = (p, file) => [p, (r) => { need(r.status === 200, `answers ${r.status}`); need(sha(r.body) === sha(fs.readFileSync(file)), "is not the file in GitHub"); }];
   const tests = [
@@ -187,12 +187,15 @@ export async function live(base, { tries = 5, wait = 30000 } = {}) {
     ["/api/duel/room/GUARD1?role=host&name=Guardian", (r) => need(r.status === 426, `answers ${r.status} (expected 426)`)],
     ["/img/89631139.jpg", (r) => need(r.status === 200 && r.type.startsWith("image/"), `answers ${r.status} ${r.type}`)],
   ];
+  // A real translation, with a new text every 6 hours so a cached one can't hide a fault. A redeploy doesn't fix this: it is only reported.
+  const n = Math.floor(Date.now() / 21600000), say = { method: "POST", body: JSON.stringify({ q: `自分はデッキから${n}枚のカードを手札に加えます。`, source: "ja", target: "en" }) };
+  tests.push(["/translate", (r) => { need(r.status === 200, `translation answers ${r.status}`); const t = parse(r.body).translatedText; need(/[a-z]{3}/i.test(t) && !/[\u3040-\u30FF]/.test(t), "translation does not give English"); }, say]);
   let bad = [];
   for (let i = 0, todo = tests; i < tries; i++) {
     if (i) await new Promise((r) => setTimeout(r, wait));
     bad = [];
     const again = [];
-    for (const t of todo) { try { t[1](await ask(t[0])); } catch (e) { bad.push({ file: base + t[0], problem: e.message.slice(0, 200) }); again.push(t); } }
+    for (const t of todo) { try { t[1](await ask(t[0], t[2])); } catch (e) { bad.push({ file: base + t[0], problem: e.message.slice(0, 200), ...(t[2] && { reportOnly: true }) }); again.push(t); } }
     if (!bad.length) break;
     todo = again;
   }

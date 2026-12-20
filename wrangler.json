@@ -41,6 +41,9 @@
       "zone_name": "meiocg.org"
     }
   ],
+  "ai": {
+    "binding": "AI"
+  },
   "durable_objects": {
     "bindings": [
       {
