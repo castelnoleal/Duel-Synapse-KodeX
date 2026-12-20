@@ -1,6 +1,7 @@
 import { DuelRoom, handleDuelRoom } from "./duel-room.js";
 import { PlayBook, handlePlayBook } from "./playbook.js";
 import { handleLens } from "./lens.js";
+import { handleTranslate } from "./translate.js";
 import { PlayerBoard, handlePlayers } from "./players.js";
 export { DuelRoom, PlayBook, PlayerBoard };
 
@@ -55,96 +56,6 @@ async function githubFile(path, env, cacheSeconds = 300) {
   return copy;
 }
 
-
-
-function translationCacheKey(text, source, target) {
-  return new Request(`https://kodex-translation-cache.invalid/${encodeURIComponent(source)}/${encodeURIComponent(target)}/${encodeURIComponent(text)}`);
-}
-
-async function translateChunk(text, source, target, ctx) {
-  const cache = await caches.open("kodex-translation-v1");
-  const key = translationCacheKey(text, source, target);
-  const hit = await cache.match(key);
-  if (hit) return await hit.text();
-  const headers = {
-    "User-Agent": "MEIOCG-KodeX-Translation/1.0",
-    "Accept": "application/json,text/plain,*/*",
-  };
-  let translated = "";
-  let lastError = null;
-
-  const endpoints = [
-    ["https://translate.googleapis.com/translate_a/single", "gtx"],
-    ["https://translate.google.com/translate_a/single", "gtx"],
-  ];
-
-  for (const [base, client] of endpoints) {
-    try {
-      const endpoint = new URL(base);
-      endpoint.searchParams.set("client", client);
-      endpoint.searchParams.set("sl", source || "auto");
-      endpoint.searchParams.set("tl", target || "en");
-      endpoint.searchParams.set("dt", "t");
-      endpoint.searchParams.set("ie", "UTF-8");
-      endpoint.searchParams.set("oe", "UTF-8");
-      endpoint.searchParams.set("q", text);
-      const response = await fetch(endpoint.toString(), { headers });
-      if (!response.ok) {
-        lastError = new Error(`Translation upstream returned ${response.status}`);
-        continue;
-      }
-      const data = await response.json();
-      translated = Array.isArray(data?.[0]) ? data[0].map(x => x?.[0] || "").join("") : "";
-      if (translated.trim()) break;
-      lastError = new Error("Translation upstream returned no text");
-    } catch (error) {
-      lastError = error;
-    }
-  }
-
-  if (!translated.trim()) {
-    try {
-      const endpoint = new URL("https://clients5.google.com/translate_a/t");
-      endpoint.searchParams.set("client", "dict-chrome-ex");
-      endpoint.searchParams.set("sl", source || "auto");
-      endpoint.searchParams.set("tl", target || "en");
-      endpoint.searchParams.set("dt", "t");
-      endpoint.searchParams.set("ie", "UTF-8");
-      endpoint.searchParams.set("oe", "UTF-8");
-      endpoint.searchParams.set("q", text);
-      const response = await fetch(endpoint.toString(), { headers });
-      if (!response.ok) throw new Error(`Translation fallback returned ${response.status}`);
-      const data = await response.json();
-      translated = Array.isArray(data?.sentences)
-        ? data.sentences.map(x => x?.trans || "").join("")
-        : "";
-      if (!translated.trim()) throw new Error("Translation fallback returned no text");
-    } catch (error) {
-      lastError = error;
-    }
-  }
-
-  if (!translated.trim()) throw (lastError || new Error("Translation upstream returned no text"));
-  const cached = new Response(translated, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=604800" } });
-  ctx.waitUntil(cache.put(key, cached.clone()));
-  return translated;
-}
-
-async function translateText(text, source, target, ctx) {
-  const chunks=[];
-  let remaining=String(text||"").trim();
-  while(remaining.length>0){
-    if(remaining.length<=3500){chunks.push(remaining);break;}
-    let cut=remaining.lastIndexOf("\n",3500);
-    if(cut<1200)cut=remaining.lastIndexOf(" ",3500);
-    if(cut<1200)cut=3500;
-    chunks.push(remaining.slice(0,cut));
-    remaining=remaining.slice(cut).trimStart();
-  }
-  const translated=[];
-  for(const chunk of chunks) translated.push(await translateChunk(chunk,source,target,ctx));
-  return translated.join("\n");
-}
 function withHeaders(response, headers = {}) {
   const result = new Response(response.body, response);
   Object.entries({...headers, ...corsHeaders()}).forEach(([key, value]) => result.headers.set(key, value));
@@ -203,24 +114,7 @@ export default {
     if (duel) return duel;
     if (url.pathname === "/api/lens") return handleLens(request, env, ctx);
     if (url.pathname === "/api/players" || url.pathname.startsWith("/api/players/")) return handlePlayers(request, env);
-    if (url.pathname === "/translate") {
-      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
-      try {
-        const body = await request.json();
-        const q = String(body?.q || "").trim();
-        const source = String(body?.source || "auto").trim().toLowerCase();
-        const target = String(body?.target || "en").trim().toLowerCase();
-        if (!q) return json({ error: "Missing q" }, 400);
-        if (q.length > 15000) return json({ error: "Text too long" }, 413);
-        if (target !== "en") return json({ error: "Only English translation is supported" }, 400);
-        if (!/^(auto|[a-z]{2,8})$/.test(source)) return json({ error: "Invalid source language" }, 400);
-        const translatedText = await translateText(q, source, target, ctx);
-        return json({ translatedText, source, target });
-      } catch (error) {
-        console.error(error);
-        return json({ error: "Translation service unavailable" }, 503);
-      }
-    }
+    if (url.pathname === "/translate") return handleTranslate(request, env, ctx, json);
     if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
 
     try {
