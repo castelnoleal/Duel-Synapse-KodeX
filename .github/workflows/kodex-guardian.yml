@@ -1,0 +1,162 @@
+name: KodeX Guardian
+
+# Auto-repair: puts damaged KodeX files back from Git history, redeploys the Worker when the live site is broken, and
+# opens an issue about anything that needs a person. Guide: GUARDIAN.md
+# To pause it: set the repository variable KODEX_GUARDIAN to off.
+on:
+  push:
+    branches: ["main", "kodex-guardian"]
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only report, change nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: kodex-guardian
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    if: vars.KODEX_GUARDIAN != 'off'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      ON_MAIN: ${{ github.ref == 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1000
+          filter: blob:none
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Find and repair damaged files
+        id: files
+        run: |
+          node scripts/guardian.mjs repair --report /tmp/files.json && ok=1 || ok=0
+          [ -s /tmp/files.json ] || { echo "::error::The Guardian itself could not run."; exit 1; }
+          n=$(jq '.restored | length' /tmp/files.json)
+          echo "restored=$n" >> "$GITHUB_OUTPUT"
+          echo "failed=$(jq '.failed | length' /tmp/files.json)" >> "$GITHUB_OUTPUT"
+          echo "server=$(jq '[.restored[].file | select(startswith("server/") or . == "wrangler.json")] | length' /tmp/files.json)" >> "$GITHUB_OUTPUT"
+          # More than 6 repairs in a day means something keeps breaking the files: stop and ask for a person.
+          echo "recent=$(git log --since='24 hours ago' --grep='^KodeX Guardian: restored' --format=%h | wc -l)" >> "$GITHUB_OUTPUT"
+
+      - name: Save the repair
+        id: save
+        if: steps.files.outputs.restored != '0' && steps.files.outputs.recent < 6 && env.DRY != 'true' && env.ON_MAIN == 'true'
+        run: |
+          git config user.name "KodeX Guardian"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          { echo "KodeX Guardian: restored ${{ steps.files.outputs.restored }} damaged file(s)"; echo
+            jq -r '.restored[:50][] | "- \(.file) from \(.from[:8]): \(.problem)"' /tmp/files.json; } > /tmp/msg
+          git commit -q -F /tmp/msg
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:main; then echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"; break; fi
+            [ "$i" = 5 ] && exit 1
+            sleep $((i * 5)); git pull --rebase origin main
+          done
+
+      - name: Check the live site
+        id: live
+        # Files repaired or pushed a moment ago take some minutes to reach the site: it is checked up to 12 times.
+        run: |
+          node -e '
+            import("./scripts/guardian.mjs").then(async (g) => {
+              const found = await g.live("https://kodex.meiocg.org", { tries: 12, wait: 45000 });
+              require("fs").writeFileSync("/tmp/live.json", JSON.stringify({ found }));
+              for (const b of found) console.log(`PROBLEM ${b.file}: ${b.problem}`);
+              if (!found.length) console.log("The live site is healthy.");
+            });'
+          # A newer update landed meanwhile: the site is right to differ from this checkout. The next run checks it.
+          if [ "$ON_MAIN" = true ] && [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$(git rev-parse HEAD)" ] && [ "$DRY" != true ]; then
+            echo "main moved on during the check."; echo '{"found":[]}' > /tmp/live.json
+          fi
+          echo "bad=$(jq '.found | length' /tmp/live.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Redeploy the Worker
+        id: deploy
+        if: (steps.live.outputs.bad != '0' || (steps.files.outputs.server != '0' && steps.save.outputs.sha != '')) && env.DRY != 'true' && env.ON_MAIN == 'true'
+        run: |
+          # At most once every 2 hours, so a problem a redeploy can't fix doesn't loop.
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-worker.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at // "2000-01-01T00:00:00Z"')
+          if [ $(( $(date +%s) - $(date -d "$last" +%s) )) -lt 7200 ] && [ "${{ steps.files.outputs.server }}" = 0 ]; then echo "Deployed under 2 hours ago: not again yet."; exit 0; fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-worker.yml/dispatches" -f ref=main
+          echo "done=1" >> "$GITHUB_OUTPUT"
+
+      - name: Look for changes nobody reviewed
+        if: env.ON_MAIN == 'true'
+        # Changes to code, workflows or keys pushed straight to main, without a pull request. Never undone: only reported.
+        run: |
+          : > /tmp/direct.txt
+          git log --first-parent --since='3 hours ago' --format=%H origin/main > /tmp/shas
+          while read -r sha; do
+            files=$(git diff-tree --no-commit-id --name-only -r -m --first-parent "$sha" | grep -vE '^(data|indexes|scan|live|duel/data|meiocg-site/data)/|^duel/sw\.js$' | head -8 | tr '\n' ' ' || true)
+            [ -z "$files" ] && continue
+            git log -1 --format=%s "$sha" | grep -q '^KodeX Guardian: restored' && [ "$(git log -1 --format=%an "$sha")" = "KodeX Guardian" ] && continue
+            prs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/pulls" --jq '[.[] | select(.merged_at != null)] | length')
+            [ "$prs" = 0 ] && echo "$sha $files" >> /tmp/direct.txt
+          done < /tmp/shas
+          cat /tmp/direct.txt
+
+      - name: Report
+        if: always() && steps.files.outcome == 'success'
+        env:
+          SAVED: ${{ steps.save.outputs.sha }}
+          DEPLOYED: ${{ steps.deploy.outputs.done }}
+          RECENT: ${{ steps.files.outputs.recent }}
+          LIVE_BAD: ${{ steps.live.outputs.bad }}
+        run: |
+          [ -s /tmp/live.json ] || echo '{"found":[]}' > /tmp/live.json
+          touch /tmp/direct.txt
+          if [ "$DRY" = true ] || [ "$ON_MAIN" != true ]; then
+            { echo "## Dry run: nothing was changed"; jq -r '.found[] | "- `\(.file)`: \(.problem)"' /tmp/files.json /tmp/live.json; } | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          api="repos/$GITHUB_REPOSITORY/issues"
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          titles() { gh api --paginate "$api?state=${1:-open}&creator=github-actions%5Bbot%5D&per_page=100" --jq '.[] | "\(.number)\t\(.title)"'; }
+          find_issue() { titles "$2" | awk -F'\t' -v t="$1" '$2 == t { print $1; exit }'; }
+          open_issue() { # title, body file, state to look in: one issue per title
+            [ -n "$(find_issue "$1" "${3:-open}")" ] || gh api "$api" -f title="$1" -F body=@"$2" --jq .html_url; }
+
+          if [ -n "$SAVED" ]; then
+            { echo "@$GITHUB_REPOSITORY_OWNER KodeX files were damaged. The Guardian put back their last healthy version in $SAVED."; echo
+              jq -r '.restored[:50][] | "- `\(.file)`: \(.problem) (restored from \(.from[:8]))"' /tmp/files.json; echo
+              echo "**Was this you?** If an update went wrong, fix it and push again. If not, follow *If someone broke in* in GUARDIAN.md."; echo; echo "Details: $run"; } > /tmp/b.md
+            open_issue "KodeX Guardian: repaired files (${SAVED:0:8})" /tmp/b.md
+          fi
+
+          t="KodeX Guardian: a problem needs you"
+          if [ "$(jq '.failed | length' /tmp/files.json)" != 0 ] || [ "${LIVE_BAD:-0}" != 0 ] || { [ "$(jq '.restored | length' /tmp/files.json)" != 0 ] && [ -z "$SAVED" ]; }; then
+            { echo "@$GITHUB_REPOSITORY_OWNER The Guardian found problems it has not been able to fix."; echo
+              jq -r '(.failed[:50][] | "- `\(.file)`: \(.problem)")' /tmp/files.json; jq -r '.found[] | "- \(.file): \(.problem)"' /tmp/live.json
+              [ "$RECENT" -ge 6 ] && echo "- Repairs are paused: files were damaged $RECENT times in 24 hours."
+              [ -n "$DEPLOYED" ] && echo "- The Worker is being redeployed now. This issue closes by itself if that works."
+              echo; echo "What to do: GUARDIAN.md. Details: $run"; } > /tmp/b.md
+            open_issue "$t" /tmp/b.md; bad=1
+          else
+            n=$(find_issue "$t")
+            if [ -n "$n" ]; then gh api "$api/$n/comments" -f body="Everything is healthy again. $run" --jq .id; gh api -X PATCH "$api/$n" -f state=closed --jq .state; fi
+          fi
+
+          while read -r sha files; do
+            [ -z "$sha" ] && continue
+            { echo "@$GITHUB_REPOSITORY_OWNER $sha changed these files on main without a pull request:"; echo; echo "$files" | tr ' ' '\n' | sed '/^$/d; s/.*/- `&`/'; echo
+              echo "**Was this you?** Then close this issue. If not, follow *If someone broke in* in GUARDIAN.md. Nothing was undone."; } > /tmp/b.md
+            open_issue "KodeX Guardian: direct change to main (${sha:0:8})" /tmp/b.md all
+          done < /tmp/direct.txt
+          [ -z "$bad" ] || exit 1

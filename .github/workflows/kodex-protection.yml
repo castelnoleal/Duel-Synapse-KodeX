@@ -15,10 +15,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Validate KodeX
         run: node scripts/validate-kodex.mjs
+
+      - name: Guardian health check and drills
+        run: |
+          node scripts/guardian.mjs check
+          node --test tests/guardian.test.mjs
 
       - name: Verify no obvious credential leaks
         run: |
