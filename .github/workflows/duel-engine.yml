@@ -13,14 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
       - name: Read pinned CardScripts commit
         id: pin
         run: echo "sha=$(node -e "console.log(require('./duel/data/scripts.json').commit)")" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           repository: ProjectIgnis/CardScripts
           ref: ${{ steps.pin.outputs.sha }}

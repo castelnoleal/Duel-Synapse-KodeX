@@ -22,7 +22,7 @@ jobs:
     env:
       BASE: https://kodex.meiocg.org
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Wait for this commit's Arena to be live
         run: |
@@ -59,7 +59,7 @@ jobs:
           echo "room endpoint -> $code"
           [ "$code" = "426" ] || { echo "::error::Room endpoint returned $code (expected 426)."; exit 1; }
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
 
@@ -88,7 +88,7 @@ jobs:
 
       - name: Upload screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: arena-screenshots
           path: "*.png"

@@ -20,7 +20,7 @@ jobs:
       KODEX_BASE_URL: https://kodex.meiocg.org
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Wait for Cloudflare deployment
         id: reachability
@@ -49,7 +49,7 @@ jobs:
 
       - name: Upload Playwright report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: kodex-production-playwright-report
           path: |

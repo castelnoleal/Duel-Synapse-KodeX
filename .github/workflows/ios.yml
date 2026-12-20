@@ -22,7 +22,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Which build
         id: v
@@ -82,7 +82,7 @@ jobs:
           xcrun simctl spawn "$DEV" log show --last 3m --predicate 'process == "KodeX" OR process == "com.apple.WebKit.WebContent"' --style compact | grep -iE "error|exception|crash" | tail -n 60 > shots/log.txt || true
           ls -la shots
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: KodeX-iOS-v${{ steps.v.outputs.v }}
           path: |
