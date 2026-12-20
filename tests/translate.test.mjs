@@ -1,7 +1,7 @@
 // The Worker's /translate with stand-ins for Cloudflare's AI, its cache and the outside services.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { handleTranslate, split, detect, usable } from "../server/translate.js";
+import { handleTranslate, split, detect, usable, official } from "../server/translate.js";
 
 const JA = "自分はデッキからカードを１枚手札に加えます。";
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s });
@@ -51,4 +51,14 @@ test("long texts are cut between sentences and nothing is lost", () => {
   assert.equal(parts.join(""), t);
   assert.deepEqual([detect(JA, "auto"), detect("한국어", "auto"), detect("中文", "zh-cn")], ["ja", "ko", "zh"]);
   assert.equal(usable("You can activate 「Japanese名」.", JA), "You can activate 「Japanese名」.");
+});
+test("official names are used, unknown ones stay Japanese", async () => {
+  assert.equal(official("「強欲で謙虚な壺」と「デストーイ」").text, "「Pot of Duality」と「Frightfur」");
+  let sent;
+  const env = ai((m, i) => { sent = i.messages[1].content; return chat("You can activate <<N1>>, then <<N2>> and <<N1>> with <<12950>>."); });
+  const r = await ask({ q: "「謎の新カードあ」の後に「謎の新カードい」と「謎の新カードあ」と<<12950>>を発動できます。" }, env);
+  assert.ok(sent.startsWith("<<N1>>の後に<<N2>>と<<N1>>と<<12950>>"));
+  assert.equal(r.translatedText, "You can activate 「謎の新カードあ」, then 「謎の新カードい」 and 「謎の新カードあ」 with <<12950>>.");
+  store.clear();
+  assert.equal((await ask({ q: "「謎の新カードあ」を発動できます。" }, ai((m) => (m.includes("gemma") ? chat("You can activate Pot of Greed.") : { translated_text: "You can activate it." })))).status, 503);
 });
