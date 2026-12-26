@@ -581,7 +581,8 @@ function deckPayload(d) {
     }
     return [...m.values()];
   };
-  return { n: d.name, m: ent('main'), e: ent('extra'), s: ent('side') };
+  // b: the banlist the deck is built for (the Arena checks it against that list by default)
+  return { n: d.name, m: ent('main'), e: ent('extra'), s: ent('side'), b: kxDeckBan(d) };
 }
 const inApp = () => isWV() || !!(window.KodexBridge || window.AndroidBridge);
 function openOut(u) {

@@ -5,7 +5,7 @@ import { SITE, BUNDLED } from "./site.js";
 import { CardDB, attributeName, raceName } from "./engine/data.js";
 import * as C from "./engine/constants.js";
 import { isDeclarable, placesFromMask, sumValid } from "./engine/rules.js";
-import { parseAny, resolveDeck, deckProblems, decodeKodex, encodeKodex, toYdk } from "./deck.js";
+import { parseAny, resolveDeck, deckProblems, decodeKodex, encodeKodex, toYdk, BAN_NAMES } from "./deck.js";
 import { Room, newRoomCode } from "./net.js";
 import { Learning } from "./learning.js";
 import * as Sound from "./audio.js";
@@ -130,6 +130,10 @@ async function boot() {
   $("#aiShare").addEventListener("change", (e) => { Learning.share = e.target.checked; if (e.target.checked) Learning.flush(); });
   const opts = load("duel:opts", null);
   if (opts) { $("#optRule").value = opts.rule; $("#optLP").value = opts.lp; $("#optHand").value = opts.start; $("#optDraw").value = opts.draw; }
+  $("#optBan").value = BAN_NAMES[load("duel:ban", "deck")] || load("duel:ban", "deck") === "deck" ? load("duel:ban", "deck") : "deck";
+  $("#optBan").addEventListener("change", () => { save("duel:ban", $("#optBan").value); renderDeck(); if (S.mode === "host") { sendLobby(); showGuest(); } });
+  // the three lists, by card code (rebuilt with KodeX's card index)
+  fetch("data/banlists.json").then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.ocg) { S.banlists = j; try { renderDeck(); } catch (e) { /* no deck yet */ } } }).catch(() => {});
   for (const id of ["#optRule", "#optLP", "#optHand", "#optDraw"]) $(id).addEventListener("change", () => { save("duel:opts", options()); rulesSummary(); });
   rulesSummary();
   // chain prompts: always ask, only when it matters (a card or effect that needs a decision, not every open window), or never
@@ -201,12 +205,23 @@ function startWorker() {
   return S.workerReady;
 }
 
+/**
+ * The banlist duels are checked against: the one chosen in Duel settings, the deck's own list (the one it was built
+ * for in KodeX; OCG otherwise), or No limits. A guest follows the host's room. Decks are never changed by it: what
+ * breaks the list is only told, before the duel.
+ */
+function banKey() {
+  if (S.mode === "guest" && S.roomBan) return S.roomBan;
+  const v = $("#optBan") ? $("#optBan").value : "deck";
+  return v === "deck" ? (S.deck && S.deck.ban) || "ocg" : v;
+}
+const banFor = (key) => ({ key, map: key === "none" ? null : (S.banlists && S.banlists[key]) || null });
 function options() {
-  return { rule: Number($("#optRule").value), lp: Math.max(100, Number($("#optLP").value) || 8000),
+  return { rule: Number($("#optRule").value), lp: Math.max(100, Number($("#optLP").value) || 8000), ban: banKey(),
     // practising a combo: the opening hand is exactly the combo's hand (a 2-card combo starts with 2 cards)
     start: S.practiceHand && S.testHand.size === S.practiceHand ? S.practiceHand : Math.max(0, Number($("#optHand").value) || 0), draw: Math.max(0, Number($("#optDraw").value) || 0) };
 }
-function rulesSummary() { const o = options(); $("#rulesSummary").textContent = `MR${o.rule} · ${o.lp} LP`; }
+function rulesSummary() { const o = options(); $("#rulesSummary").textContent = `MR${o.rule} · ${o.lp} LP · ${BAN_NAMES[o.ban] || "OCG"}`; }
 
 // ---------------------------------------------------------------------------
 // Decks
@@ -216,7 +231,7 @@ function useDeck(raw, remember) {
   S.deck = d;
   if (remember) {
     const i = S.decks.findIndex((x) => x.name === d.name);
-    const entry = { name: d.name, main: d.main, extra: d.extra, side: d.side };
+    const entry = { name: d.name, main: d.main, extra: d.extra, side: d.side, ban: d.ban };
     if (i >= 0) S.decks[i] = entry; else S.decks.unshift(entry);
     S.decks = S.decks.slice(0, 30);
     save("duel:decks", S.decks);
@@ -308,10 +323,13 @@ function renderDeck() {
   }
   head.append(stats);
   b.append(head);
-  const probs = deckProblems(d, S.db);
+  const bk = banKey();
+  const probs = deckProblems(d, S.db, banFor(bk));
   if (d.missing && d.missing.length) probs.unshift(`Not found in the engine's card list (left out): ${d.missing.slice(0, 6).join(", ")}${d.missing.length > 6 ? "…" : ""}`);
+  const bl = el("p", "ban-line"); bl.append(el("span", null, "Banlist: "), el("b", null, BAN_NAMES[bk] || "OCG"), el("small", null, S.mode === "guest" && S.roomBan ? " (the host's room)" : bk === "none" ? " · play any card" : $("#optBan").value === "deck" ? " · the deck's own list" : "")); b.append(bl);
+  rulesSummary();
   if (probs.length) {
-    const w = el("div", "warn", "Not tournament-legal — fine for playtesting.");
+    const w = el("div", "warn", bk === "none" ? "Not tournament-legal — fine for playtesting." : `Not legal in the ${BAN_NAMES[bk]} list — you can still duel with it; nothing is taken out.`);
     const ul = el("ul"); probs.slice(0, 6).forEach((p) => ul.append(el("li", null, p))); w.append(ul); b.append(w);
   }
   // the deck's numbers first; the card list stays folded until asked for
@@ -1223,7 +1241,10 @@ function showGuest() {
   $("#hostWaiting").hidden = !!g;
   $("#guestInfo").hidden = !g;
   $("#hostStart").disabled = !g;
-  if (g) $("#guestInfo").textContent = `${g.name} is ready with a ${g.deck.main.length}-card deck (Extra ${g.deck.extra.length}).`;
+  if (g) {
+    const bad = deckProblems(g.deck, S.db, banFor(banKey())).length;
+    $("#guestInfo").textContent = `${g.name} is ready with a ${g.deck.main.length}-card deck (Extra ${g.deck.extra.length}).` + (banKey() === "none" ? " Banlist: No limits." : bad ? ` Not legal in the ${BAN_NAMES[banKey()]} list (${bad} problem${bad === 1 ? "" : "s"}).` : ` ${BAN_NAMES[banKey()]} legal.`);
+  }
 }
 function sendLobby() { if (S.room) S.room.send({ to: "others", m: { t: "lobby", host: myName(), options: options() } }); }
 async function hostStartDuel(loserFirst) {
@@ -1346,7 +1367,11 @@ function onGuestMessage(m) {
   else if (msg.t === "chat") addChat(m.name, msg.text, true, sideOfRole(m.from));
   else if (msg.t === "emote") { const role = msg.of && m.from === "host" ? msg.of : m.from; showEmote(sideOfRole(role), msg.id, role); }
   else if (msg.t === "replay" && typeof msg.b64 === "string" && msg.b64.length < 400000) rpKeep(Uint8Array.from(atob(msg.b64), (c) => c.charCodeAt(0)), S.packet ? S.packet.names : null, "saved"), saveFile(msg.name || "duel.yrp", "data:application/octet-stream;base64," + msg.b64);
-  else if (msg.t === "lobby" && S.mode === "guest") $("#joinStatus").textContent = `Joined ${msg.host}'s room. Waiting for them to start…`;
+  else if (msg.t === "lobby" && S.mode === "guest") {
+    const nb = msg.options && BAN_NAMES[msg.options.ban] ? msg.options.ban : null;
+    if (nb !== S.roomBan) { S.roomBan = nb; try { renderDeck(); } catch (e) { /* no deck */ } }
+    $("#joinStatus").textContent = `Joined ${msg.host}'s room${nb ? ` (banlist: ${BAN_NAMES[nb]})` : ""}. Waiting for them to start…`;
+  }
 }
 function netStatus(s, err) {
   const n = $("#netStatus");
@@ -4044,11 +4069,11 @@ window.addEventListener("message", (e) => {
     for (const x of d.decks.slice(0, 200)) {
       if (!x || typeof x.name !== "string" || !Array.isArray(x.main)) continue;
       const both = [...x.main, ...(x.extra || [])].map(Number).filter((n) => n > 0), isX = (n) => S.db && S.db.isExtra(n);
-      const clean = { name: x.name.slice(0, 60), main: both.filter((n) => !isX(n)).slice(0, 60), extra: both.filter(isX).slice(0, 15), side: (x.side || []).map(Number).filter((n) => n > 0).slice(0, 15), kodex: true };;
+      const clean = { name: x.name.slice(0, 60), main: both.filter((n) => !isX(n)).slice(0, 60), extra: both.filter(isX).slice(0, 15), side: (x.side || []).map(Number).filter((n) => n > 0).slice(0, 15), kodex: true, ban: BAN_NAMES[x.ban] ? x.ban : undefined };
       if (!clean.main.length) continue;
       const i = S.decks.findIndex((y) => y.name === clean.name);
       if (i < 0) { S.decks.push(clean); changed = true; }
-      else if (JSON.stringify(S.decks[i].main) !== JSON.stringify(clean.main) || JSON.stringify(S.decks[i].extra) !== JSON.stringify(clean.extra)) { S.decks[i] = clean; changed = true; }
+      else if (JSON.stringify(S.decks[i].main) !== JSON.stringify(clean.main) || JSON.stringify(S.decks[i].extra) !== JSON.stringify(clean.extra) || S.decks[i].ban !== clean.ban) { S.decks[i] = clean; changed = true; }
     }
     if (changed) { save("duel:decks", S.decks); if (S.db) { renderSaved(); if (!S.deck && S.decks.length) selectDeck(load("duel:current", 0)); } }
   }

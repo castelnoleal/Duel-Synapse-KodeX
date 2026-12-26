@@ -71,9 +71,11 @@ jobs:
           assert any(x['name']=='Ash Blossom & Joyous Spring' and x['konami_id']==12950 for x in out)
       - name: Build card scanner index
         run: python3 scripts/build_scan_index.py
+      - name: Build the Duel Arena's banlists
+        run: python3 scripts/build_banlists.py
       - name: Publish index
         run: |
           git config user.name 'MEIOCG Database Bot'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add indexes/search.json indexes/search-meta.json scan/cards.json
+          git add indexes/search.json indexes/search-meta.json scan/cards.json duel/data/banlists.json
           if git diff --cached --quiet; then echo 'No index changes.'; else git commit -m 'Build Kodex search index'; for i in 1 2 3 4 5; do git push && break; [ "$i" = 5 ] && exit 1; sleep $((i * 5)); git pull --rebase origin "${GITHUB_REF_NAME:-main}"; done; fi

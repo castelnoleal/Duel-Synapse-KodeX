@@ -104,16 +104,16 @@ function kxReleaseCard() {
   const r = kxRelease();
   const card = document.createElement('div');
   card.className = 'kx-rel';
-  card.innerHTML = `<div class="kx-rel-l"><small>Duel Synapse: KodeX</small><b>Version ${esc(r.build)}</b><span>${r.release ? 'Release ' + r.release + ' · ' : ''}${esc(r.edition)} edition</span></div><button type="button" class="btn kx-rel-cp" aria-label="Copy the version">Copy</button>`;
-  card.querySelector('.kx-rel-cp').onclick = () => {
-    const t = `KodeX ${r.build}${r.release ? ' (release ' + r.release + ')' : ''} · ${r.edition}`;
-    const done = () => toast('Copied: ' + t);
-    try {
-      navigator.clipboard.writeText(t).then(done, () => toast(t));
-    } catch (e) {
-      toast(t);
-    }
-  };
+  // the version, and what is new in it when opened (the notes come from the newest module: kxNotes())
+  card.innerHTML = `<details class="kx-rel-d"><summary><span class="kx-rel-l"><small>Duel Synapse: KodeX</small><b>Version ${esc(r.build)}</b><span>${r.release ? 'Release ' + r.release + ' · ' : ''}${esc(r.edition)} edition</span></span><span class="kx-rel-new">What's new</span></summary><div class="kx-rel-notes"></div></details>`;
+  const det = card.querySelector('details');
+  det.addEventListener('toggle', () => {
+    if (!det.open) return;
+    const n = typeof kxNotes === 'function' ? kxNotes() : null;
+    det.querySelector('.kx-rel-notes').innerHTML = n && n.items && n.items.length
+      ? `<p class="kx-rel-h">In ${esc(n.version || r.build)}${n.date ? ' · ' + esc(n.date) : ''}</p><ul>${n.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+      : '<p class="kx-rel-h">No notes for this version.</p>';
+  });
   sb.prepend(card);
   // Exports: MEIOCG's Facebook and YouTube on the pictures and videos (Premium can turn them off)
   const tools = [...sb.querySelectorAll('.sec')].find(x => /^Tools$/i.test(x.textContent.trim()));
