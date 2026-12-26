@@ -6,7 +6,7 @@ export function decodeKodex(hash) {
   const json = decodeURIComponent(escape(atob(h)));
   const P = JSON.parse(json);
   const expand = (list) => (list || []).flatMap((x) => Array.from({ length: Math.max(1, x[2] | 0) }, () => ({ id: Number(x[0]) || 0, name: String(x[1] || "") })));
-  return { name: String(P.n || "KodeX deck").slice(0, 60), main: expand(P.m), extra: expand(P.e), side: expand(P.s) };
+  return { name: String(P.n || "KodeX deck").slice(0, 60), main: expand(P.m), extra: expand(P.e), side: expand(P.s), ban: ["ocg", "tcg", "ae", "none"].includes(P.b) ? P.b : undefined };
 }
 
 export function encodeKodex(deck, db) {
@@ -15,7 +15,7 @@ export function encodeKodex(deck, db) {
     for (const c of list) m.set(c, (m.get(c) || 0) + 1);
     return [...m].map(([id, n]) => [id, db ? db.name(id) : "", n]);
   };
-  const json = JSON.stringify({ n: deck.name, m: group(deck.main), e: group(deck.extra), s: group(deck.side || []) });
+  const json = JSON.stringify({ n: deck.name, m: group(deck.main), e: group(deck.extra), s: group(deck.side || []), ...(deck.ban ? { b: deck.ban } : {}) });
   return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
@@ -104,10 +104,17 @@ export function resolveDeck(deck, db) {
     (db.isExtra(code) ? extra : main).push(code);
   }
   const side = (deck.side || []).map(map).filter(Boolean);
-  return { name: deck.name, main, extra, side, missing };
+  return { name: deck.name, main, extra, side, missing, ban: BAN_NAMES[deck.ban] ? deck.ban : undefined };
 }
 
-export function deckProblems(d, db) {
+/** The Forbidden & Limited lists the Arena can check a deck against ("none": no limits). */
+export const BAN_NAMES = { ocg: "OCG", tcg: "TCG", ae: "Asian-English", none: "No limits" };
+/**
+ * What breaks the rules: deck sizes, more than 3 copies, and (with a list) cards over what the list allows.
+ * ban: { key, map } where map is card code → copies allowed (0 Forbidden, 1 Limited, 2 Semi-Limited). The deck is
+ * never changed: these are only told.
+ */
+export function deckProblems(d, db, ban) {
   const p = [];
   if (d.main.length < 40) p.push(`Main Deck has ${d.main.length} cards (minimum 40).`);
   if (d.main.length > 60) p.push(`Main Deck has ${d.main.length} cards (maximum 60).`);
@@ -115,5 +122,11 @@ export function deckProblems(d, db) {
   const count = new Map();
   for (const c of [...d.main, ...d.extra, ...(d.side || [])]) { const k = (db.get(c) || {}).alias || c; count.set(k, (count.get(k) || 0) + 1); }
   for (const [k, n] of count) if (n > 3) p.push(`${db.name(k)} ×${n} (maximum 3).`);
+  if (ban && ban.map && ban.key !== "none") {
+    for (const [k, n] of count) {
+      const lim = ban.map[k];
+      if (lim != null && n > lim) p.push(`${db.name(k)} ×${n}: ${["Forbidden", "Limited", "Semi-Limited"][lim]} in the ${BAN_NAMES[ban.key] || ban.key} list (${lim} allowed).`);
+    }
+  }
   return p;
 }

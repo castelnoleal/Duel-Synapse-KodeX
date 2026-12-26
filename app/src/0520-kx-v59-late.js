@@ -332,7 +332,8 @@ function kxpDecksToArena() {
       name: String(d.name || 'Deck').slice(0, 60),
       main: sec('main'),
       extra: sec('extra'),
-      side: sec('side')
+      side: sec('side'),
+      ban: kxDeckBan(d)
     };
     if (x.main.length) out.push(x);
   }

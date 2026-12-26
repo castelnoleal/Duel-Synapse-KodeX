@@ -7,7 +7,7 @@ function showExportNotice(t, msg) {
 const BANMAX = { Forbidden: 0, Limited: 1, 'Semi-Limited': 2 };
 const banOf = c => {
   const live = resolveDeckCard(c) || {};
-  return live.ban || '';
+  return kxDeckBanNow ? kxBanIn(live, kxDeckBanNow) : live.ban || '';
 };
 function ydkeEncode(d) {
   normalizeDeck(d);
@@ -193,12 +193,14 @@ function copyText(t, ok) {
 }
 function deckLegality(d) {
   normalizeDeck(d);
+  const list = kxDeckBan(d),
+    LN = KX_BAN_ALL[list];
   const issues = [],
     per = new Map();
   for (const c of d.cards) {
     const live = resolveDeckCard(c) || {},
       key = String(live.id || c.id);
-    const e = per.get(key) || { name: live.name || c.name, ban: live.ban || '', n: 0 };
+    const e = per.get(key) || { name: live.name || c.name, ban: kxBanIn(live, list), n: 0 };
     e.n += c.qty || 1;
     per.set(key, e);
   }
@@ -207,7 +209,7 @@ function deckLegality(d) {
     if (e.n > max)
       issues.push(
         e.ban
-          ? `${e.name}: ${e.ban} in the ${KX_BAN_NAME[kxBanList()]} list (${max} allowed, ${e.n} in deck)`
+          ? `${e.name}: ${e.ban} in the ${LN} list (${max} allowed, ${e.n} in deck)`
           : `${e.name}: ${e.n} copies (3 allowed)`
       );
   }
@@ -219,20 +221,23 @@ function deckLegality(d) {
   if (ex > 15) issues.push(`Extra Deck has ${ex} cards (15 at most)`);
   if (sd > 15) issues.push(`Side Deck has ${sd} cards (15 at most)`);
   const lim = [...per.values()].filter(e => e.ban && e.n <= BANMAX[e.ban]).length;
-  return { ok: !issues.length, issues, lim };
+  return { ok: !issues.length, issues, lim, list, name: LN };
 }
 function legalityBar(d) {
   const ml = `<button type="button" class="btn dk-mlb" data-matchlog="${esc(d.id)}">${ic('chart', 16)}Match log</button>`;
   if (!deckTotal(d)) return `<div class="dk-lrow">${ml}</div>`;
   const r = deckLegality(d);
-  return `<div class="dk-lrow"><button type="button" class="dk-legal ${r.ok ? 'ok' : 'bad'}" data-legal="${esc(d.id)}">${r.ok ? `<b>✓ ${KX_BAN_NAME[kxBanList()]} legal</b><small>Current ${KX_BAN_NAME[kxBanList()]} Forbidden &amp; Limited list${r.lim ? ` · ${r.lim} limited card${r.lim === 1 ? '' : 's'}` : ''}</small>` : `<b>✕ Not ${KX_BAN_NAME[kxBanList()]} legal</b><small>${r.issues.length} problem${r.issues.length === 1 ? '' : 's'} · tap to see</small>`}</button>${ml}</div>`;
+  const pick = `<button type="button" class="btn dk-banpick" data-deckban="${esc(d.id)}" aria-label="Banlist for this deck: ${esc(r.name)}">${ic('list', 16)}${esc(r.name)}</button>`;
+  if (r.list === 'none')
+    return `<div class="dk-lrow"><button type="button" class="dk-legal ok nolim" data-legal="${esc(d.id)}"><b>No limits</b><small>${r.ok ? 'Any card, up to 3 copies' : `${r.issues.length} deck-size problem${r.issues.length === 1 ? '' : 's'} · tap to see`}</small></button>${pick}${ml}</div>`;
+  return `<div class="dk-lrow"><button type="button" class="dk-legal ${r.ok ? 'ok' : 'bad'}" data-legal="${esc(d.id)}">${r.ok ? `<b>✓ ${esc(r.name)} legal</b><small>Current ${esc(r.name)} Forbidden &amp; Limited list${r.lim ? ` · ${r.lim} limited card${r.lim === 1 ? '' : 's'}` : ''}</small>` : `<b>✕ Not ${esc(r.name)} legal</b><small>${r.issues.length} problem${r.issues.length === 1 ? '' : 's'} · tap to see</small>`}</button>${pick}${ml}</div>`;
 }
 function legalityModal(id) {
   const d = deckById(id);
   if (!d) return;
   const r = deckLegality(d);
   openModal(
-    `<div class="dk-hd"><h3>${KX_BAN_NAME[kxBanList()]} legality</h3><button class="ibtn" data-close aria-label="Close">${ic('x')}</button></div>${r.ok ? `<p>This deck follows the current ${KX_BAN_NAME[kxBanList()]} Forbidden &amp; Limited list and deck size rules.</p>` : `<ul class="lg-list">${r.issues.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`}<p class="lk" style="color:var(--muted)">Checked against the ${KX_BAN_NAME[kxBanList()]} list in KodeX's card database (change it in the Banlist), which updates with each card data refresh. Always confirm with the official list before an event.</p>`
+    `<div class="dk-hd"><h3>${esc(r.name)} legality</h3><button class="ibtn" data-close aria-label="Close">${ic('x')}</button></div>${r.ok ? `<p>${r.list === 'none' ? 'No limits: any card is fine, up to 3 copies, and the deck sizes are right.' : `This deck follows the current ${esc(r.name)} Forbidden &amp; Limited list and deck size rules.`}</p>` : `<ul class="lg-list">${r.issues.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`}<p class="lk" style="color:var(--muted)">${r.list === 'none' ? 'This deck is set to No limits.' : `Checked against the ${esc(r.name)} list in KodeX's card database, which updates with each card data refresh. Always confirm with the official list before an event.`} Change this deck's list with the list button next to its legality; no card is ever taken out.</p>`
   );
 }
 const banBadge = c => {

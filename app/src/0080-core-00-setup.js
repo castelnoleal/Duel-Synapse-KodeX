@@ -525,6 +525,19 @@ const kxBanList = () => {
   if (S.g('banlist', 'ocg') === 'goat') S.s('banlist', 'ae');
   return KX_BAN_NAME[S.g('banlist', 'ocg')] ? S.g('banlist', 'ocg') : 'ocg';
 };
+/* Each deck can follow its own list (d.banlist: ocg, tcg, ae, or "none" for no limits); without one it follows the
+   list chosen in Banlist. Choosing a list never takes cards out of a deck: it only changes what is marked. */
+const KX_BAN_ALL = { ...KX_BAN_NAME, none: 'No limits' };
+const KX_BAN_FIELD = { ocg: 'banO', tcg: 'banT', ae: 'banA' };
+const kxDeckBan = d => (d && KX_BAN_ALL[d.banlist] ? d.banlist : kxBanList());
+/** A card's status on a list ('' for none, or with No limits). */
+function kxBanIn(c, list) {
+  if (!c || list === 'none') return '';
+  const f = KX_BAN_FIELD[list];
+  return (f && f in c ? c[f] : list === 'ocg' ? c.ban : '') || '';
+}
+/** The deck being shown or edited, so its cards are marked with its list. */
+let kxDeckBanNow = null;
 function kxApplyBanlist() {
   const k = kxBanList(),
     f = { ocg: 'banO', tcg: 'banT', ae: 'banA' }[k];
