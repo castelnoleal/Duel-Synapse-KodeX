@@ -1,9 +1,9 @@
 {
   "schema": 4,
-  "cards": 8720,
+  "cards": 8722,
   "qas": 11375,
   "api_cache_files": 11659,
   "parent": "https://github.com/db-ygoresources-com/yugioh-qa-history",
   "api": "https://db.ygoresources.com",
-  "generated_utc": "2026-12-26T05:55:09.222287+00:00"
+  "generated_utc": "2026-12-26T13:06:14.348894+00:00"
 }
