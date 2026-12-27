@@ -2,17 +2,17 @@
   "database": "MEIOCG-Database",
   "schema_version": 3,
   "status": "populated",
-  "last_import_utc": "2026-12-27T13:05:27.335371+00:00",
+  "last_import_utc": "2026-12-27T22:10:17.143207+00:00",
   "source": {
     "name": "YGOPRODeck card data + YGOResources Q&A mirror",
     "api_version": "v7",
     "database_version": [
       {
-        "database_version": "148.57",
-        "last_update": "2026-12-27 00:04:49"
+        "database_version": "148.58",
+        "last_update": "2026-12-27 16:00:27"
       }
     ]
   },
-  "card_count": 14760,
-  "search_count": 14760
+  "card_count": 14762,
+  "search_count": 14762
 }
