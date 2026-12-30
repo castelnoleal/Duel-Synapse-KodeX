@@ -13,14 +13,12 @@
 /** What is new in this version, shown when the version card in Settings is opened. */
 function kxNotes() {
   return {
-    version: '10.5.6',
+    version: '10.5.7',
     date: 'December 2026',
     items: [
-      'The MEIOCG Perfect Rulebook is in KodeX: search finds rulings first, above the cards, and the Rulebook button opens its chapters, topics and ruling cases.',
-      'Each ruling shows the cards it is about: tap one to open the card, or its Q&A straight away when the Rulebook names one.',
-      'A card’s page lists the Rulebook rulings about that card.',
-      'Links to a ruling (kodex.meiocg.org/#rule=…) or to a card and one of its Q&A (#card=…&qa=…) open right where they point, in the app and on the website. The full Rulebook page is at kodex.meiocg.org/rulebook/.',
-      'Also in 10.5.5: search and add cards from the deck page, a banlist for each deck (OCG, TCG, Asian-English or No limits) and for duels.'
+      'The Rulebook now updates itself: new rulings from MEIOCG reach KodeX within minutes, with no app update. The newest copy is kept on your phone for when you are offline.',
+      'Also in 10.5.6: the MEIOCG Perfect Rulebook in KodeX — rulings first in search, the Rulebook button with chapters, topics and ruling cases, cards that open at their Q&A, and each card’s rulings on its page.',
+      'Links to a ruling (kodex.meiocg.org/rulebook/KD-…) or to a card and one of its Q&A (#card=…&qa=…) open right where they point.'
     ]
   };
 }

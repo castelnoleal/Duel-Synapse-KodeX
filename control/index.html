@@ -129,6 +129,7 @@ textarea.in { min-height: 120px; resize: vertical; }
   <button class="tab" data-tab="ads"><svg viewBox="0 0 24 24"><path d="M3 11v2a2 2 0 0 0 2 2h2l5 4V5L7 9H5a2 2 0 0 0-2 2z"/><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/></svg>Ads</button>
   <button class="tab" data-tab="codes"><svg viewBox="0 0 24 24"><path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M14 5v14" stroke-dasharray="2 2"/></svg>Codes</button>
   <button class="tab" data-tab="skins"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/></svg>Skins</button>
+  <button class="tab" data-tab="rules"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h5"/></svg>Rulebook</button>
   <button class="tab" data-tab="keys"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>Keys</button>
 </nav>
 <script>
@@ -154,8 +155,8 @@ const today = () => new Date().toISOString().slice(0, 10);
 const fmtD = (s) => { if (!s) return ""; const d = new Date(s); return isNaN(d) ? s : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); };
 const img = (u) => previews.get(u) || u || "";
 function state(x) { const n = Date.now(); if (x.start && Date.parse(x.start) > n) return ["sched", "Starts " + fmtD(x.start)]; if (x.end && Date.parse(x.end) <= n) return ["end", "Ended"]; return ["live", "Live"]; }
-const changed = () => doc && JSON.stringify(doc) !== orig;
-const pendingCount = () => { if (!doc) return 0; const o = JSON.parse(orig); let n = 0; for (const k of ["news", "ads", "promos", "skins", "drop", "revoked"]) n += diffCount(o[k] || [], doc[k] || []); return n; };
+const changed = () => (doc && JSON.stringify(doc) !== orig) || rbEdits.size > 0;
+const pendingCount = () => { if (!doc) return 0; const o = JSON.parse(orig); let n = 0; for (const k of ["news", "ads", "promos", "skins", "drop", "revoked"]) n += diffCount(o[k] || [], doc[k] || []); return n + rbEdits.size; };
 function diffCount(a, b) { const s = (x) => JSON.stringify(x); const A = new Set(a.map(s)), B = new Set(b.map(s)); let n = 0; for (const x of B) if (!A.has(x)) n++; for (const x of A) if (!B.has(x)) n++; return n; }
 function syncBar() { const n = pendingCount(), b = $("#bPub"); b.disabled = !n || busy; b.innerHTML = "Publish" + (n ? `<b>${n}</b>` : ""); }
 
@@ -229,11 +230,11 @@ function render() {
   syncBar();
   if (!token) { m.innerHTML = setupHtml(); bindSetup(); return; }
   if (!doc) { m.innerHTML = `<div class="empty">${busy ? "Loading…" : 'Couldn\'t load the live list. <br><br><button class="btn" id="retry">Try again</button> <button class="btn" id="relog">Use another token</button>'}</div>`; const r = $("#retry"); if (r) r.onclick = load; const l = $("#relog"); if (l) l.onclick = () => { token = ""; LS.del("token"); render(); }; return; }
-  m.innerHTML = { news: newsHtml, ads: adsHtml, codes: codesHtml, skins: skinsHtml, keys: keysHtml }[tab]() + `<p class="foot">KodeX Control · A project of Meta Insider OCG since 2023<br>Published changes reach every KodeX within about 10 minutes (at once when it is opened).</p>`;
-  ({ news: bindNews, ads: bindAds, codes: bindCodes, skins: bindSkins, keys: bindKeys })[tab]();
+  m.innerHTML = { news: newsHtml, ads: adsHtml, codes: codesHtml, skins: skinsHtml, keys: keysHtml, rules: rulesHtml }[tab]() + `<p class="foot">KodeX Control · A project of Meta Insider OCG since 2023<br>Published changes reach every KodeX within about 10 minutes (at once when it is opened).</p>`;
+  ({ news: bindNews, ads: bindAds, codes: bindCodes, skins: bindSkins, keys: bindKeys, rules: bindRules })[tab]();
 }
 function setupHtml() {
-  return `<div class="hero"><h2>Connect KodeX Control</h2><p>KodeX Control publishes announcements, ads, promo codes, exclusive skins and Premium keys to every KodeX: the web version, the Android app and the iPhone app. It saves them to the KodeX repository on GitHub, and they reach everyone within minutes.</p></div>
+  return `<div class="hero"><h2>Connect KodeX Control</h2><p>KodeX Control publishes announcements, ads, promo codes, exclusive skins, Premium keys and Rulebook rulings to every KodeX: the web version, the Android app and the iPhone app. It saves them to the KodeX repository on GitHub, and they reach everyone within minutes.</p></div>
   <ol class="steps"><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub › New fine-grained token</a>.</li>
   <li>Name it <b>KodeX Control</b>, choose an expiry, and under <b>Repository access</b> pick <b>Only select repositories</b> › <b>${esc(CFG.owner)}/${esc(CFG.repo)}</b>.</li>
   <li>Under <b>Permissions › Repository permissions</b> set <b>Contents</b> to <b>Read and write</b>. Nothing else.</li>
@@ -503,7 +504,7 @@ async function publish() {
     try {
       // someone (or another device) changed it since it was loaded?
       const now = await readFile(LIVE_PATH), cur = now ? JSON.parse(now) : null;
-      if (cur && (cur.rev || 0) !== rev0) {
+      if (liveChanged() && cur && (cur.rev || 0) !== rev0) {
         step("The live list changed on another device since you opened it.", "err");
         $("#pa", s).innerHTML = `<button class="btn" id="rl">Reload it (lose my changes)</button><button class="btn d" id="ow">Publish mine over it</button>`;
         $("#rl", s).onclick = () => { s.remove(); load(); };
@@ -513,13 +514,21 @@ async function publish() {
       // pictures no longer used are not uploaded
       const text0 = JSON.stringify(doc);
       for (const [p, u] of [...uploads]) if (!text0.includes(u.url)) uploads.delete(p);
-      doc.rev = (rev0 || 0) + 1; doc.updated = new Date().toISOString();
+      const live = liveChanged(), msg = `KodeX Control: ${summary()}`;
+      if (live) { doc.rev = (rev0 || 0) + 1; doc.updated = new Date().toISOString(); }
       const text = JSON.stringify(doc, null, 2) + "\n";
-      const files = [...[...uploads].map(([path, u]) => ({ path, b64: u.b64 })), { path: LIVE_PATH, b64: textToB64(text) }];
+      const files = [...[...uploads].map(([path, u]) => ({ path, b64: u.b64 })), ...(live ? [{ path: LIVE_PATH, b64: textToB64(text) }] : [])];
+      if (rbChanged()) { const r0 = step("Putting your rulings into the Rulebook…"); files.push(...(await rbFiles())); r0.className = "ok"; }
       const st = step("Saving to GitHub…");
-      await commit(files, `KodeX Control: ${summary()}`);
+      await commit(files, msg);
       st.className = "ok"; st.textContent = "Saved to GitHub";
+      const rbWait = rbPending && rbPending.updated; rbDone();
       orig = JSON.stringify(doc); rev0 = doc.rev; uploads.clear(); render();
+      if (!live) {
+        const w2 = step("Waiting for kodex.meiocg.org…"), t1 = Date.now();
+        for (;;) { await new Promise((r) => setTimeout(r, 8000)); try { const r = await fetch(`${CFG.site}/${RB_PATH}?t=${Date.now()}`, { cache: "no-store" }); if (r.ok && (await r.json()).updated === rbWait) { w2.className = "ok"; w2.textContent = "Live: KodeX, the website and the Rulebook page get it within minutes"; break; } } catch {} if (Date.now() - t1 > 6 * 60000) { w2.textContent = "Saved. The site is taking a while to update; it will go live shortly."; break; } }
+        $("#pa", s).innerHTML = `<button class="btn p" data-x>Done</button>`; return;
+      }
       const w = step("Waiting for kodex.meiocg.org…");
       const t0 = Date.now();
       for (;;) {
@@ -531,20 +540,182 @@ async function publish() {
     } catch (e) {
       step("Couldn't publish: " + e.message + (e.status === 403 || e.status === 404 ? " (the token needs Contents: Read and write on this repository)" : ""), "err");
       $("#pa", s).innerHTML = `<button class="btn" data-x>Close</button>`;
-      if (doc.rev !== rev0) { doc.rev = rev0; }
+      if (doc.rev !== rev0) { doc.rev = rev0; } rbPending = null;
     } finally { busy = false; syncBar(); }
   };
 }
 function summary() {
   const o = JSON.parse(orig), parts = [];
   for (const [k, l] of [["news", "announcement"], ["ads", "ad"], ["promos", "code"], ["skins", "skin"], ["revoked", "key off"], ["drop", "built-in code off"]]) { const n = diffCount(o[k] || [], doc[k] || []); if (n) parts.push(n + " " + l + (n === 1 ? "" : "s")); }
+  if (rbEdits.size) parts.push(rbSummary());
   return parts.join(", ") || "update";
 }
+
+/* ---------- Rulebook: add, edit and remove rulings of the MEIOCG Perfect Rulebook ----------
+   Edits data/rulebook.json (read live by the KodeX app, the website and kodex.meiocg.org/rulebook) and puts the same
+   data into rulebook/index.html, in the same commit as everything else on Publish. Rulings added here are marked
+   addedBy: "control", so a new edition imported from the rulebook editor keeps them. */
+const RB_PATH = "data/rulebook.json", RB_PAGE = "rulebook/index.html";
+let rb = null, rbTried = false, rbBase = "", rbBusy = false, rbQ = "", rbShow = "all", rbLim = 40, cardIdx = null;
+const rbEdits = new Map();   // ruling id → the ruling as edited here, or null when removed
+const RB_KIND = [["Formal", "Rule"], ["Ruling case", "Ruling case"], ["Community", "Player term"], ["Technical", "Technical"]];
+const RB_VER = { "Formal": "Editorial reference — not individually verified", "Community": "Community usage — not official terminology", "Technical": "Editorial reference — not individually verified", "Ruling case": "Official Q&A located — source-backed paraphrase" };
+const rbChanged = () => rbEdits.size > 0;
+const liveChanged = () => doc && JSON.stringify(doc) !== orig;
+async function rbLoad() {
+  if (rbBusy) return; rbBusy = true; rbTried = true; render();
+  try { const t = await readFile(RB_PATH); if (!t) throw new Error("data/rulebook.json isn't in the repository yet"); rb = JSON.parse(t); rbBase = rb.updated || rb.editionDate || ""; rbEdits.clear(); }
+  catch (e) { toast("Couldn't load the Rulebook: " + e.message, 4000); }
+  finally { rbBusy = false; render(); }
+}
+const rbById = (id) => rb.entries.find((e) => e.id === id);
+const rbMain = (e) => (e && e.aliasOf ? rbById(e.aliasOf) || e : e);
+const rbNorm = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9#]+/g, " ").trim();
+const rbNextId = (entries) => "KD-" + String(entries.reduce((m, e) => Math.max(m, +String(e.id).replace(/\D/g, "") || 0), 0) + 1).padStart(3, "0");
+const rbCats = () => [...new Set(rb.entries.map((e) => e.category))].sort();
+function rulesHtml() {
+  if (!rb) return `<div class="empty">${rbBusy || !rbTried ? "Loading the Rulebook…" : 'Couldn\'t load the Rulebook. <br><br><button class="btn" id="rbRetry">Try again</button>'}</div>`;
+  const all = rb.entries.filter((e) => !e.aliasOf), q = rbNorm(rbQ);
+  let L = all.filter((e) => rbShow === "all" || (rbShow === "mine" && e.addedBy === "control") || (rbShow === "case" && e.kind === "Ruling case") || (rbShow === "chg" && rbEdits.has(e.id)));
+  if (q) L = L.filter((e) => q.split(" ").every((w) => rbNorm([e.term, e.id, ...(e.aliases || []), e.definition, e.category, ...(e.cardExamples || []).map((c) => c.name)].join(" ")).includes(w)));
+  L.sort((a, b) => (rbEdits.has(b.id) ? 1 : 0) - (rbEdits.has(a.id) ? 1 : 0) || (b.addedBy === "control" ? 1 : 0) - (a.addedBy === "control" ? 1 : 0) || a.term.localeCompare(b.term));
+  const removed = [...rbEdits].filter(([, v]) => v === null).length;
+  return listHead("Rulebook", `${all.length} rulings · edition ${esc(rb.version || "")}. Add your own; KodeX, the website and kodex.meiocg.org/rulebook get them within minutes of Publish, with no app update.`, "New ruling")
+    + `<div class="f"><input class="in" id="rbQ" type="search" placeholder="Find a ruling, term, card or KD number…" value="${esc(rbQ)}"></div>`
+    + `<div class="seg" style="margin-bottom:12px">${[["all", "All"], ["mine", "Added here"], ["case", "Ruling cases"], ["chg", "Not published" + (rbEdits.size ? " (" + rbEdits.size + ")" : "")]].map(([k, l]) => `<label><input type="radio" name="rbShow" value="${k}"${rbShow === k ? " checked" : ""}>${l}</label>`).join("")}</div>`
+    + (removed ? `<div class="warn">${removed} ruling${removed === 1 ? "" : "s"} will be removed when you Publish.</div>` : "")
+    + (L.length ? `<div class="list">${L.slice(0, rbLim).map((e) => `<div class="item${rbEdits.has(e.id) ? " chg" : ""}"><div class="th">${e.kind === "Ruling case" ? "⚖️" : e.kind === "Community" ? "💬" : "📖"}</div><div class="bd"><b>${esc(e.term)}</b><div class="meta">${rbEdits.has(e.id) ? '<span class="chip new">Not published</span>' : ""}${e.addedBy === "control" ? '<span class="chip ro">Added here</span>' : ""}${esc(e.id)} · ${esc(e.category)} · ${esc((RB_KIND.find((k) => k[0] === e.kind) || [0, e.kind])[1])}${e.cardExamples?.length ? " · " + e.cardExamples.length + " card" + (e.cardExamples.length > 1 ? "s" : "") : ""}</div><div class="meta" style="margin-top:2px">${esc(String(e.kind === "Ruling case" ? e.use : e.definition).slice(0, 150))}</div><div class="acts"><button class="btn s" data-rbedit="${esc(e.id)}">Edit</button><a class="btn s" href="${esc(CFG.site)}/rulebook/${esc(e.id)}" target="_blank" rel="noopener">View</a><button class="btn s d" data-rbdel="${esc(e.id)}">Remove</button></div></div></div>`).join("")}</div>${L.length > rbLim ? `<p style="text-align:center"><button class="btn" id="rbMore">Show all ${L.length}</button></p>` : ""}` : `<div class="empty">${q ? "No ruling matches." : "Nothing here yet. Tap <b>New ruling</b> to add one."}</div>`);
+}
+function bindRules() {
+  if (!rb) { const r = $("#rbRetry"); if (r) r.onclick = rbLoad; if (!rbBusy && !rbTried) rbLoad(); return; }
+  $("#add").onclick = () => editRule();
+  const q = $("#rbQ"); q.oninput = () => { rbQ = q.value; rbLim = 40; const p = q.selectionStart; render(); const n = $("#rbQ"); n.focus(); n.setSelectionRange(p, p); };
+  $$("[name=rbShow]").forEach((r) => (r.onchange = () => { rbShow = r.value; rbLim = 40; render(); }));
+  const m = $("#rbMore"); if (m) m.onclick = () => { rbLim = 1e5; render(); };
+  $$("[data-rbedit]").forEach((b) => (b.onclick = () => editRule(rbById(b.dataset.rbedit))));
+  $$("[data-rbdel]").forEach((b) => (b.onclick = () => {
+    const e = rbById(b.dataset.rbdel); if (!e || !confirm(`Remove “${e.term}” from the Rulebook? It disappears from KodeX after you Publish.`)) return;
+    rbRemove(rb, e.id); rbEdits.set(e.id, null); render(); toast("Removed · Publish to send it");
+  }));
+}
+function rbRemove(book, id) {
+  const gone = new Set([id, ...book.entries.filter((x) => x.aliasOf === id).map((x) => x.id)]);
+  book.entries = book.entries.filter((x) => !gone.has(x.id));
+  for (const x of book.entries) if (x.relatedIds) x.relatedIds = x.relatedIds.filter((r) => !gone.has(r));
+}
+async function rbCards() {
+  if (cardIdx) return cardIdx;
+  toast("Loading the card list…");
+  const t = await readFile("indexes/id.json"); const o = JSON.parse(t || "{}");
+  cardIdx = Object.values(o).filter((c) => c && c.name && c.name !== "???").map((c) => ({ id: c.id, kid: c.konami_id, name: c.name, n: rbNorm(c.name) }));
+  return cardIdx;
+}
+function editRule(x) {
+  const isNew = !x, o = x ? JSON.parse(JSON.stringify(x)) : { id: rbNextId(rb.entries), term: "", category: "", kind: "Formal", cardRelation: "General", definition: "", use: "", technical: "", related: [], aliases: [], cardExamples: [], sourceIds: ["OCG-RULEBOOK", "OCG-QA"], format: "OCG", relatedIds: [], addedBy: "control" };
+  const rel = new Set(o.relatedIds || []), cardsL = (o.cardExamples || []).map((c) => ({ ...c, qa: (/qa=(\d+)/.exec(c.qaUrl || "") || [])[1] || "" }));
+  const qaKey = (o.sourceIds || []).find((k) => /^QA-\d+$/.test(k)) || "";
+  const cats = rbCats(), chapters = rb.chapters || [];
+  const s = sheet(`<div class="sheet-h"><h3>${isNew ? "New ruling" : "Edit " + esc(o.id)}</h3><button class="ib" data-x aria-label="Close">✕</button></div>
+  <div class="f"><span>Kind</span><div class="seg">${RB_KIND.map(([k, l]) => `<label><input type="radio" name="rKind" value="${k}"${o.kind === k ? " checked" : ""}>${l}</label>`).join("")}</div></div>
+  <label class="f"><span>Term or title</span><input class="in" id="rTerm" maxlength="120" value="${esc(o.term)}" placeholder="e.g. Missing the timing"></label>
+  <div class="row"><label class="f"><span>Topic</span><select class="in" id="rCat">${cats.map((c) => `<option${c === o.category ? " selected" : ""}>${esc(c)}</option>`).join("")}<option value="__new">New topic…</option></select></label>
+  <label class="f" id="rNewCatW" hidden><span>New topic, in chapter</span><input class="in" id="rNewCat" maxlength="60" placeholder="Topic name"><select class="in" id="rNewCh" style="margin-top:6px">${chapters.map((c, i) => `<option value="${i}">${esc(c.title)}</option>`).join("")}</select></label></div>
+  <label class="f"><span id="rDefL">Meaning in one line</span><textarea class="in" id="rDef" maxlength="600" style="min-height:70px">${esc(o.definition)}</textarea></label>
+  <label class="f"><span id="rUseL">How to use it</span><textarea class="in" id="rUse" maxlength="900" style="min-height:70px">${esc(o.use)}</textarea></label>
+  <label class="f"><span id="rTechL">Technical note</span><textarea class="in" id="rTech" maxlength="900" style="min-height:70px">${esc(o.technical)}</textarea></label>
+  <div class="row" id="rCaseW"><label class="f"><span>Official Q&amp;A number</span><input class="in" id="rQa" inputmode="numeric" value="${esc(qaKey.slice(3))}" placeholder="e.g. 24439"></label><label class="f"><span>Q&amp;A date</span><input class="in" id="rDate" type="date" value="${esc(o.sourceDate || "")}"></label></div>
+  <label class="f"><span>Also called (comma between names)</span><input class="in" id="rAl" value="${esc((o.aliases || []).join(", "))}" placeholder="other names people search for"></label>
+  <div class="f"><span>Cards</span><div id="rCards"></div><input class="in" id="rCardQ" placeholder="Add a card: type its name or passcode" autocomplete="off"><div id="rCardR"></div></div>
+  <div class="f"><span>Related rulings</span><div id="rRel" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px"></div><input class="in" id="rRelQ" placeholder="Add a related ruling: type its name" autocomplete="off"><div id="rRelR"></div></div>
+  <div class="row"><label class="f"><span>Applies to</span><select class="in" id="rRelTo">${[...new Set(["General", ...rb.entries.map((e) => e.cardRelation)])].map((c) => `<option${c === o.cardRelation ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+  <label class="f"><span>Format</span><select class="in" id="rFmt">${["OCG", "TCG", "OCG & TCG"].map((c) => `<option${c === o.format ? " selected" : ""}>${c}</option>`).join("")}</select></label></div>
+  <p class="note">${isNew ? "It gets the number " + esc(o.id) + " and its own link: " + esc(CFG.site) + "/rulebook/" + esc(o.id) : "Link: " + esc(CFG.site) + "/rulebook/" + esc(o.id)}</p>
+  <div class="acts-b"><button class="btn" data-x>Cancel</button><button class="btn p" id="rSave">Save</button></div>`);
+  const kind = () => ($("[name=rKind]:checked", s) || {}).value || "Formal";
+  const relabel = () => { const c = kind() === "Ruling case"; $("#rDefL", s).textContent = c ? "Answer" : "Meaning in one line"; $("#rUseL", s).textContent = c ? "Question" : "How to use it"; $("#rTechL", s).textContent = c ? "Why — the principle" : "Technical note"; $("#rCaseW", s).hidden = !c; };
+  $$("[name=rKind]", s).forEach((r) => (r.onchange = relabel)); relabel();
+  $("#rCat", s).onchange = () => { $("#rNewCatW", s).hidden = $("#rCat", s).value !== "__new"; };
+  if (!cats.includes(o.category) && isNew) $("#rCat", s).value = cats[0];
+  const drawCards = () => { $("#rCards", s).innerHTML = cardsL.map((c, i) => `<div class="item" style="padding:8px 10px;margin-bottom:6px"><div class="bd"><b>${esc(c.name)}</b><div class="meta">Passcode ${esc(c.cardId)} · Konami ID ${esc(c.konamiId || "—")}</div><div class="row" style="margin-top:6px"><input class="in" data-cqa="${i}" inputmode="numeric" placeholder="Q&amp;A # (optional)" value="${esc(c.qa)}"><input class="in" data-crel="${i}" placeholder="Why this card (optional)" value="${esc(/^Illustrates this topic/.test(c.relevance || "") ? "" : c.relevance || "")}"></div><div class="acts"><button class="btn s d" data-cdel="${i}">Remove</button></div></div></div>`).join("");
+    $$("[data-cdel]", s).forEach((b) => (b.onclick = () => { cardsL.splice(+b.dataset.cdel, 1); drawCards(); }));
+    $$("[data-cqa]", s).forEach((b) => (b.oninput = () => (cardsL[+b.dataset.cqa].qa = b.value.replace(/\D/g, ""))));
+    $$("[data-crel]", s).forEach((b) => (b.oninput = () => (cardsL[+b.dataset.crel].relevance = b.value))); };
+  drawCards();
+  let ct = 0;
+  $("#rCardQ", s).oninput = (ev) => { clearTimeout(ct); ct = setTimeout(async () => {
+    const v = rbNorm(ev.target.value), box = $("#rCardR", s); if (v.length < 2) { box.innerHTML = ""; return; }
+    let idx; try { idx = await rbCards(); } catch (e) { box.innerHTML = `<p class="note">Couldn't load the card list: ${esc(e.message)}</p>`; return; }
+    const hits = idx.filter((c) => String(c.id) === v || String(c.kid) === v || c.n.includes(v)).sort((a, b) => (a.n.startsWith(v) ? 0 : 1) - (b.n.startsWith(v) ? 0 : 1) || a.name.length - b.name.length).slice(0, 8);
+    box.innerHTML = hits.length ? `<div class="list" style="margin-top:6px">${hits.map((c) => `<button type="button" class="item" style="width:100%;text-align:left;padding:8px 12px;border:0;background:none;color:inherit;cursor:pointer" data-pick="${c.id}"><div class="bd"><b>${esc(c.name)}</b><div class="meta">${c.id} · Konami ID ${c.kid || "—"}</div></div></button>`).join("")}</div>` : '<p class="note">No card found.</p>';
+    $$("[data-pick]", box).forEach((b) => (b.onclick = () => { const c = idx.find((y) => String(y.id) === b.dataset.pick); if (c && !cardsL.some((y) => String(y.cardId) === String(c.id))) cardsL.push({ name: c.name, cardId: c.id, konamiId: c.kid || null, qa: "", relevance: "" }); $("#rCardQ", s).value = ""; box.innerHTML = ""; drawCards(); }));
+  }, 150); };
+  const drawRel = () => { $("#rRel", s).innerHTML = [...rel].map((id) => rbById(id)).filter(Boolean).map((e) => `<span class="chip" style="font-size:12.5px;padding:5px 10px">${esc(e.term)} <button type="button" data-rdel="${e.id}" style="border:0;background:none;color:inherit;cursor:pointer">✕</button></span>`).join("") || '<span class="note">None</span>'; $$("[data-rdel]", s).forEach((b) => (b.onclick = () => { rel.delete(b.dataset.rdel); drawRel(); })); };
+  drawRel();
+  $("#rRelQ", s).oninput = (ev) => { const v = rbNorm(ev.target.value), box = $("#rRelR", s); if (v.length < 2) { box.innerHTML = ""; return; }
+    const hits = rb.entries.filter((e) => !e.aliasOf && e.id !== o.id && rbNorm(e.term + " " + (e.aliases || []).join(" ")).includes(v)).slice(0, 8);
+    box.innerHTML = hits.length ? `<div class="list" style="margin-top:6px">${hits.map((e) => `<button type="button" class="item" style="width:100%;text-align:left;padding:8px 12px;border:0;background:none;color:inherit;cursor:pointer" data-rpick="${e.id}"><div class="bd"><b>${esc(e.term)}</b><div class="meta">${esc(e.id)} · ${esc(e.category)}</div></div></button>`).join("")}</div>` : '<p class="note">No ruling found.</p>';
+    $$("[data-rpick]", box).forEach((b) => (b.onclick = () => { rel.add(b.dataset.rpick); $("#rRelQ", s).value = ""; box.innerHTML = ""; drawRel(); })); };
+  $("#rSave", s).onclick = () => {
+    try {
+      const k = kind(), term = $("#rTerm", s).value.trim(), def = $("#rDef", s).value.trim();
+      if (!term) throw new Error("Give it a term or title.");
+      if (!def) throw new Error(k === "Ruling case" ? "Write the answer." : "Write what it means.");
+      const dup = rb.entries.find((e) => e.id !== o.id && rbNorm(e.term) === rbNorm(term)); if (dup) throw new Error(`“${dup.term}” is already in the Rulebook (${dup.id}).`);
+      let cat = $("#rCat", s).value;
+      if (cat === "__new") { cat = $("#rNewCat", s).value.trim(); if (!cat) throw new Error("Name the new topic."); const ch = rb.chapters[+$("#rNewCh", s).value]; if (ch && !ch.categories.includes(cat)) ch.categories.push(cat); }
+      const qa = k === "Ruling case" ? $("#rQa", s).value.replace(/\D/g, "") : "";
+      if (k === "Ruling case" && !$("#rUse", s).value.trim()) throw new Error("Write the question.");
+      Object.assign(o, { kind: k, term, category: cat, definition: def, use: $("#rUse", s).value.trim(), technical: $("#rTech", s).value.trim(), cardRelation: $("#rRelTo", s).value, format: $("#rFmt", s).value, reviewed: today() });
+      o.aliases = $("#rAl", s).value.split(",").map((a) => a.trim()).filter(Boolean);
+      o.relatedIds = [...rel]; o.related = o.relatedIds.map((id) => rbById(id)?.term).filter(Boolean);
+      o.cardExamples = cardsL.map((c) => { const y = { name: c.name, cardId: +c.cardId || c.cardId, konamiId: c.konamiId ? +c.konamiId : null, url: `https://kodex.meiocg.org/#card=${c.cardId}`, relevance: c.relevance || "Illustrates this topic; inspect the current effect text and applicable Q&A." };
+        if (y.konamiId) y.rulingsUrl = `https://kodex.meiocg.org/data/rulings/cards/${y.konamiId}.json`; const q2 = c.qa || qa; if (q2) y.qaUrl = `https://kodex.meiocg.org/#card=${c.cardId}&qa=${q2}`; y.linkStatus = "Added in KodeX Control"; return y; });
+      o.sourceIds = (o.sourceIds || []).filter((k2) => !/^QA-\d+$/.test(k2));
+      if (qa) { const key = "QA-" + qa; o.sourceIds.unshift(key); if (!rb.sources[key]) rb.sources[key] = { title: "Konami OCG Q&A #" + qa, url: `https://www.db.yugioh-card.com/yugiohdb/faq_search.action?fid=${qa}&ope=5&request_locale=ja`, authority: "Official card-specific ruling", date: "Retrieved " + today() }; }
+      if (!o.sourceIds.length) o.sourceIds = ["OCG-RULEBOOK", "OCG-QA"];
+      if (k === "Ruling case") { const d = $("#rDate", s).value; if (d) o.sourceDate = d; else delete o.sourceDate; } else delete o.sourceDate;
+      if (isNew || !o.verification || Object.values(RB_VER).includes(o.verification)) o.verification = RB_VER[k] || RB_VER.Formal;
+      if (!o.sourceBasis && k !== "Ruling case") o.sourceBasis = "Added in KodeX Control by MEIOCG.";
+      if (o.addedBy !== "control" && !isNew) o.editedBy = "control";
+      const i = rb.entries.findIndex((e) => e.id === o.id); if (i >= 0) rb.entries[i] = o; else rb.entries.push(o);
+      rbEdits.set(o.id, o); s.remove(); render(); toast("Saved · Publish to send it");
+    } catch (e) { toast(e.message); }
+  };
+}
+/** The Rulebook files for Publish: today's GitHub copy with the rulings edited here put in (so nothing else is lost). */
+async function rbFiles() {
+  if (!rbChanged()) return [];
+  const remoteT = await readFile(RB_PATH), book = remoteT ? JSON.parse(remoteT) : rb;
+  for (const [id, e] of rbEdits) {
+    if (e === null) { rbRemove(book, id); continue; }
+    let x = JSON.parse(JSON.stringify(e));
+    const at = book.entries.findIndex((y) => y.id === x.id);
+    if (at >= 0 && book.entries[at].addedBy !== "control" && x.addedBy === "control" && rbNorm(book.entries[at].term) !== rbNorm(x.term)) x.id = rbNextId(book.entries), book.entries.push(x);
+    else if (at >= 0) book.entries[at] = x; else book.entries.push(x);
+    for (const k of x.sourceIds || []) if (!book.sources[k] && rb.sources[k]) book.sources[k] = rb.sources[k];
+    for (const ch of rb.chapters || []) { const c2 = (book.chapters || []).find((c) => c.title === ch.title); if (c2) for (const c of ch.categories) if (!c2.categories.includes(c)) c2.categories.push(c); }
+  }
+  const can = book.entries.filter((e) => !e.aliasOf), cardsSeen = new Set();
+  can.forEach((e) => (e.cardExamples || []).forEach((c) => cardsSeen.add(c.cardId)));
+  book.totalEntries = book.entries.length;
+  book.counts = Object.assign(book.counts || {}, { canonical: can.length, alias: book.entries.length - can.length, cases: can.filter((e) => e.kind === "Ruling case").length, cardLinked: can.filter((e) => e.cardExamples?.length).length, references: book.entries.reduce((n, e) => n + (e.cardExamples || []).length, 0), uniqueCards: cardsSeen.size });
+  const v = String(book.version || "2.2.0").split("."); v[2] = String((+v[2] || 0) + 1); book.version = v.join(".");
+  book.editionDate = today(); book.updated = new Date().toISOString();
+  const json = JSON.stringify(book);
+  const files = [{ path: RB_PATH, b64: textToB64(json + "\n") }];
+  const page = await readFile(RB_PAGE);
+  if (page && page.includes("const DB=")) { const a = page.indexOf("const DB="), z = page.indexOf("<\/script>", a); files.push({ path: RB_PAGE, b64: textToB64(page.slice(0, a) + "const DB=" + json.replace(/<\//g, "<\\/") + ";\n" + page.slice(z)) }); }
+  rbPending = book;
+  return files;
+}
+let rbPending = null;
+function rbDone() { if (rbPending) { rb = rbPending; rbBase = rb.updated; rbPending = null; } rbEdits.clear(); }
+const rbSummary = () => { const n = rbEdits.size; return n ? n + " ruling" + (n === 1 ? "" : "s") : ""; };
 
 /* ---------- start ---------- */
 $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (!b) return; tab = b.dataset.tab; render(); scrollTo(0, 0); });
 $("#bPub").onclick = publish;
-$("#bReload").onclick = () => { if (changed() && !confirm("Reload from GitHub? Changes you haven't published are lost.")) return; token ? load() : render(); };
+$("#bReload").onclick = () => { if (changed() && !confirm("Reload from GitHub? Changes you haven't published are lost.")) return; rb = null; rbTried = false; rbEdits.clear(); token ? load() : render(); };
 addEventListener("beforeunload", (e) => { if (changed()) { e.preventDefault(); e.returnValue = ""; } });
 (async () => { const pk = LS.get("pk", ""); if (pk) try { await loadPriv(pk, true); } catch {} if (token) load(); else render(); })();
 </script>
