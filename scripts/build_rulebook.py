@@ -26,6 +26,35 @@ for e in DB['entries']:
             x['cardId'] = 16178683
             x['url'] = (x.get('url') or '').replace('16178681', '16178683')
             x['qaUrl'] = (x.get('qaUrl') or '').replace('16178681', '16178683') or x.get('qaUrl')
+# a new edition from the editor keeps the rulings added in KodeX Control (addedBy: "control") that it doesn't have
+if '--import' in sys.argv and (root / 'data/rulebook.json').exists():
+    cur = json.loads((root / 'data/rulebook.json').read_text(encoding='utf-8'))
+    have = {e['term'].strip().lower() for e in DB['entries']}
+    nxt = max(int(re.sub(r'\D', '', e['id']) or 0) for e in DB['entries']) + 1
+    ids = {e['id'] for e in DB['entries']}
+    kept = 0
+    for e in cur.get('entries', []):
+        if e.get('addedBy') != 'control' or e['term'].strip().lower() in have:
+            continue
+        if e['id'] in ids:
+            e['id'] = f'KD-{nxt:03d}'
+            nxt += 1
+        e['relatedIds'] = [r for r in e.get('relatedIds') or [] if r in ids]
+        ids.add(e['id'])
+        DB['entries'].append(e)
+        for k in e.get('sourceIds') or []:
+            if k not in DB['sources'] and k in cur.get('sources', {}):
+                DB['sources'][k] = cur['sources'][k]
+        for ch in cur.get('chapters', []):
+            mine = next((c for c in DB['chapters'] if c['title'] == ch['title']), None)
+            if mine and e['category'] in ch['categories'] and e['category'] not in mine['categories']:
+                mine['categories'].append(e['category'])
+        kept += 1
+    if kept:
+        print(f'kept {kept} ruling(s) added in KodeX Control')
+if '--import' in sys.argv:
+    from datetime import datetime, timezone
+    DB['updated'] = datetime.now(timezone.utc).isoformat(timespec='seconds')
 ui = (root / 'rulebook/ui.html').read_text(encoding='utf-8')
 data = json.dumps(DB, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 (root / 'rulebook/index.html').write_text(ui.replace('/*KX-RULEBOOK-DATA*/', 'const DB=' + data + ';', 1), encoding='utf-8')
@@ -59,7 +88,7 @@ for e in DB['entries']:
     if e.get('sourceDate'):
         o['sd'] = e['sourceDate']
     entries.append(o)
-compact = {'v': DB.get('version'), 'title': DB.get('title'), 'date': DB.get('editionDate'), 'status': DB.get('status'),
+compact = {'v': DB.get('version'), 'u': DB.get('updated') or '', 'title': DB.get('title'), 'date': DB.get('editionDate'), 'status': DB.get('status'),
            'chapters': DB.get('chapters'), 'sources': {k: [v.get('title'), v.get('url'), v.get('authority')] for k, v in DB.get('sources', {}).items()},
            'entries': entries}
 js = ('/* The MEIOCG Perfect Rulebook, built into KodeX (made by scripts/build_rulebook.py from rulebook/index.html;\n'
