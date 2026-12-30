@@ -13,13 +13,14 @@
 /** What is new in this version, shown when the version card in Settings is opened. */
 function kxNotes() {
   return {
-    version: '10.5.5',
+    version: '10.5.6',
     date: 'December 2026',
     items: [
-      'Search and add cards right from the deck page: "Add cards" finds any card by name, archetype or text, with Monster, Spell, Trap and Extra Deck filters, and adds it to the Main, Extra or Side Deck without leaving the deck.',
-      'Each deck can follow its own banlist: OCG, TCG, Asian-English or No limits. Its cards are marked and checked with that list, and no card is ever taken out.',
-      'Duel Arena: choose the banlist for duels in Duel settings: the deck’s own list, OCG, TCG, Asian-English or No limits. Online, the host’s choice is used for both players.',
-      'Settings shows this version and its notes.'
+      'The MEIOCG Perfect Rulebook is in KodeX: search finds rulings first, above the cards, and the Rulebook button opens its chapters, topics and ruling cases.',
+      'Each ruling shows the cards it is about: tap one to open the card, or its Q&A straight away when the Rulebook names one.',
+      'A card’s page lists the Rulebook rulings about that card.',
+      'Links to a ruling (kodex.meiocg.org/#rule=…) or to a card and one of its Q&A (#card=…&qa=…) open right where they point, in the app and on the website. The full Rulebook page is at kodex.meiocg.org/rulebook/.',
+      'Also in 10.5.5: search and add cards from the deck page, a banlist for each deck (OCG, TCG, Asian-English or No limits) and for duels.'
     ]
   };
 }
