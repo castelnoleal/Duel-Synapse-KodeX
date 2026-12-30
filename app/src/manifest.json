@@ -1,7 +1,7 @@
 {
  "about": "KodeX source: files are joined in this order. 'open'/'close' are the <style>/<script> tags around a file. Created by Castel Noleal, creator of MEIOCG. See app/BLUEPRINT.md.",
- "version": 87,
- "build": "10.5.5",
+ "version": 88,
+ "build": "10.5.6",
  "files": [
   {
    "file": "0010-head.html",
@@ -529,6 +529,21 @@
   {
    "file": "1005-kx-v87-late.js",
    "open": "<script id=\"kx-v87-late\">",
+   "close": "</script>"
+  },
+  {
+   "file": "1015-kx-v88-rulebook-data.js",
+   "open": "<script id=\"kx-rulebook\">",
+   "close": "</script>"
+  },
+  {
+   "file": "1020-kx-v88.css",
+   "open": "<style id=\"kx-v88\">",
+   "close": "</style>"
+  },
+  {
+   "file": "1025-kx-v88-late.js",
+   "open": "<script id=\"kx-v88-late\">",
    "close": "</script>"
   },
   {

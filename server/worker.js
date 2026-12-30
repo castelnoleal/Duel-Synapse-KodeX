@@ -243,6 +243,23 @@ export default {
         });
       }
 
+      // The MEIOCG Perfect Rulebook: its page (rulebook/index.html) and its data for KodeX (data/rulebook.json)
+      if (url.pathname === "/rulebook") return Response.redirect(new URL("/rulebook/" + url.search + url.hash, url).toString(), 301);
+      if (url.pathname === "/rulebook/" || url.pathname === "/rulebook/index.html") {
+        return withHeaders(await githubFile("rulebook/index.html", env, 300), {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "public, max-age=300, stale-while-revalidate=1800",
+          "X-Content-Type-Options": "nosniff",
+        });
+      }
+      if (url.pathname === "/data/rulebook.json") {
+        return withHeaders(await githubFile("data/rulebook.json", env, 300), {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "public, max-age=300, stale-while-revalidate=1800",
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+        });
+      }
       // KodeX Control: the page MEIOCG publishes announcements, ads, codes and skins with (control/index.html)
       if (url.pathname === "/control/" || url.pathname === "/control/index.html" || url.pathname === "/control/manifest.webmanifest") {
         const file = url.pathname === "/control/" ? "control/index.html" : url.pathname.slice(1), html = file.endsWith(".html");
