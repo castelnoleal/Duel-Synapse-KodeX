@@ -63,17 +63,21 @@ test('settings panel opens and mobile card view works', async ({ browser }) => {
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#count')).toContainText(/cards/i, { timeout: 20000 });
 
-  await page.locator('#settingsFab').click();
+  // Settings open from the gear in the top bar.
+  await page.locator('#tbSettings').click();
   await expect(page.locator('#settingsPanel')).toBeVisible();
-  await expect(page.locator('#settingsFab')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#tbSettings')).toHaveAttribute('aria-expanded', 'true');
   // Close the panel again: on phones it covers the search results.
-  await page.locator('#settingsFab').click();
-  await expect(page.locator('#settingsFab')).toHaveAttribute('aria-expanded', 'false');
+  await page.locator('#tbSettings').click();
+  await expect(page.locator('#tbSettings')).toHaveAttribute('aria-expanded', 'false');
 
   await page.locator('#q').fill('8076');
   await expect(page.locator('.result').first()).toBeVisible({ timeout: 10000 });
   await page.locator('.result').first().click();
   await expect(page.locator('.detail')).toBeVisible({ timeout: 10000 });
+  // A card opens full screen on phones; ‹ Results goes back to the list.
+  await page.locator('#detail [data-back]').click();
+  await expect(page.locator('#results')).toBeVisible();
 
   expect(pageErrors, pageErrors.join('\n')).toEqual([]);
   await context.close();
