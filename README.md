@@ -68,6 +68,10 @@ Do not treat the database as complete until `metadata.json` reports a populated 
 
 MEIOCG is an independent project and is not affiliated with or endorsed by Konami or YGOPRODeck.
 
+## MEIOCG Perfect Rulebook
+
+Castel Noleal's rulebook, read at `kodex.meiocg.org/rulebook/`. `rulebook/ui.html` is the reader (home, search, chapters, A–Z, ruling cases, saved, sources, print/PDF, share sheet); `rulebook/index.html` is that page with the data put in. Each ruling has its own link, `kodex.meiocg.org/rulebook/KD-007`, which the worker serves with that ruling's title and text for link previews (picture: `assets/og/rulebook.png`). A new edition from the rulebook editor goes in with `python3 scripts/build_rulebook.py --import KodeX_Rulebook_vX.html` (it also rebuilds `data/rulebook.json` for the website and the KodeX app's offline copy). Test: `node tests/server/rulebook-route.test.mjs`.
+
 ## KodeX app
 
 The Android app's source is in `app/`. See `app/README.md`.

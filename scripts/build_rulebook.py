@@ -5,15 +5,30 @@ Reads the rulebook's data (const DB = {...} in the page) and writes:
   data/rulebook.json                    the whole rulebook, for kodex.meiocg.org/data/rulebook.json
   app/src/1015-kx-v88-rulebook-data.js  a compact copy built into KodeX, so rulings search works offline
 Run it after every new edition of the page:  python3 scripts/build_rulebook.py
+A new edition made in the rulebook editor (a page with const DB = {...}) goes in with:
+  python3 scripts/build_rulebook.py --import path/to/KodeX_Rulebook_vX.html
+The reader's look and features live in rulebook/ui.html; rulebook/index.html is ui.html with the data put in.
 Created by Castel Noleal, creator of MEIOCG. A project of Meta Insider OCG since 2023."""
 import json
 import re
+import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
-page = (root / 'rulebook/index.html').read_text(encoding='utf-8')
+src = Path(sys.argv[sys.argv.index('--import') + 1]) if '--import' in sys.argv else root / 'rulebook/index.html'
+page = src.read_text(encoding='utf-8')
 i = page.index('const DB=') + len('const DB=')
 DB, _ = json.JSONDecoder().raw_decode(page[i:])
+# known fixes to the data (the card is found by its Konami ID either way)
+for e in DB['entries']:
+    for x in e.get('cardExamples') or []:
+        if x.get('konamiId') == 11213 and x.get('cardId') == 16178681:  # Odd-Eyes Pendulum Dragon
+            x['cardId'] = 16178683
+            x['url'] = (x.get('url') or '').replace('16178681', '16178683')
+            x['qaUrl'] = (x.get('qaUrl') or '').replace('16178681', '16178683') or x.get('qaUrl')
+ui = (root / 'rulebook/ui.html').read_text(encoding='utf-8')
+data = json.dumps(DB, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+(root / 'rulebook/index.html').write_text(ui.replace('/*KX-RULEBOOK-DATA*/', 'const DB=' + data + ';', 1), encoding='utf-8')
 (root / 'data/rulebook.json').write_text(json.dumps(DB, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
 
 by_term = {e['term'].lower(): e['id'] for e in DB['entries']}

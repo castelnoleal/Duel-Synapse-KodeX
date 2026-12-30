@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090d">
+<!--og--><title>MEIOCG Perfect Rulebook · KodeX</title>
+<meta name="description" content="The MEIOCG Perfect Rulebook: every Yu-Gi-Oh! OCG rule, term and ruling case explained, searchable and linked to the cards in KodeX.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KodeX · Meta Insider OCG">
+<meta property="og:title" content="MEIOCG Perfect Rulebook · KodeX">
+<meta property="og:description" content="Every Yu-Gi-Oh! OCG rule, term and ruling case explained, searchable and linked to the cards in KodeX.">
+<meta property="og:url" content="https://kodex.meiocg.org/rulebook/">
+<meta property="og:image" content="https://kodex.meiocg.org/og/rulebook.png">
+<meta name="twitter:card" content="summary_large_image"><!--/og-->
+<link rel="icon" href="/meiocglogo.png">
+<link rel="license" href="https://kodex.meiocg.org/license">
+<style>
+:root{color-scheme:dark;--bg:#07090d;--panel:#10141b;--panel2:#161c26;--panel3:#1d2532;--text:#f5f7fb;--muted:#8d98aa;--sub:#b7c2d3;--line:#27303c;--a:#61a8ff;--a2:#8be1ff;--gold:#ffd374;--ok:#70e2c1;--r:14px;--top:64px}
+*{box-sizing:border-box}html{scroll-padding-top:calc(var(--top) + 12px)}
+body{margin:0;background:radial-gradient(1200px 520px at 50% -180px,#14304f88,transparent),var(--bg);color:var(--text);font:15.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100dvh}
+a{color:var(--a2);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--a2);outline-offset:2px;border-radius:8px}[hidden]{display:none!important}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+mark{background:#1e5b78;color:#dff8ff;border-radius:3px;padding:0 1px}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;height:var(--top);display:flex;align-items:center;gap:14px;padding:0 18px;background:#07090dcc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #ffffff10}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);min-width:0;flex:none}.brand:hover{text-decoration:none}
+.brand img{width:34px;height:34px;border-radius:9px}.brand b{display:block;font-size:15px;line-height:1.1;letter-spacing:-.2px}.brand small{display:block;font-size:11px;color:var(--a2);letter-spacing:.14em;font-weight:700;text-transform:uppercase}
+.search{flex:1;max-width:640px;margin:0 auto;position:relative;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:1px solid #33435a;border-radius:12px;background:#0e141d;transition:border-color .15s,box-shadow .15s}
+.search:focus-within{border-color:var(--a);box-shadow:0 0 0 4px #61a8ff22}.search svg{color:var(--muted)}
+.search input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;font-size:16px}.search input::-webkit-search-cancel-button{display:none}
+.kbd{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.top .acts{display:flex;gap:6px;flex:none}
+.ib{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;min-width:40px;padding:0 12px;border-radius:11px;color:var(--sub);font-size:14px;font-weight:600;white-space:nowrap}
+.ib:hover{background:#ffffff0d;color:var(--text)}.ib .n{font-size:11px;background:var(--panel3);border-radius:99px;padding:0 7px;color:var(--gold)}
+/* layout */
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;max-width:1240px;margin:0 auto;padding:22px 20px 60px}
+.side{position:sticky;top:calc(var(--top) + 18px);align-self:start;max-height:calc(100dvh - var(--top) - 36px);overflow:auto;scrollbar-width:thin;scrollbar-color:#2c3a4d transparent;padding-right:4px}
+.side h6{margin:18px 10px 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;color:var(--sub);font-size:14px;font-weight:550}
+.nav a:hover{background:#ffffff0a;color:var(--text);text-decoration:none}.nav a.on{background:#61a8ff1c;color:#dcebff}.nav a .c{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:500}
+.nav a .dot{width:8px;height:8px;border-radius:50%;background:var(--tone);flex:none}
+main{min-width:0}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:0 0 10px}.crumb a{color:var(--muted)}.crumb a:hover{color:var(--text)}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;letter-spacing:-.8px;margin:4px 0 10px}
+h2{font-size:20px;letter-spacing:-.3px;margin:34px 0 12px;display:flex;align-items:center;gap:10px}h2 a{font-size:13px;font-weight:600;margin-left:auto}
+.lead{color:var(--sub);font-size:16.5px;max-width:720px;margin:0 0 18px}
+/* home */
+.hero{padding:26px 26px 22px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#132238,#0f141c 60%);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#61a8ff33,transparent 70%)}
+.hero .eyebrow{font-size:11px;letter-spacing:.16em;font-weight:800;color:var(--a2);text-transform:uppercase}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.stat{background:#ffffff0b;border:1px solid #ffffff12;border-radius:99px;padding:5px 12px;font-size:13px;color:var(--sub)}.stat b{color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--sub);font-size:13.5px;font-weight:550;white-space:nowrap}
+.chip:hover{border-color:#3f5370;color:var(--text);text-decoration:none}.chip[aria-pressed=true]{background:#61a8ff24;border-color:#61a8ff66;color:#e1eeff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--text);transition:border-color .15s,transform .15s}
+.tile:hover{border-color:#3e5574;transform:translateY(-1px);text-decoration:none}
+.tile .no{font-size:12px;font-weight:800;color:var(--tone,var(--a2));letter-spacing:.08em}.tile b{font-size:16px;line-height:1.3}.tile p{margin:0;color:var(--muted);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.tile .c{font-size:12px;color:var(--sub);margin-top:auto}
+/* lists */
+.list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
+.item{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-bottom:1px solid var(--line);color:var(--text);position:relative}
+.item:last-child{border-bottom:0}.item:hover,.item.sel{background:#ffffff08;text-decoration:none}.item.sel{box-shadow:inset 3px 0 var(--a)}
+.item .bar{width:4px;align-self:stretch;border-radius:4px;background:var(--tone);flex:none;opacity:.85}
+.item .t{display:block;font-weight:650;font-size:15.5px;line-height:1.35}.item .s{display:block;color:var(--muted);font-size:13.5px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .m{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12px;color:var(--sub);margin-top:5px}.item .body{flex:1;min-width:0}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--tone)}.tag:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--panel3);color:var(--sub)}.badge.case{background:#bcabff22;color:#d6cbff}.badge.jar{background:#f2abcc22;color:#f7c5dc}.badge.gold{background:#ffd37422;color:var(--gold)}
+.pinb{color:var(--muted);padding:4px;border-radius:8px;margin:-2px -4px 0 0}.pinb:hover{color:var(--gold);background:#ffffff0c}.pinb.on{color:var(--gold)}.pinb.on svg{fill:currentColor}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}.toolbar .sp{flex:1}
+select.sel{height:36px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--sub);padding:0 12px;font-size:13.5px}
+.count{font-size:13px;color:var(--muted);margin:0 0 10px}
+.empty{padding:34px 20px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
+.letters{display:flex;flex-wrap:wrap;gap:4px;position:sticky;top:var(--top);background:var(--bg);padding:10px 0;z-index:3}.letters a{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--line);color:var(--sub);font-weight:700;font-size:13px}.letters a:hover{border-color:var(--a);text-decoration:none}
+.group h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px}
+/* entry */
+.entry{max-width:820px}
+.entry .head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
+.actbar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 15px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:14px;font-weight:600}
+.btn:hover{border-color:#41587a;text-decoration:none}.btn.p{background:var(--a);border-color:var(--a);color:#04111f}.btn.p:hover{background:#7cb8ff}.btn.on{color:var(--gold);border-color:#ffd37466}.btn.on svg{fill:currentColor}
+.def{font-size:18.5px;line-height:1.55;font-weight:600;padding:18px 20px;border-radius:var(--r);background:linear-gradient(90deg,#61a8ff1c,#61a8ff08);border-left:4px solid var(--tone,var(--a));margin:0 0 6px}
+.def small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tone,var(--a2));font-weight:800;margin-bottom:6px}
+.sec{margin:22px 0}.sec h4{margin:0 0 6px;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}.sec p{margin:0;font-size:16px;color:#e3e9f3}
+.qa{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:var(--r);background:var(--panel2);border:1px solid var(--line);margin:18px 0}.qa a{font-weight:650}.qa small{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.ccard{display:flex;gap:12px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.ccard img{width:56px;height:82px;object-fit:cover;border-radius:6px;background:var(--panel3);flex:none}
+.ccard b{display:block;font-size:14.5px;line-height:1.3}.ccard p{margin:4px 0 8px;font-size:12.5px;color:var(--muted)}.ccard .l{display:flex;flex-wrap:wrap;gap:6px}
+.ccard .l a{font-size:12.5px;font-weight:650;padding:4px 10px;border-radius:99px;background:#61a8ff1a;color:#bfdcff}.ccard .l a:hover{background:#61a8ff33;text-decoration:none}
+.src{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:1px solid var(--line)}.src:first-of-type{border-top:0}.src small{color:var(--muted);font-size:12.5px}
+.foot-note{font-size:12.5px;color:var(--muted);margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:30px}.pn a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--text)}.pn a:hover{border-color:#41587a;text-decoration:none}.pn small{color:var(--muted);font-size:12px}.pn .nx{text-align:right;grid-column:2}
+/* share sheet + toast */
+.scrim{position:fixed;inset:0;background:#000a;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;animation:fade .15s}
+.sheet{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 30px 80px #000c;animation:up .18s ease-out}
+.sheet h5{margin:0 0 2px;font-size:17px}.sheet .st{color:var(--muted);font-size:13px;margin:0 0 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linkrow{display:flex;gap:8px}.linkrow input{flex:1;min-width:0;height:42px;border-radius:11px;border:1px solid var(--line);background:#0b1017;padding:0 12px;color:var(--sub);font-size:13.5px}
+.sharegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.sharegrid a,.sharegrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:12px;background:var(--panel2);color:var(--sub);font-size:12px;font-weight:600}.sharegrid a:hover,.sharegrid button:hover{background:var(--panel3);color:var(--text);text-decoration:none}
+.sharegrid .ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:#e9f2ff;color:#06121f;font-weight:650;font-size:14px;padding:10px 16px;border-radius:99px;z-index:50;transition:.2s;pointer-events:none}#toast.on{opacity:1;transform:translateX(-50%)}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(14px);opacity:0}}
+/* bottom tabs (phones) */
+.tabs{display:none}
+footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:12.5px}
+#printbook{display:none}
+@media(max-width:900px){
+ .wrap{grid-template-columns:1fr;padding:16px 14px 110px}.side{display:none}
+ .top{padding:0 12px;gap:10px}.brand div{display:none}.top .acts .lbl{display:none}.kbd{display:none}
+ .tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0a0e14ee;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid #ffffff12;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--muted);font-size:11px;font-weight:600;border-radius:10px}.tabs a.on{color:var(--a2)}.tabs a:hover{text-decoration:none}.tabs svg.i{width:21px;height:21px}
+ .hero{padding:20px 18px}.hero .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}.hero .chips::-webkit-scrollbar{display:none}.def{font-size:17px;padding:15px 16px}.pn{grid-template-columns:1fr}.pn .nx{grid-column:1}
+ .top .acts a[href="#saved"]{display:none}.top .ib{padding:0 8px}
+ .actbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.actbar .btn{flex-direction:column;gap:3px;height:58px;padding:0 4px;font-size:12px}
+ .letters a{width:30px;height:30px}
+}
+@media print{
+ body{background:#fff;color:#000;font-size:10pt}.top,.wrap,.tabs,footer,#toast{display:none!important}#printbook{display:block!important;padding:0 8mm}
+ #printbook h1{font-size:20pt}#printbook h2{break-before:page;font-size:15pt}#printbook .pe{break-inside:avoid;margin:10px 0;border-top:1px solid #ccc;padding-top:6px}#printbook a{color:#17447c}#printbook small{color:#555}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="#" aria-label="Rulebook home"><img src="/meiocglogo.png" alt="" onerror="this.style.display='none'"><div><small>KodeX</small><b>Perfect Rulebook</b></div></a>
+ <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search the Rulebook…" autocomplete="off" enterkeyhint="search" aria-label="Search the Rulebook"><button id="qx" class="ib" style="height:30px;min-width:30px;padding:0" aria-label="Clear search" hidden><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="kbd">/</span></label>
+ <div class="acts"><a class="ib" href="#saved" title="Saved rulings"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="lbl">Saved</span><span class="n" id="savedN">0</span></a><button class="ib" id="shareTop" title="Share this page"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span class="lbl">Share</span></button></div>
+</header>
+<div class="wrap">
+ <aside class="side" aria-label="Rulebook contents"><nav class="nav" id="side"></nav></aside>
+ <main id="main" tabindex="-1"></main>
+</div>
+<footer>Independent MEIOCG educational publication by Castel Noleal, creator of MEIOCG — not a Konami publication or a substitute for a qualified judge. No current card legality is implied. Check disputed interactions against the latest official OCG Q&amp;A. A project of Meta Insider OCG since 2023 · <a href="https://kodex.meiocg.org/">KodeX</a> · <a href="https://kodex.meiocg.org/license">License</a></footer>
+<nav class="tabs" id="tabs" aria-label="Rulebook sections">
+ <a href="#" data-tab="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+ <a href="#chapters" data-tab="chapters"><svg class="i" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></svg>Chapters</a>
+ <a href="#q=" data-tab="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
+ <a href="#az" data-tab="az"><svg class="i" viewBox="0 0 24 24"><path d="M4 18 8 6l4 12M5.5 14h5M14 6h6l-6 12h6"/></svg>A–Z</a>
+ <a href="#saved" data-tab="saved"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</a>
+</nav>
+<div id="toast" role="status"></div>
+<div id="printbook"></div>
+<input type="file" id="upload" accept=".json,application/json" hidden>
+<script>
+/*KX-RULEBOOK-DATA*/
+</script>
+<script>
+/* MEIOCG Perfect Rulebook · reader. Written by Castel Noleal, creator of MEIOCG. A project of Meta Insider OCG since 2023.
+   Every view has its own link: #rule=KD-007 (shared as /rulebook/KD-007), #q=…, #chapter=…, #chapters, #az, #cases, #jargon, #saved, #sources. */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9#]+/g,' ').trim();
+const canonical=DB.entries.filter(x=>!x.aliasOf),allById=new Map(DB.entries.map(x=>[x.id,x]));
+const byId=id=>{const x=allById.get(id);return x&&x.aliasOf?allById.get(x.aliasOf):x};
+const byTerm=(a,b)=>a.term.localeCompare(b.term);
+const slug=s=>norm(s).replace(/#/g,'').replace(/ /g,'-');
+const SITE=/(^|\.)kodex\.meiocg\.org$/.test(location.hostname)?location.origin+'/':'https://kodex.meiocg.org/';
+const tone=x=>x.kind==='Ruling case'?'#bcabff':x.kind==='Community'?'#f2abcc':/Summon|Location/.test(x.category)?'#70e2c1':/Battle|Turn/.test(x.category)?'#ffac8d':/Chain|Effect|Timing/.test(x.category)?'#a5adff':'#81c5ff';
+const CH_TONES=['#81c5ff','#ffac8d','#70e2c1','#a5adff','#8be1ff','#f2abcc','#ffd374'];
+const chapters=DB.chapters.map((c,i)=>({...c,n:i+1,slug:slug(c.title),tone:CH_TONES[i%7],entries:canonical.filter(e=>c.categories.includes(e.category)).sort(byTerm)}));
+const chapterOf=e=>chapters.find(c=>c.categories.includes(e.category));
+const cases=canonical.filter(e=>e.kind==='Ruling case').sort((a,b)=>(b.sourceDate||'').localeCompare(a.sourceDate||'')||byTerm(a,b));
+const KIND={'Formal':'Rule','Ruling case':'Ruling case','Community':'Player term','Search alias':'Other name','Technical':'Technical'};
+const dateLabel=d=>d?new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'';
+const qaNo=x=>(x.sourceIds.find(k=>/^QA-\d+/.test(k))||'').slice(3);
+const I={share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',save:'<path d="M6 3h12v18l-6-4-6 4z"/>',link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><path d="M6 14h12v7H6z"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',home:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',az:'<path d="M4 18 8 6l4 12M5.5 14h5M14 6h6l-6 12h6"/>',scale:'<path d="M12 3v18M5 21h14M6 7h12M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/>',chat:'<path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/>',src:'<path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/>',back:'<path d="M15 18l-6-6 6-6"/>',next:'<path d="M9 18l6-6-6-6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',card:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6"/>'};
+const ic=(n,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}>${I[n]||''}</svg>`;
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch{return null}}
+let saved=new Set(store('meiocg-kodex-rulebook-saved-v2')||[]),recent=store('meiocg-kodex-rulebook-recent')||[];
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+
+/* ---------- search (every field of an entry, its other names, card names and IDs, Q&A numbers, dates) ---------- */
+const fields=x=>({term:[x.term,...(x.aliases||[]),x.id],cards:x.cardExamples.flatMap(c=>[c.name,String(c.cardId),String(c.konamiId),c.relevance]),definition:[x.definition],use:[x.use],technical:[x.technical],other:[...(x.related||[]),x.category,x.kind,x.cardRelation,...x.sourceIds.map(s=>s.replace('QA-','#')),x.sourceDate||'']});
+const index=canonical.map(x=>({x,p:Object.fromEntries(Object.entries(fields(x)).map(([k,v])=>[k,v.map(norm)]))}));
+function search(query,kind='',cat=''){
+ const raw=String(query||'').trim(),q=norm(raw),w=q.split(' ').filter(Boolean),out=[];
+ for(const {x,p} of index){
+  if(kind&&x.kind!==kind||cat&&x.category!==cat)continue;
+  if(/^#?\d{4,6}$/.test(raw)&&x.sourceIds.includes('QA-'+raw.replace('#',''))){out.push({x,s:2000});continue}
+  const all=Object.values(p).flat();
+  if(w.length&&!w.every(t=>all.some(a=>a.includes(t))))continue;
+  let s=!q?0:p.term[0]===q?1500:p.term.includes(q)?1200:p.term[0].startsWith(q)?900:p.term.some(a=>a.startsWith(q))?800:p.term[0].includes(q)?600:p.cards.some(a=>a===q)?550:w.every(t=>p.term.some(a=>a.includes(t)))?450:p.cards.some(a=>a.includes(q))?350:p.definition[0].includes(q)?250:100;
+  if(saved.has(x.id))s+=20;out.push({x,s})}
+ return out.sort((a,b)=>b.s-a.s||byTerm(a.x,b.x)).map(a=>a.x)}
+const words=()=>norm($('q').value).split(' ').filter(t=>t.length>1).sort((a,b)=>b.length-a.length);
+function hi(s){const w=words().map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));if(!w.length)return esc(s);return String(s).split(new RegExp('('+w.join('|')+')','ig')).map((a,i)=>i%2?'<mark>'+esc(a)+'</mark>':esc(a)).join('')}
+function snippet(x){const w=words();const base=x.kind==='Ruling case'?x.use:x.definition;if(!w.length)return esc(base);
+ const parts=[x.definition,x.use,x.technical,...x.cardExamples.map(c=>c.name+' — '+c.relevance)].flatMap(s=>String(s).split(/(?<=[.!?])\s+/));
+ const sc=s=>w.filter(t=>norm(s).includes(t)).length;parts.sort((a,b)=>sc(b)-sc(a));return hi(parts[0]&&sc(parts[0])?parts[0]:base)}
+
+/* ---------- pieces ---------- */
+const kindBadge=x=>`<span class="badge${x.kind==='Ruling case'?' case':x.kind==='Community'?' jar':''}">${esc(KIND[x.kind]||x.kind)}</span>`;
+function item(x,opt={}){const pin=saved.has(x.id),qa=qaNo(x);
+ return `<a class="item" href="#rule=${x.id}" data-id="${x.id}" style="--tone:${tone(x)}"><span class="bar"></span><span class="body"><span class="t">${opt.plain?esc(x.term):hi(x.term)}</span><span class="s">${opt.plain?esc(x.kind==='Ruling case'?x.use:x.definition):snippet(x)}</span><span class="m"><span class="tag">${esc(x.category)}</span>${x.kind!=='Formal'?kindBadge(x):''}${x.kind==='Ruling case'&&x.sourceDate?`<span>${esc(dateLabel(x.sourceDate))}${qa?' · Q&amp;A #'+qa:''}</span>`:''}${x.cardExamples.length?`<span>${x.cardExamples.length} card${x.cardExamples.length>1?'s':''}</span>`:''}</span></span><button class="pinb${pin?' on':''}" data-pin="${x.id}" aria-label="${pin?'Remove from saved':'Save'}: ${esc(x.term)}" title="${pin?'Saved':'Save'}">${ic('save')}</button></a>`}
+const list=(xs,opt)=>xs.length?`<div class="list">${xs.map(x=>item(x,opt)).join('')}</div>`:'';
+const crumb=parts=>`<nav class="crumb" aria-label="You are here"><a href="#">Rulebook</a>${parts.map(([t,h])=>` <span>›</span> ${h?`<a href="${h}">${esc(t)}</a>`:`<span>${esc(t)}</span>`}`).join('')}</nav>`;
+
+/* ---------- views ---------- */
+const main=$('main');let view='home',lastKey='';
+function setView(v,title,shareUrl,shareText){view=v;document.title=(title?title+' · ':'')+'MEIOCG Perfect Rulebook';
+ main._share={url:shareUrl||SITE+'rulebook/',title:title||'MEIOCG Perfect Rulebook',text:shareText||'The MEIOCG Perfect Rulebook — every Yu-Gi-Oh! OCG rule and ruling, explained.'};
+ const tab=v==='entry'||v==='chapter'?'chapters':v==='search'||v==='cases'||v==='jargon'?'search':v;
+ document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===tab));
+ document.querySelectorAll('#side a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===location.hash||(!location.hash||location.hash==='#')&&a.getAttribute('href')==='#'))}
+function sideNav(){
+ $('side').innerHTML=`<a href="#">${ic('home')}Home</a><a href="#cases">${ic('scale')}Ruling cases<span class="c">${cases.length}</span></a><a href="#jargon">${ic('chat')}Player terms<span class="c">${canonical.filter(e=>e.kind==='Community').length}</span></a><a href="#az">${ic('az')}A–Z index<span class="c">${canonical.length}</span></a><a href="#saved">${ic('save')}Saved<span class="c" id="savedS">${saved.size}</span></a>
+ <h6>Chapters</h6>${chapters.map(c=>`<a href="#chapter=${c.slug}" style="--tone:${c.tone}"><span class="dot"></span>${esc(c.title)}<span class="c">${c.entries.length}</span></a>`).join('')}
+ <h6>More</h6><a href="#sources">${ic('src')}Sources</a><a href="#" data-print>${ic('print')}Print / save as PDF</a><a href="${SITE}">${ic('card')}Open KodeX</a>`}
+function home(){
+ const pop=['Chain','SEGOC','Spell Speed','Damage Step','Target','Cost','Quick Effect','Negate activation','Xyz Material','Link Summon','Pendulum Summon','Hand trap'].map(t=>canonical.find(e=>e.term===t)).filter(Boolean);
+ const rec=recent.map(byId).filter(Boolean).slice(0,6);
+ main.innerHTML=`<section class="hero"><div class="eyebrow">KodeX · Meta Insider OCG</div><h1>The MEIOCG Perfect Rulebook</h1><p class="lead">Every rule, term and ruling case of the Yu-Gi-Oh! OCG, explained simply and linked to the cards in KodeX. Search anything above, or start with a chapter.</p>
+ <div class="chips">${pop.map(e=>`<a class="chip" href="#rule=${e.id}">${esc(e.term)}</a>`).join('')}</div>
+ <div class="stats"><span class="stat"><b>${canonical.length}</b> entries</span><span class="stat"><b>${cases.length}</b> ruling cases</span><span class="stat"><b>${DB.counts?.uniqueCards||''}</b> cards linked</span><span class="stat">Edition <b>${esc(DB.version)}</b> · ${esc(dateLabel(DB.editionDate))}</span></div></section>
+ ${rec.length?`<h2>Continue reading</h2>${list(rec,{plain:1})}`:''}
+ <h2>Chapters <a href="#chapters">All chapters</a></h2><div class="grid">${chapters.map(c=>`<a class="tile" href="#chapter=${c.slug}" style="--tone:${c.tone}"><span class="no">CHAPTER ${c.n}</span><b>${esc(c.title)}</b><p>${esc(c.intro)}</p><span class="c">${c.entries.length} entries</span></a>`).join('')}</div>
+ <h2>Latest ruling cases <a href="#cases">All ${cases.length}</a></h2>${list(cases.slice(0,5),{plain:1})}
+ <h2>Browse</h2><div class="grid"><a class="tile" href="#az" style="--tone:#8be1ff"><span class="no">INDEX</span><b>A–Z of every term</b><p>All ${canonical.length} entries in alphabetical order.</p></a><a class="tile" href="#jargon" style="--tone:#f2abcc"><span class="no">PLAYER TERMS</span><b>Competitive vocabulary</b><p>What players mean by brick, hand trap, floodgate, OTK and more.</p></a><a class="tile" href="#sources" style="--tone:#ffd374"><span class="no">SOURCES</span><b>Where it comes from</b><p>The official rulebook, the OCG Q&amp;A database and the other references used.</p></a></div>`;
+ setView('home')}
+function chaptersView(){main.innerHTML=crumb([['Chapters']])+`<h1>Chapters</h1><p class="lead">The Rulebook in reading order, from starting a Duel to organized play.</p><div class="grid">${chapters.map(c=>`<a class="tile" href="#chapter=${c.slug}" style="--tone:${c.tone}"><span class="no">CHAPTER ${c.n}</span><b>${esc(c.title)}</b><p>${esc(c.intro)}</p><span class="c">${c.entries.length} entries · ${c.categories.length} topics</span></a>`).join('')}</div>`;setView('chapters','Chapters',SITE+'rulebook/#chapters')}
+function chapterView(s){const c=chapters.find(x=>x.slug===s)||chapters[+s-1];if(!c)return home();
+ main.innerHTML=crumb([['Chapters','#chapters'],[c.title]])+`<div style="--tone:${c.tone}"><span class="tag">Chapter ${c.n} of ${chapters.length}</span><h1>${esc(c.title)}</h1><p class="lead">${esc(c.intro)}</p></div>
+ <div class="toolbar"><div class="chips">${c.categories.map(k=>`<a class="chip" href="#chapter=${c.slug}" data-jumpcat="${esc(slug(k))}">${esc(k)} <span style="color:var(--muted)">${c.entries.filter(e=>e.category===k).length}</span></a>`).join('')}</div><span class="sp"></span><button class="btn" data-share>${ic('share')}Share chapter</button></div>
+ ${c.categories.map(k=>{const xs=c.entries.filter(e=>e.category===k);return xs.length?`<div class="group" id="cat-${slug(k)}"><h3>${esc(k)}</h3>${list(xs,{plain:1})}</div>`:''}).join('')}
+ <div class="pn">${c.n>1?`<a href="#chapter=${chapters[c.n-2].slug}"><small>← Previous chapter</small>${esc(chapters[c.n-2].title)}</a>`:'<span></span>'}${c.n<chapters.length?`<a class="nx" href="#chapter=${chapters[c.n].slug}"><small>Next chapter →</small>${esc(chapters[c.n].title)}</a>`:''}</div>`;
+ setView('chapter',c.title,SITE+'rulebook/#chapter='+c.slug,c.intro)}
+let filt={kind:'',cat:''};
+function searchView(q,kind,cat){filt={kind:kind||'',cat:cat||''};if($('q').value!==q)$('q').value=q;$('qx').hidden=!q;
+ const xs=search(q,filt.kind,filt.cat),title=filt.kind==='Ruling case'&&!q?'Ruling cases':filt.kind==='Community'&&!q?'Player terms':q?`“${q}”`:'Search';
+ const cats=[...new Set(canonical.map(e=>e.category))].sort();
+ main.innerHTML=(q||filt.kind?'':crumb([['Search']]))+`<h1>${esc(title)}</h1>
+ <div class="toolbar"><div class="chips" role="group" aria-label="Show">${[['','Everything'],['Formal','Rules'],['Ruling case','Ruling cases'],['Community','Player terms']].map(([k,t])=>`<button class="chip" data-kind="${k}" aria-pressed="${filt.kind===k}">${t}</button>`).join('')}</div><select class="sel" id="catSel" aria-label="Topic"><option value="">All topics</option>${cats.map(c=>`<option${c===filt.cat?' selected':''}>${esc(c)}</option>`).join('')}</select><span class="sp"></span>${q||filt.kind?`<button class="btn" data-share>${ic('share')}Share results</button>`:''}</div>
+ <p class="count">${xs.length} ${xs.length===1?'entry':'entries'}${q?' · ↑ ↓ to move, Enter to open':''}</p>
+ ${xs.length?list(xs.slice(0,lim)):`<div class="list"><div class="empty"><b>No entries match “${esc(q)}”</b>Try fewer words, another name for it, or a card name. ${filt.kind||filt.cat?'<br><button class="chip" data-clearf style="margin-top:10px">Search everything</button>':''}</div></div>`}
+ ${xs.length>lim?`<p style="text-align:center"><button class="btn" data-more>Show all ${xs.length}</button></p>`:''}`;
+ const sh=new URLSearchParams();if(q)sh.set('q',q);if(filt.kind)sh.set('type',filt.kind);if(filt.cat)sh.set('topic',filt.cat);
+ setView(filt.kind==='Ruling case'&&!q?'cases':filt.kind==='Community'&&!q?'jargon':'search',title,SITE+'rulebook/#'+sh.toString().replace(/\+/g,'%20'));sel=-1}
+let lim=60,sel=-1;
+function azView(){const groups={};for(const e of [...canonical].sort(byTerm)){const L=/[a-z]/i.test(e.term[0])?e.term[0].toUpperCase():'#';(groups[L]=groups[L]||[]).push(e)}
+ main.innerHTML=crumb([['A–Z index']])+`<h1>A–Z index</h1><p class="lead">All ${canonical.length} entries. Other names a term goes by are found by Search.</p><div class="letters">${Object.keys(groups).map(L=>`<a href="#az" data-jumpcat="az-${L}">${L}</a>`).join('')}</div>${Object.entries(groups).map(([L,xs])=>`<div class="group" id="cat-az-${L}"><h3>${L}</h3>${list(xs,{plain:1})}</div>`).join('')}`;setView('az','A–Z index',SITE+'rulebook/#az')}
+function savedView(){const xs=[...saved].map(byId).filter(Boolean).sort(byTerm);
+ main.innerHTML=crumb([['Saved']])+`<h1>Saved</h1><p class="lead">Rulings you saved on this device. Tap ${ic('save',15)} on any entry to save it.</p><div class="toolbar">${xs.length?`<button class="btn" data-sharesaved>${ic('share')}Share this list</button><button class="btn" data-export>${ic('copy')}Back up</button>`:''}<button class="btn" data-import>Restore backup</button></div>${list(xs,{plain:1})||'<div class="list"><div class="empty"><b>Nothing saved yet</b>Save rulings you look up often and they will wait for you here.</div></div>'}`;setView('saved','Saved')}
+function listView(ids){const xs=ids.map(byId).filter(Boolean);main.innerHTML=crumb([['Shared list']])+`<h1>Shared list</h1><p class="lead">${xs.length} rulings someone shared with you.</p><div class="toolbar"><button class="btn p" data-saveall="${xs.map(x=>x.id).join(',')}">${ic('save')}Save all</button></div>${list(xs,{plain:1})}`;setView('list','Shared list',location.href)}
+function sourcesView(){main.innerHTML=crumb([['Sources']])+`<h1>Sources</h1><p class="lead">Official references take precedence. General entries are editorial explanations, not individually verified official rulings; ruling cases cite the official OCG Q&amp;A they come from.</p><div class="list" style="padding:4px 16px">${Object.entries(DB.sources).map(([k,s])=>`<div class="src"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)} ${ic('ext',13)}</a><small>${esc(s.authority)}${s.date?' · '+esc(s.date):''} · ${canonical.filter(e=>e.sourceIds.includes(k)).length} entries</small></div>`).join('')}</div>`;setView('sources','Sources',SITE+'rulebook/#sources')}
+function entryView(id){const x=byId(id);if(!x){main.innerHTML=`<div class="list"><div class="empty"><b>That ruling isn't in this edition</b><a href="#">Back to the Rulebook</a></div></div>`;return setView('entry')}
+ const c=chapterOf(x),r=x.kind==='Ruling case',pin=saved.has(x.id),qa=qaNo(x),key=x.sourceIds.find(k=>k.startsWith('QA-')),src=key&&DB.sources[key];
+ const i=c?c.entries.indexOf(x):-1,prev=i>0?c.entries[i-1]:null,next=c&&i<c.entries.length-1?c.entries[i+1]:null;
+ const others=r?cases.filter(y=>y!==x&&((key&&y.sourceIds.includes(key))||y.cardExamples.some(a=>x.cardExamples.some(b=>a.cardId===b.cardId)))):[];
+ const sec=(t,v)=>v?`<div class="sec"><h4>${t}</h4><p>${esc(v)}</p></div>`:'';
+ main.innerHTML=`<article class="entry" style="--tone:${tone(x)}">${crumb(c?[[c.title,'#chapter='+c.slug],[x.category,'#chapter='+c.slug+'&topic='+encodeURIComponent(x.category)]]:[[x.category]])}
+ <div class="head"><span class="tag">${esc(x.category)}</span>${kindBadge(x)}${x.format?`<span class="badge">${esc(x.format)}</span>`:''}${pin?'<span class="badge gold">Saved</span>':''}</div>
+ <h1>${esc(x.term)}</h1>
+ <div class="actbar"><button class="btn p" data-share>${ic('share')}Share</button><button class="btn" data-copylink>${ic('link')}Copy link</button><button class="btn${pin?' on':''}" data-pin="${x.id}">${ic('save')}${pin?'Saved':'Save'}</button><button class="btn" data-copytext>${ic('copy')}Copy text</button></div>
+ ${r?`<div class="def"><small>Question</small>${esc(x.use)}</div><div class="sec"><h4>Answer</h4><p style="font-size:17px;font-weight:600">${esc(x.definition)}</p></div>`:`<div class="def"><small>In one line</small>${esc(x.definition)}</div>${sec('How to use it',x.use)}`}
+ ${src?`<div class="qa"><a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.title)} ${ic('ext',13)}</a><small>Official OCG Q&amp;A${x.sourceDate?' · '+esc(dateLabel(x.sourceDate)):''}${x.sourceIds.includes('YG-NOV26')?' · from a ruling roundup':''}</small></div>`:''}
+ ${sec(r?'Why — the principle':'Technical note',x.technical)}
+ ${x.cardExamples.length?`<div class="sec"><h4>Cards</h4><div class="cards">${x.cardExamples.map(k=>`<div class="ccard"><img loading="lazy" alt="" src="https://images.ygoprodeck.com/images/cards_small/${encodeURIComponent(k.cardId)}.jpg" onerror="this.style.visibility='hidden'"><div><b>${esc(k.name)}</b>${k.relevance&&!/^Illustrates this topic/.test(k.relevance)?`<p>${esc(k.relevance)}</p>`:'<p></p>'}<div class="l"><a href="${esc(k.url||SITE+'#card='+k.cardId)}">Card &amp; rulings</a>${k.qaUrl?`<a href="${esc(k.qaUrl)}">Q&amp;A #${esc((/qa=(\d+)/.exec(k.qaUrl)||[])[1]||'')}</a>`:''}</div></div></div>`).join('')}</div></div>`:''}
+ ${others.length?`<div class="sec"><h4>Compare with</h4>${list(others,{plain:1})}</div>`:''}
+ ${x.relatedIds?.length?`<div class="sec"><h4>Related</h4><div class="chips">${x.relatedIds.map(byId).filter(Boolean).map(y=>`<a class="chip" href="#rule=${y.id}">${esc(y.term)}</a>`).join('')}</div></div>`:''}
+ ${x.aliases?.length?`<div class="sec"><h4>Also called</h4><p style="color:var(--sub)">${x.aliases.map(esc).join(' · ')}</p></div>`:''}
+ ${x.sourceIds.length?`<div class="sec"><h4>Sources</h4>${x.sourceIds.map(k=>DB.sources[k]).filter(Boolean).map(s=>`<div class="src"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)} ${ic('ext',13)}</a><small>${esc(s.authority)}</small></div>`).join('')}</div>`:''}
+ <p class="foot-note">${esc(x.verification||'')}${x.reviewed?' · reviewed '+esc(dateLabel(x.reviewed)):''} · ${esc(x.id)}</p>
+ <div class="pn">${prev?`<a href="#rule=${prev.id}"><small>← Previous in ${esc(c.title)}</small>${esc(prev.term)}</a>`:'<span></span>'}${next?`<a class="nx" href="#rule=${next.id}"><small>Next →</small>${esc(next.term)}</a>`:''}</div></article>`;
+ recent=[x.id,...recent.filter(y=>y!==x.id)].slice(0,12);store('meiocg-kodex-rulebook-recent',recent);
+ setView('entry',x.term,SITE+'rulebook/'+x.id,(r?x.use+' — ':'')+x.definition);main._entry=x}
+
+/* ---------- router: every view is a link; Back and Forward work ---------- */
+const scrolls={};
+function route(){const h=new URLSearchParams(location.hash.slice(1)),k=location.hash;scrolls[lastKey]=scrollY;
+ const rule=h.get('rule')||h.get('term');lim=60;
+ if(rule)entryView(rule);else if(h.has('q')||h.has('type')||h.has('topic')&&!h.has('chapter'))searchView(h.get('q')||'',h.get('type')||'',h.get('topic')||'');
+ else if(h.get('chapter')){chapterView(h.get('chapter'));const t=h.get('topic');if(t)setTimeout(()=>document.getElementById('cat-'+slug(t))?.scrollIntoView(),0)}
+ else if(h.has('chapters'))chaptersView();else if(h.has('az'))azView();else if(h.has('cases'))searchView('','Ruling case');else if(h.has('jargon'))searchView('','Community');
+ else if(h.has('saved'))savedView();else if(h.has('sources'))sourcesView();else if(h.get('list'))listView(h.get('list').split(','));else home();
+ if(!h.has('q'))$('q').value='',$('qx').hidden=true;
+ if(!(h.get('chapter')&&h.get('topic')))scrollTo(0,scrolls[k]||0);lastKey=k}
+addEventListener('hashchange',route);
+function go(h){if(location.hash==='#'+h||!h&&!location.hash)route();else location.hash=h}
+
+/* ---------- search box ---------- */
+let qt=0;
+$('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(()=>{const v=$('q').value,h='q='+encodeURIComponent(v)+(filt.kind&&view==='search'?'&type='+encodeURIComponent(filt.kind):'');
+ if(view==='search'||view==='cases'||view==='jargon'){history.replaceState(null,'','#'+h);lastKey=location.hash;searchView(v,filt.kind,filt.cat)}else if(v.trim())location.hash=h},90)});
+$('qx').onclick=()=>{$('q').value='';$('q').dispatchEvent(new Event('input'));$('q').focus()};
+function moveSel(d){const items=[...main.querySelectorAll('.list .item')];if(!items.length)return;sel=Math.max(0,Math.min(items.length-1,sel+d));items.forEach((e,i)=>e.classList.toggle('sel',i===sel));items[sel].scrollIntoView({block:'nearest'})}
+$('q').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();moveSel(1)}else if(e.key==='ArrowUp'){e.preventDefault();moveSel(-1)}else if(e.key==='Enter'){const it=main.querySelectorAll('.list .item')[Math.max(sel,0)];if(view!=='search'){go('q='+encodeURIComponent($('q').value))}else if(it){location.hash='rule='+it.dataset.id;$('q').blur()}}else if(e.key==='Escape'){$('q').value='';$('q').blur();if(view==='search')go('')}});
+addEventListener('keydown',e=>{const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key==='/'){e.preventDefault();$('q').focus();$('q').select()}else if(view==='entry'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const a=main.querySelector(e.key==='ArrowLeft'?'.pn a:not(.nx)':'.pn a.nx');if(a)a.click()}else if(e.key==='Escape'&&document.querySelector('.scrim'))closeSheet()});
+
+/* ---------- sharing ---------- */
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Copied')}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');toast(msg||'Copied')}catch{toast('Copy is blocked here')}a.remove()}}
+function closeSheet(){document.querySelector('.scrim')?.remove()}
+function share(s){s=s||main._share;
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:s.title,text:s.text,url:s.url}).catch(()=>{});return}
+ const u=encodeURIComponent(s.url),t=encodeURIComponent(s.title+' — MEIOCG Perfect Rulebook');
+ const d=document.createElement('div');d.className='scrim';d.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Share"><div style="display:flex;align-items:start;gap:10px"><div style="flex:1;min-width:0"><h5>Share</h5><p class="st">${esc(s.title)}</p></div><button class="ib" data-close aria-label="Close">${ic('x')}</button></div>
+ <div class="linkrow"><input readonly value="${esc(s.url)}" aria-label="Link"><button class="btn p" data-cp>${ic('link')}Copy</button></div>
+ <div class="sharegrid"><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${u}"><span class="ico" style="background:#1877f2">f</span>Facebook</a><a href="viber://forward?text=${t}%20${u}"><span class="ico" style="background:#7360f2">v</span>Viber</a><a target="_blank" rel="noopener" href="https://x.com/intent/post?url=${u}&text=${t}"><span class="ico" style="background:#000;border:1px solid #333">𝕏</span>X</a><a target="_blank" rel="noopener" href="https://wa.me/?text=${t}%20${u}"><span class="ico" style="background:#25d366">w</span>WhatsApp</a><a target="_blank" rel="noopener" href="https://t.me/share/url?url=${u}&text=${t}"><span class="ico" style="background:#229ed9">t</span>Telegram</a><a target="_blank" rel="noopener" href="https://www.reddit.com/submit?url=${u}&title=${t}"><span class="ico" style="background:#ff4500">r</span>Reddit</a><a href="mailto:?subject=${t}&body=${encodeURIComponent(s.text+'\n\n'+s.url)}"><span class="ico" style="background:#5b6b82">@</span>Email</a><button data-cptext><span class="ico" style="background:#2b3a52">${ic('copy',16)}</span>Copy text</button></div></div>`;
+ d.onclick=e=>{if(e.target===d||e.target.closest('[data-close]'))closeSheet();else if(e.target.closest('[data-cp]'))copy(s.url,'Link copied'),closeSheet();else if(e.target.closest('[data-cptext]'))copy(s.text+'\n'+s.url,'Text copied'),closeSheet()};
+ document.body.append(d);d.querySelector('input').addEventListener('focus',e=>e.target.select());d.querySelector('[data-cp]').focus()}
+function entryText(x){return [x.term+(x.kind==='Ruling case'?' (ruling case)':''),x.kind==='Ruling case'?'Q: '+x.use+'\nA: '+x.definition:x.definition,x.kind==='Ruling case'?'Why: '+x.technical:'How to use it: '+x.use+'\nTechnical: '+x.technical,x.cardExamples.length?'Cards: '+x.cardExamples.map(c=>c.name).join(', '):'','— MEIOCG Perfect Rulebook'].filter(Boolean).join('\n')}
+$('shareTop').onclick=()=>share();
+
+/* ---------- clicks ---------- */
+function setPin(id){saved.has(id)?saved.delete(id):saved.add(id);store('meiocg-kodex-rulebook-saved-v2',[...saved]);const on=saved.has(id);toast(on?'Saved':'Removed from saved');
+ $('savedN').textContent=saved.size;const s=$('savedS');if(s)s.textContent=saved.size;
+ document.querySelectorAll(`[data-pin="${id}"]`).forEach(b=>{b.classList.toggle('on',on);if(b.classList.contains('btn'))b.innerHTML=ic('save')+(on?'Saved':'Save')});if(view==='saved')savedView()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pin],[data-share],[data-copylink],[data-copytext],[data-kind],[data-more],[data-clearf],[data-jumpcat],[data-print],[data-export],[data-import],[data-sharesaved],[data-saveall]');if(!t)return;
+ if(t.dataset.pin){e.preventDefault();e.stopPropagation();setPin(t.dataset.pin)}
+ else if(t.hasAttribute('data-share'))share();
+ else if(t.hasAttribute('data-copylink'))copy(main._share.url,'Link copied');
+ else if(t.hasAttribute('data-copytext'))copy(entryText(main._entry)+'\n'+main._share.url,'Text copied');
+ else if(t.dataset.kind!==undefined){const h=new URLSearchParams();if($('q').value)h.set('q',$('q').value);if(t.dataset.kind)h.set('type',t.dataset.kind);if(filt.cat)h.set('topic',filt.cat);go(h.toString()||'q=')}
+ else if(t.hasAttribute('data-more')){lim=1e4;searchView($('q').value,filt.kind,filt.cat)}
+ else if(t.hasAttribute('data-clearf'))go('q='+encodeURIComponent($('q').value));
+ else if(t.dataset.jumpcat){e.preventDefault();document.getElementById('cat-'+t.dataset.jumpcat)?.scrollIntoView({behavior:'smooth'})}
+ else if(t.hasAttribute('data-print')){e.preventDefault();printBook()}
+ else if(t.hasAttribute('data-export')){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({type:'KodeX-rulebook-pins',version:DB.version,ids:[...saved]},null,2)],{type:'application/json'}));a.download='KodeX-rulebook-saved.json';document.body.append(a);a.click();a.remove()}
+ else if(t.hasAttribute('data-import'))$('upload').click();
+ else if(t.hasAttribute('data-sharesaved')){const ids=[...saved];share({url:SITE+'rulebook/#list='+ids.join(','),title:ids.length+' saved rulings',text:[...saved].map(byId).filter(Boolean).map(x=>'• '+x.term).join('\n')})}
+ else if(t.dataset.saveall){t.dataset.saveall.split(',').forEach(id=>saved.add(id));store('meiocg-kodex-rulebook-saved-v2',[...saved]);$('savedN').textContent=saved.size;toast('All saved');go('saved')}});
+document.addEventListener('change',e=>{if(e.target.id==='catSel'){const h=new URLSearchParams();if($('q').value)h.set('q',$('q').value);if(filt.kind)h.set('type',filt.kind);if(e.target.value)h.set('topic',e.target.value);go(h.toString()||'q=')}});
+$('upload').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d?.type!=='KodeX-rulebook-pins'||!Array.isArray(d.ids))throw 0;let n=0;for(const id of d.ids){const x=byId(id);if(x&&!saved.has(x.id)){saved.add(x.id);n++}}store('meiocg-kodex-rulebook-saved-v2',[...saved]);$('savedN').textContent=saved.size;toast(n+' rulings restored');savedView()}catch{toast('Choose a Rulebook backup file')}e.target.value=''};
+
+/* ---------- print / PDF: the whole Rulebook, chapter by chapter ---------- */
+function printBook(){$('printbook').innerHTML=`<h1>MEIOCG Perfect Rulebook</h1><p>Edition ${esc(DB.version)} · ${esc(dateLabel(DB.editionDate))} · ${canonical.length} entries · ${SITE}rulebook/</p>`+chapters.map(c=>`<h2>${c.n}. ${esc(c.title)}</h2><p>${esc(c.intro)}</p>`+c.entries.map(x=>`<div class="pe"><b>${esc(x.term)}</b> <small>${esc(x.id)} · ${esc(KIND[x.kind]||x.kind)}</small><p>${x.kind==='Ruling case'?'<b>Q:</b> '+esc(x.use)+'<br><b>A:</b> ':''}${esc(x.definition)}</p><p>${x.kind==='Ruling case'?'':'<b>Use:</b> '+esc(x.use)+' '}<b>${x.kind==='Ruling case'?'Why':'Technical'}:</b> ${esc(x.technical)}</p>${x.cardExamples.length?'<small>Cards: '+x.cardExamples.map(k=>esc(k.name)).join(', ')+'</small>':''}</div>`).join('')).join('')+`<h2>Sources</h2>`+Object.values(DB.sources).map(s=>`<p><a href="${esc(s.url)}">${esc(s.title)}</a> · ${esc(s.authority)}</p>`).join('');setTimeout(()=>print(),50)}
+
+/* ---------- for KodeX and other pages ---------- */
+window.KodeXGlossary={version:DB.version,entries:DB.entries,search:(q='',f={})=>search(q,f.kind||'',f.category||''),get:byId,sources:DB.sources,open:id=>go('rule='+id)};
+addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='KODEX_GLOSSARY_SEARCH')return;go('q='+encodeURIComponent(String(e.data.query||'')));e.source.postMessage({type:'KODEX_GLOSSARY_RESULTS',count:search(e.data.query||'').length},e.origin)});
+
+/* ---------- start: /rulebook/KD-007 (shared links) opens that ruling ---------- */
+{const m=location.pathname.match(/\/rulebook\/(KD-\d+)\/?$/i);if(m&&!location.hash)history.replaceState(null,'',location.pathname.replace(/[^/]*\/?$/,'').replace(/\/rulebook\/$/,'/rulebook/')+'#rule='+m[1].toUpperCase())}
+$('savedN').textContent=saved.size;sideNav();route();
+</script>
+</body>
+</html>

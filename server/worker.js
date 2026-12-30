@@ -245,6 +245,23 @@ export default {
 
       // The MEIOCG Perfect Rulebook: its page (rulebook/index.html) and its data for KodeX (data/rulebook.json)
       if (url.pathname === "/rulebook") return Response.redirect(new URL("/rulebook/" + url.search + url.hash, url).toString(), 301);
+      // A shared ruling (/rulebook/KD-007): the same page, with that ruling's title and text for link previews
+      const ruleLink = url.pathname.match(/^\/rulebook\/(KD-\d{1,5})\/?$/i);
+      if (ruleLink) {
+        let html = await (await githubFile("rulebook/index.html", env, 300)).text();
+        try {
+          const book = await (await githubFile("data/rulebook.json", env, 300)).json();
+          let e = (book.entries || []).find(x => x.id === ruleLink[1].toUpperCase());
+          if (e && e.aliasOf) e = book.entries.find(x => x.id === e.aliasOf) || e;
+          if (e) {
+            const at = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+            const title = `${e.term} · MEIOCG Perfect Rulebook`, desc = (e.kind === "Ruling case" ? `${e.use} ${e.definition}` : e.definition).slice(0, 280);
+            const link = `https://kodex.meiocg.org/rulebook/${e.id}`;
+            html = html.replace(/<!--og-->[\s\S]*?<!--\/og-->/, `<title>${at(title)}</title><meta name="description" content="${at(desc)}"><meta property="og:type" content="article"><meta property="og:site_name" content="KodeX · Meta Insider OCG"><meta property="og:title" content="${at(e.term)}"><meta property="og:description" content="${at(desc)}"><meta property="og:url" content="${link}"><meta property="og:image" content="https://kodex.meiocg.org/og/rulebook.png"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="${link}">`);
+          }
+        } catch (error) { console.error(error); }
+        return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300, stale-while-revalidate=1800", "X-Content-Type-Options": "nosniff", ...corsHeaders() } });
+      }
       if (url.pathname === "/rulebook/" || url.pathname === "/rulebook/index.html") {
         return withHeaders(await githubFile("rulebook/index.html", env, 300), {
           "Content-Type": "text/html; charset=utf-8",
