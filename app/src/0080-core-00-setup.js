@@ -63,6 +63,77 @@ const fj = async (u, ms = 25000) => {
     clearTimeout(t);
   }
 };
+/** Resolves when the phone is online again (true), or after ms with no connection (false; 0 = wait as long as it takes). */
+const waitOnline = (ms = 0) =>
+  new Promise(r => {
+    if (navigator.onLine) return r(true);
+    let t = 0;
+    const on = () => {
+      removeEventListener('online', on);
+      clearTimeout(t);
+      setTimeout(() => r(true), 800);
+    };
+    addEventListener('online', on);
+    if (ms) t = setTimeout(() => (removeEventListener('online', on), r(false)), ms);
+  });
+/**
+ * Downloads one file without giving up on a slow connection: it stops only when no data has arrived for `idle` ms,
+ * checks the size against Content-Length (a cut connection can end a download early without an error), and
+ * reports progress. as: 'json' | 'text' | 'blob'.
+ */
+async function fetchSure(u, { idle = 20000, as = 'json', onProgress, total = 0 } = {}) {
+  const c = new AbortController();
+  let t = setTimeout(() => c.abort(), idle);
+  const poke = () => {
+    clearTimeout(t);
+    t = setTimeout(() => c.abort(), idle);
+  };
+  try {
+    const r = await fetch(u, { signal: c.signal, cache: 'no-cache' });
+    if (!r.ok) throw Object.assign(Error('HTTP ' + r.status), { status: r.status });
+    const len = +r.headers.get('content-length') || 0,
+      enc = r.headers.get('content-encoding');
+    let parts = [],
+      got = 0;
+    if (r.body && r.body.getReader) {
+      const rd = r.body.getReader();
+      for (;;) {
+        const { done, value } = await rd.read();
+        if (done) break;
+        parts.push(value);
+        got += value.length;
+        poke();
+        if (onProgress) onProgress(got, len || total);
+      }
+      // Content-Length counts the compressed bytes when the server compressed the file, so only compare plain ones
+      if (len && !enc && got !== len) throw Error('incomplete');
+    } else {
+      const b = await r.arrayBuffer();
+      parts = [new Uint8Array(b)];
+      got = b.byteLength;
+    }
+    const blob = new Blob(parts, { type: r.headers.get('content-type') || '' });
+    if (!got) throw Error('empty');
+    if (as === 'blob') return blob;
+    const text = await blob.text();
+    return as === 'text' ? text : JSON.parse(text);
+  } finally {
+    clearTimeout(t);
+  }
+}
+/** True for a whole JPEG, PNG or WebP picture (a cut download misses the end of the file). */
+async function wholePicture(b) {
+  if (!b || b.size < 200) return false;
+  const h = new Uint8Array(await b.slice(0, 12).arrayBuffer()),
+    e = new Uint8Array(await b.slice(-16).arrayBuffer());
+  if (h[0] === 0xff && h[1] === 0xd8) {
+    for (let i = e.length - 2; i >= 0; i--) if (e[i] === 0xff && e[i + 1] === 0xd9) return true;
+    return false;
+  }
+  if (h[0] === 0x89 && h[1] === 0x50) return true;
+  if (h[0] === 0x52 && h[8] === 0x57) return true;
+  return false;
+}
 const nt = s =>
   String(s || '')
     .toLowerCase()
@@ -574,7 +645,52 @@ function score(k, s, w) {
   return w.every(x => k.all.includes(x)) ? 3e4 : 0;
 }
 
+/**
+ * The card database: from kodex.meiocg.org, else from the two public copies of the repository. A slow connection
+ * is fine (only a stalled one is retried), and a connection that drops part-way is retried when it comes back.
+ * Nothing replaces the saved database unless the new one arrived whole.
+ */
+const IDX_MIRRORS = [
+  IDX,
+  'https://cdn.jsdelivr.net/gh/castelnoleal/Duel-Synapse-KodeX@main/indexes/search.json',
+  'https://raw.githubusercontent.com/castelnoleal/Duel-Synapse-KodeX/main/indexes/search.json'
+];
+async function loadCardIndex(show) {
+  let last;
+  for (let round = 0; round < 4; round++) {
+    if (!navigator.onLine) {
+      if (show) set('Waiting for a connection to load the card database…', true);
+      await waitOnline();
+    }
+    for (const u of IDX_MIRRORS) {
+      try {
+        return await fetchSure(u, {
+          idle: 25000,
+          total: 11.6e6,
+          onProgress: show
+            ? (got, all) =>
+                set(`Loading card database… ${all ? Math.min(99, Math.round((got / all) * 100)) + '%' : (got / 1e6).toFixed(1) + ' MB'}`)
+            : null
+        });
+      } catch (e) {
+        last = e;
+        if (!navigator.onLine) break;
+      }
+    }
+    await new Promise(r => setTimeout(r, 1500 * (round + 1)));
+  }
+  throw last || Error('unavailable');
+}
 async function boot() {
+  if (boot.busy) return;
+  boot.busy = true;
+  try {
+    await boot0();
+  } finally {
+    boot.busy = false;
+  }
+}
+async function boot0() {
   const c = await kv('get', 'cards');
   if (c && Array.isArray(c.data) && c.data.length) {
     cards = c.data;
@@ -591,9 +707,9 @@ async function boot() {
     return;
   }
   try {
-    const j = await fj(IDX, 40000),
+    const j = await loadCardIndex(!cards.length),
       a = Array.isArray(j) ? j : j.data || j.cards || [];
-    if (!a.length) throw Error('empty');
+    if (a.length < 1000) throw Error('empty');
     cards = a.map(norm);
     index();
     kv('put', 'cards', { t: Date.now(), data: cards });

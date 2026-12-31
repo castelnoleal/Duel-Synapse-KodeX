@@ -13,12 +13,14 @@
 /** What is new in this version, shown when the version card in Settings is opened. */
 function kxNotes() {
   return {
-    version: '10.5.7',
-    date: 'December 2026',
+    version: '10.5.8',
+    date: 'January 2027',
     items: [
-      'The Rulebook now updates itself: new rulings from MEIOCG reach KodeX within minutes, with no app update. The newest copy is kept on your phone for when you are offline.',
-      'Also in 10.5.6: the MEIOCG Perfect Rulebook in KodeX — rulings first in search, the Rulebook button with chapters, topics and ruling cases, cards that open at their Q&A, and each card’s rulings on its page.',
-      'Links to a ruling (kodex.meiocg.org/rulebook/KD-…) or to a card and one of its Q&A (#card=…&qa=…) open right where they point.'
+      'Offline database: downloads of pictures and rulings pause when the connection drops and carry on by themselves when it is back. A picture cut short is never kept, failures are retried, and whatever is already saved works offline even if the download did not finish.',
+      'The card database loads on slow connections too, with progress, and from a backup copy if kodex.meiocg.org is unreachable.',
+      'Duel Arena: new Fusion (the materials circle into a vortex and become the monster), Synchro (the Tuner’s rings, the stars and the beam) and Pendulum (pillars, Scales, scale markers, the swing and the portal) Summon animations.',
+      'Duel Arena card details show the materials attached, counters, status effects with their source, and the game’s rules on the card: how it was summoned, summoned or Set this turn, attacked, equips and targets.',
+      'Also in 10.5.7: the Rulebook updates itself, no app update needed.'
     ]
   };
 }

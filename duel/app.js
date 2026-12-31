@@ -1823,7 +1823,7 @@ function cardEl(c, team, location, seq, opts = {}) {
   }
   if (!opts.static) {
     d.addEventListener("click", (e) => { e.stopPropagation(); onCardClick(c, team, location, seq, d); });
-    d.addEventListener("mouseenter", () => { if (c && !c.hidden && c.code) showInfo(c, team, location, false); });
+    d.addEventListener("mouseenter", () => { const f = lookup(team, location, seq), v = f && c && f.code === c.code ? f : c; if (v && !v.hidden && v.code) showInfo(v, team, location, false); });
   }
   return d;
 }
@@ -1971,7 +1971,7 @@ function summonPlan(p) {
     const fromLoc = self ? self.from.location & ~C.LOCATION_OVERLAY : 0;
     // materials: sent for this summoning method (or for no method in particular, as a combo's steps do)
     const ANY = RSN.FUSION | RSN.SYNCHRO | RSN.XYZ | RSN.LINK | RSN.RITUAL;
-    const mats = (bit) => moves.filter((m) => m !== self && m.reason & RSN.MATERIAL && (m.reason & bit || !(m.reason & ANY))).map((m) => m.from);
+    const mats = (bit) => moves.filter((m) => m !== self && m.reason & RSN.MATERIAL && (m.reason & bit || !(m.reason & ANY))).map((m) => ({ ...m.from, code: m.code, mat: true }));
     const plan = (method, from, extra = {}) => ({ method, e, from, level: lv, links: t & T.LINK ? d.link_marker || 0 : 0, ...extra });
     if (e.type === M.SPSUMMONING) {
       for (const [bit, ty, m] of [[RSN.FUSION, T.FUSION, "fusion"], [RSN.SYNCHRO, T.SYNCHRO, "synchro"], [RSN.XYZ, T.XYZ, "xyz"], [RSN.LINK, T.LINK, "link"], [RSN.RITUAL, T.RITUAL, "ritual"]]) {
@@ -2017,7 +2017,13 @@ function summonFirst(p) {
     const n = 1 + pl.from.filter((w) => w.landing).length;
     if (n > 1) title = `${n} monsters`;
   }
-  const from = pl.from.map((w) => { const rr = visRect(placeEl(w)); return rr ? { x: rr.left + rr.width / 2, y: rr.top + rr.height / 2, w: rr.width, h: rr.height, landing: !!w.landing, art: w.code ? artUrl(w.code) : "" } : null; }).filter(Boolean);
+  // where each material was, its picture, Level and whether it is a Tuner (Synchro: the Tuner turns into the rings)
+  const from = pl.from.map((w) => {
+    const rr = visRect(placeEl(w)) || (w.mat ? visRect(placeEl({ ...w, sequence: 0 })) : null); if (!rr) return null;
+    const d = w.code && S.db && S.db.get(w.code);
+    return { x: rr.left + rr.width / 2, y: rr.top + rr.height / 2, w: rr.width, h: rr.height, landing: !!w.landing, art: w.code ? artUrl(w.code) : "", lv: d ? d.level & 0xff : 0, tuner: !!(d && d.type & C.TYPE.TUNER) };
+  }).filter(Boolean);
+  extra.art = artUrl(pl.e.code);
   const at = { x: r.left, y: r.top, w: r.width, h: r.height };
   // the monsters of a Pendulum Summon, in the order they come out (left to right on the field)
   if (pl.method === "pendulum") extra.landing = [{ x: at.x + at.w / 2, y: at.y + at.h / 2, w: at.w, h: at.h, art: artUrl(pl.e.code) }, ...from.filter((f) => f.landing)].sort((a, b) => a.x - b.x);
@@ -2363,13 +2369,31 @@ function fillInfo(b, c, team, location) {
     }
     b.append(el("div", "info-text", data.desc));
   }
-  const extra = [];
-  if (c.overlays && c.overlays.length) extra.push("Materials: " + c.overlays.map((x) => S.db.name(x)).join(", "));
-  if (c.counters && c.counters.length) extra.push("Counters: " + c.counters.map(([k, n]) => `${S.db.counter(k)} ×${n}`).join(", "));
+  // what is on it and around it: its materials, counters, what affects it and the game's rules on it right now
+  if (c.overlays && c.overlays.length) b.append(materialsBlock(c.overlays));
+  if (c.counters && c.counters.length) {
+    const box = el("div", "info-sec"); box.append(el("div", "is-h", "Counters"));
+    const row = el("div", "is-chips"); for (const [k, n] of c.counters) row.append(el("span", "is-chip", `${S.db.counter(k)} × ${n}`));
+    box.append(row); b.append(box);
+  }
   const fx = statusList(c, team, location);
-  if (c.status & C.STATUS_DISABLED && !fx.some((x) => x.k === "neg")) extra.push("Effects negated");
-  for (const x of extra) b.append(el("div", "info-extra", x));
-  if (fx.length) b.append(statusBlock(fx));
+  if (c.status & C.STATUS_DISABLED && !fx.some((x) => x.k === "neg")) fx.unshift({ k: "neg", by: [{ k: "neg", by: 0 }] });
+  const rules = fx.filter((x) => STATUS_TEXT[x.k][2]), effects = fx.filter((x) => !STATUS_TEXT[x.k][2]);
+  if (effects.length) b.append(statusBlock(effects, "Status effects"));
+  if (rules.length) b.append(statusBlock(rules, "Game rules on this card"));
+}
+/** The Xyz Materials (or other cards) attached to a card: each one's picture and name; tap one to read it. */
+function materialsBlock(list) {
+  const box = el("div", "info-sec"); box.append(el("div", "is-h", `Materials attached · ${list.length}`));
+  const row = el("div", "is-mats");
+  for (const code of list) {
+    const b = el("button", "is-mat"); b.type = "button"; b.title = code ? name(code) : "Face-down material";
+    if (code) { const im = cardImg(code, name(code)); b.append(im); } else b.append(el("span", "is-back"));
+    b.append(el("small", null, code ? name(code) : "Face-down"));
+    if (code) b.addEventListener("click", (e) => { e.stopPropagation(); showInfo({ code }, 0, C.LOCATION_OVERLAY, true); }); else b.disabled = true;
+    row.append(b);
+  }
+  box.append(row); return box;
 }
 // ----- status effects: what is affecting a card right now and which card it comes from (asked of the engine after every step) -----
 const STATUS_TEXT = {
@@ -2382,6 +2406,13 @@ const STATUS_TEXT = {
   dir: ["Can attack directly", "good"], xa: ["Can make extra attacks", "good"], all: ["Can attack every monster once each", "good"], pi: ["Inflicts piercing battle damage", "good"],
   neg: ["Effects are negated", "bad"], ntr: ["Cannot activate its effects", "bad"], np: ["Battle position cannot be changed", "note"], nc: ["Control cannot change", "note"],
   atk: ["ATK is changed", "note"], def: ["DEF is changed", "note"], lv: ["Goes somewhere else when it leaves the field", "note"], nbd: ["No battle damage from its battles", "note"],
+  // the game's own rules (third value: shown under "Game rules"; fourth: the cards it names follow without "from")
+  sf: ["Fusion Summoned", "info", 1], ss: ["Synchro Summoned", "info", 1], sx: ["Xyz Summoned", "info", 1], sl: ["Link Summoned", "info", 1], sr: ["Ritual Summoned", "info", 1],
+  sp: ["Pendulum Summoned", "info", 1], sa: ["Tribute Summoned", "info", 1], sn: ["Normal Summoned", "info", 1], sk: ["Special Summoned", "info", 1],
+  st: ["Summoned this turn: its battle position can't be changed this turn", "note", 1], pc: ["Its battle position was already changed this turn", "note", 1],
+  atkd: ["Has attacked this turn", "note", 1], set: ["Set this turn: it can be activated from your next turn", "note", 1],
+  gem: ["Gemini: Summoned twice, it is an Effect Monster", "good", 1], ctl: ["Controlled by the player who doesn't own it", "note", 1],
+  eqt: ["Equipped to", "info", 1, 1], eqd: ["Equipped with", "info", 1, 1], tgt: ["Targets", "info", 1, 1],
 };
 function statusList(c, team, location) {
   const out = [], add = (x) => { const o = out.find((v) => v.k === x.k); if (o) { if (!o.by.some((b) => b.by === x.by)) o.by.push(x); } else if (STATUS_TEXT[x.k]) out.push({ k: x.k, by: [x] }); };
@@ -2391,12 +2422,13 @@ function statusList(c, team, location) {
   if (z && z.rules && !c.hidden && (c.position == null || c.position & C.POS_FACEUP)) for (const x of z.rules) add({ ...x, side: true });
   return out;
 }
-function statusBlock(list) {
-  const box = el("div", "info-status"); box.append(el("div", "is-h", "Status effects"));
+function statusBlock(list, title = "Status effects") {
+  const box = el("div", "info-status"); box.append(el("div", "is-h", title));
   for (const x of list) {
-    const [text, tone] = STATUS_TEXT[x.k], row = el("div", "is-row " + tone), why = el("span", "is-why");
+    const [text, tone, rule, rel] = STATUS_TEXT[x.k], row = el("div", "is-row " + tone), why = el("span", "is-why");
     row.append(el("i"), el("b", null, text));
-    why.append(x.by.length > 1 ? "from " : x.by[0].self ? "" : x.by[0].side ? "applies to this side, from " : "from ");
+    if (rule && !rel) { box.append(row); continue; }
+    why.append(rel ? "" : x.by.length > 1 ? "from " : x.by[0].self ? "" : x.by[0].side ? "applies to this side, from " : "from ");
     x.by.forEach((v, i) => {
       if (i) why.append(i === x.by.length - 1 ? " and " : ", ");
       if (v.self && x.by.length === 1) { why.append("its own effect"); return; }
@@ -2512,6 +2544,8 @@ function onZoneClick(z, e) {
 }
 
 function onCardClick(c, team, location, seq, d) {
+  // a card keeps its element between updates, so read it fresh: what affects it may have changed since it was drawn
+  const fresh = lookup(team, location, seq); if (fresh && c && fresh.code === c.code) c = fresh;
   const peek = c && !c.hidden && c.code;
   if (peek) showInfo(c, team, location, "render");
   const k = key(team, location, seq);

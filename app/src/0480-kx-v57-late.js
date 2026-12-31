@@ -527,7 +527,7 @@ function openSigEditor(id, onDone) {
 const KXF = window.CastelFiles || null,
   PIC_DIR = 'KodeX/pics',
   RUL_DIR = 'KodeX/rulings';
-const ODB = { ids: new Set(), webCount: 0, job: '', busy: false };
+const ODB = { ids: new Set(), webCount: 0, job: '', busy: false, stop: false, round: 0 };
 const picId = u => {
   const m = /\/(?:images\/cards(?:_small)?|img(?:\/full)?)\/(\d{3,10})\.jpg(?:$|\?)/.exec(u || '');
   return m ? m[1] : '';
@@ -585,7 +585,10 @@ function kxHydrate(im) {
   im.dataset.h = '1';
   const u = im.dataset.u;
   localPicUrl(u)
-    .then(l => l || icGet(u))
+    .then(l => {
+      if (l) im.dataset.lpTried = '1';
+      return l || icGet(u);
+    })
     .then(
       v => {
         im.src = v || u;
@@ -597,6 +600,14 @@ function kxHydrate(im) {
 }
 async function kxImgErr(im) {
   const u = im.dataset.u || im.src;
+  if (im.dataset.lpTried && /^(file|content|blob):|\/KodeX\/pics\//.test(im.src || '')) {
+    picBroken(u);
+    if (im.dataset.u && im.src !== im.dataset.u) {
+      im.style.visibility = '';
+      im.src = im.dataset.u;
+      return;
+    }
+  }
   if (!im.dataset.lpTried) {
     im.dataset.lpTried = '1';
     const l = await localPicUrl(u);
@@ -738,16 +749,18 @@ function odbChoose(inFolder) {
       toast('Using the app folder');
     };
 }
+/**
+ * Downloads every card picture to the phone. Safe to interrupt: pictures already saved stay and are used at once,
+ * a dropped connection pauses the download and it carries on by itself when the phone is back online, pictures that
+ * failed are tried again (three rounds), and a picture that arrived cut short is never kept.
+ */
 function picDownload() {
   if (ODB.busy) {
     if (KXF && ODB.job) KXF.cancel(ODB.job);
     ODB.busy = false;
+    ODB.stop = true;
     $('picDl').textContent = 'Download all pictures';
     odbUi();
-    return;
-  }
-  if (!navigator.onLine) {
-    toast('Connect to the internet to download');
     return;
   }
   const ids = [...new Set(cards.map(c => String(c.id)).filter(x => /^\d{3,10}$/.test(x)))];
@@ -755,84 +768,131 @@ function picDownload() {
     toast('The card database is still loading');
     return;
   }
-  const full = !!KXF && $('picQ').value !== 'small',
-    base = svcBase();
   ODB.busy = true;
+  ODB.stop = false;
+  ODB.round = 0;
   $('picDl').textContent = 'Stop';
-  if (KXF) {
-    const todo = ids
-      .filter(id => !ODB.ids.has(id))
-      .map(id => ({ u: `${base}/img/${full ? 'full/' : ''}${id}.jpg`, p: `${PIC_DIR}/${id}.jpg` }));
-    if (!todo.length) {
-      ODB.busy = false;
-      toast('All pictures are already saved');
-      odbUi();
+  try {
+    navigator.storage && navigator.storage.persist && navigator.storage.persist();
+  } catch (e) {}
+  (KXF ? picNative : picWeb)(ids);
+}
+const picSay = (t, frac) => {
+  if ($('picSt')) $('picSt').textContent = t;
+  if (frac != null && $('picPg')) $('picPg').style.width = Math.min(100, frac * 100) + '%';
+};
+function picEnd(failed, done) {
+  ODB.busy = false;
+  if (KXF) odbScan();
+  odbUi();
+  $('picDl').textContent = failed ? 'Download the rest' : 'Download all pictures';
+  if (done) toast(failed ? `Pictures saved · ${failed} couldn't be downloaded now, tap Download the rest later` : 'Pictures saved on this device');
+}
+async function picNative(ids) {
+  const full = $('picQ').value !== 'small',
+    base = svcBase();
+  if (!navigator.onLine) {
+    picSay(`Paused: no connection. It starts by itself when you're back online`);
+    await waitOnline();
+    if (ODB.stop) return;
+  }
+  odbScan();
+  const todo = ids
+    .filter(id => !ODB.ids.has(id))
+    .map(id => ({
+      u: `${base}/img/${full ? 'full/' : ''}${id}.jpg`,
+      u2: `https://images.ygoprodeck.com/images/${full ? 'cards' : 'cards_small'}/${id}.jpg`,
+      p: `${PIC_DIR}/${id}.jpg`
+    }));
+  if (!todo.length) return picEnd(0, ODB.round > 0 || !toast('All pictures are already saved'));
+  ODB.job = 'p' + Date.now().toString(36);
+  const startHave = ODB.ids.size;
+  window.__castelFiles = (job, done, total, failed, fin) => {
+    if (job !== ODB.job) return;
+    picSay(
+      fin ? '' : `Downloading… ${(startHave + done).toLocaleString()} / ${ids.length.toLocaleString()}${failed ? ' · ' + failed + ' to retry' : ''}`,
+      (startHave + done) / ids.length
+    );
+    if (!fin) return;
+    if (ODB.stop) return picEnd(0, false);
+    odbScan();
+    const left = ids.filter(id => !ODB.ids.has(id)).length;
+    // the connection dropped: wait for it, then carry on; a few failures: try them again, up to three rounds
+    if (left && !navigator.onLine) {
+      picSay(`Paused: no connection · ${ODB.ids.size.toLocaleString()} / ${ids.length.toLocaleString()} saved. It continues by itself when you're back online`);
+      waitOnline().then(() => !ODB.stop && ODB.busy && picNative(ids));
       return;
     }
-    ODB.job = 'p' + Date.now().toString(36);
-    const startHave = ODB.ids.size;
-    window.__castelFiles = (job, done, total, failed, fin) => {
-      if (job !== ODB.job) return;
-      $('picSt').textContent = fin
-        ? ''
-        : `Downloading… ${(startHave + done).toLocaleString()} / ${ids.length.toLocaleString()}${failed ? ' · ' + failed + ' failed' : ''}`;
-      $('picPg').style.width = Math.min(100, ((startHave + done) / ids.length) * 100) + '%';
-      if (fin) {
-        ODB.busy = false;
-        odbScan();
-        odbUi();
-        toast(failed ? `Pictures saved · ${failed} failed, download again to retry` : 'Pictures saved on this device');
-        $('picDl').textContent = 'Download all pictures';
-      }
-    };
-    try {
-      navigator.storage && navigator.storage.persist && navigator.storage.persist();
-    } catch (e) {}
-    KXF.download(ODB.job, JSON.stringify(todo), 12);
-    return;
-  }
-  // browser: small pictures, kept in this browser's storage
-  (async () => {
-    try {
-      await navigator.storage.persist();
-    } catch (e) {}
-    let have = new Set((await kvCur('p:', false)).map(k => k.slice(2))),
-      n = 0,
-      bad = 0,
+    if (left && ODB.round < 2) {
+      ODB.round++;
+      setTimeout(() => !ODB.stop && ODB.busy && picNative(ids), 2500 * ODB.round);
+      return;
+    }
+    picEnd(left, true);
+  };
+  KXF.download(ODB.job, JSON.stringify(todo), 12);
+}
+async function picWeb(ids) {
+  const base = svcBase();
+  for (; ODB.round < 3 && !ODB.stop; ODB.round++) {
+    const have = new Set((await kvCur('p:', false)).map(k => k.slice(2))),
+      todo = ids.filter(id => !have.has(id));
+    if (!todo.length) break;
+    let n = 0,
       i = 0;
-    const todo = ids.filter(id => !have.has(id)),
-      T = todo.length,
-      start = have.size;
+    const start = have.size,
+      say = paused =>
+        picSay(
+          paused
+            ? `Paused: no connection · ${(start + n).toLocaleString()} / ${ids.length.toLocaleString()}. It continues by itself when you're back online`
+            : `Downloading… ${(start + n).toLocaleString()} / ${ids.length.toLocaleString()}${ODB.round ? ' · retrying' : ''}`,
+          (start + n) / ids.length
+        );
     const w = async () => {
-      while (ODB.busy) {
+      while (ODB.busy && !ODB.stop) {
         const id = todo[i++];
         if (id === undefined) return;
-        try {
-          const r = await fetch(`${base}/img/${id}.jpg`, { mode: 'cors' });
-          if (!r.ok) throw 0;
-          const b = await r.blob();
-          if (!/^image\//.test(b.type) || !b.size) throw 0;
-          await kv('put', 'p:' + id, b);
-        } catch (e) {
-          bad++;
+        for (let a = 0; a < 2; a++) {
+          if (!navigator.onLine) {
+            say(true);
+            await waitOnline();
+            if (ODB.stop) return;
+          }
+          try {
+            const b = await fetchSure(`${base}/img/${id}.jpg`, { as: 'blob', idle: 15000 });
+            if (!(await wholePicture(b))) throw Error('cut');
+            await kv('put', 'p:' + id, b.type ? b : new Blob([b], { type: 'image/jpeg' }));
+            n++;
+            break;
+          } catch (e) {
+            if (e && e.status === 404) break;
+            await new Promise(r => setTimeout(r, 600 * (a + 1)));
+          }
         }
-        n++;
-        if (n % 10 === 0 || n === T) {
-          $('picSt').textContent =
-            `Downloading… ${(start + n).toLocaleString()} / ${ids.length.toLocaleString()}${bad ? ' · ' + bad + ' failed' : ''}`;
-          $('picPg').style.width = Math.min(100, ((start + n) / ids.length) * 100) + '%';
-        }
+        if (i % 10 === 0) say(false);
         await new Promise(r => setTimeout(r, 60));
       }
     };
     await Promise.all([w(), w(), w(), w()]);
-    const was = ODB.busy;
-    ODB.busy = false;
-    await odbWebCount();
-    odbUi();
-    $('picDl').textContent = 'Download all pictures';
-    if (was) toast(bad ? `Pictures saved · ${bad} failed, download again to retry` : 'Pictures saved in this browser');
-  })();
+  }
+  const left = ids.length - (await kvCur('p:', false)).length;
+  await odbWebCount();
+  picEnd(ODB.stop ? 0 : Math.max(0, left), !ODB.stop);
+}
+/** A saved picture that won't open (cut short, or damaged) is removed, so the next download fetches it again. */
+function picBroken(u) {
+  const id = picId(u);
+  if (!id) return;
+  if (KXF && ODB.ids.has(id)) {
+    ODB.ids.delete(id);
+    try {
+      KXF.remove(PIC_DIR + '/' + id + '.jpg');
+    } catch (e) {}
+  } else if (!KXF && PICM.has(id)) {
+    URL.revokeObjectURL(PICM.get(id));
+    PICM.delete(id);
+    kvDel('p:' + id).then(odbWebCount);
+  }
 }
 async function picClear() {
   const m = openModal(

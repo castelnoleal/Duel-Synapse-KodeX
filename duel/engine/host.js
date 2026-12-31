@@ -37,8 +37,34 @@ local function scan(p,loc,n)
   end
  end
 end
+-- the game's own rules on a card: summoned / set / attacked this turn, how it was summoned, equips and targets, control
+local function put(p,loc,q,k,code) o[#o+1]=p..","..loc..","..q..","..k..","..(code or 0)..",2" end
+local ST={{SUMMON_TYPE_FUSION,"sf"},{SUMMON_TYPE_SYNCHRO,"ss"},{SUMMON_TYPE_XYZ,"sx"},{SUMMON_TYPE_LINK,"sl"},{SUMMON_TYPE_RITUAL,"sr"},{SUMMON_TYPE_PENDULUM,"sp"},{SUMMON_TYPE_TRIBUTE,"sa"},{SUMMON_TYPE_NORMAL,"sn"}}
+local function mech(p,loc,n)
+ for q=0,n do local c=Duel.GetFieldCard(p,loc,q)
+  if c then
+   if loc==LOCATION_MZONE then
+    if c:IsFaceup() then
+     local got=false
+     for _,v in ipairs(ST) do if v[1] and not got and c:IsSummonType(v[1]) then put(p,loc,q,v[2]) got=true end end
+     if not got and c:IsSummonType(SUMMON_TYPE_SPECIAL) then put(p,loc,q,"sk") end
+    end
+    if STATUS_SUMMON_TURN and c:IsStatus(STATUS_SUMMON_TURN) then put(p,loc,q,"st") end
+    if STATUS_FORM_CHANGED and c:IsStatus(STATUS_FORM_CHANGED) and not (STATUS_SUMMON_TURN and c:IsStatus(STATUS_SUMMON_TURN)) then put(p,loc,q,"pc") end
+    if c.GetAttackAnnouncedCount and c:GetAttackAnnouncedCount()>0 and Duel.GetTurnPlayer()==p then put(p,loc,q,"atkd") end
+    if c:IsFaceup() and c.IsGeminiStatus and c:IsGeminiStatus() then put(p,loc,q,"gem") end
+    local g=c:GetEquipGroup() if g then local e=g:GetFirst() while e do put(p,loc,q,"eqd",e:GetCode()) e=g:GetNext() end end
+   else
+    if c:IsFacedown() and STATUS_SET_TURN and c:IsStatus(STATUS_SET_TURN) and c:IsType(TYPE_TRAP+TYPE_QUICKPLAY) then put(p,loc,q,"set") end
+    local t=c:GetEquipTarget() if t then put(p,loc,q,"eqt",t:GetCode()) end
+   end
+   if c:IsFaceup() then local tg=c:GetCardTarget() if tg then local x=tg:GetFirst() while x do if x~=c:GetEquipTarget() then put(p,loc,q,"tgt",x:GetCode()) end x=tg:GetNext() end end end
+   if c:GetOwner()~=c:GetControler() then put(p,loc,q,"ctl") end
+  end
+ end
+end
 local ok,err=pcall(function()
- for p=0,1 do scan(p,LOCATION_MZONE,6) scan(p,LOCATION_SZONE,7)
+ for p=0,1 do scan(p,LOCATION_MZONE,6) scan(p,LOCATION_SZONE,7) pcall(mech,p,LOCATION_MZONE,6) pcall(mech,p,LOCATION_SZONE,7)
   for _,v in ipairs(P) do if v[1] then local es={Duel.IsPlayerAffectedByEffect(p,v[1])} for _,e in ipairs(es) do if e and e~=true then o[#o+1]=p..",0,0,"..v[2]..","..own(e,nil) end end end end
  end
 end)
@@ -289,7 +315,7 @@ export class DuelHost {
       const [p, loc, seq, k, by, self] = part.split(",");
       if (k == null) continue;
       const z = s.teams[Number(p)]; if (!z) continue;
-      const e = { k, by: Number(by) || 0, self: self === "1" };
+      const e = { k, by: Number(by) || 0, self: self === "1", rule: self === "2" };
       if (loc === "0") { (z.rules = z.rules || []).push(e); continue; }
       const c = (Number(loc) === C.LOCATION_MZONE ? z.mzone : z.szone)[Number(seq)];
       if (c && !(c.fx || (c.fx = [])).some((x) => x.k === e.k && x.by === e.by)) c.fx.push(e);
