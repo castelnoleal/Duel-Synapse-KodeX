@@ -1383,3 +1383,83 @@ body:not(.view-flat) .zone.pile > .card, body:not(.view-flat) .zone > .stk + .ca
 .chain-btn .cb-l { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1; gap: 1px; }
 .chain-btn .cb-l small { font: 700 8px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
 .chain-btn .cb-l b { min-width: 0; text-align: left; }
+
+/* ---------- KodeX 10.5.8: Fusion, Synchro and Pendulum Summons, redone ---------- */
+/* Fusion (Polymerization): the vortex, the materials circling into the core, the monster coming out of the light */
+.fz-swirl { border-radius: 50%; }
+.fz-swirl.a { background: conic-gradient(from 0deg, transparent 0 6%, #ff3a6acc 14%, #ff9a5a99 22%, transparent 34%, #6a5aff99 50%, #3aa8ffcc 58%, transparent 70%, #ff3a6a88 86%, transparent);
+  -webkit-mask: radial-gradient(circle, transparent 12%, #000 30%, #000 58%, transparent 70%); mask: radial-gradient(circle, transparent 12%, #000 30%, #000 58%, transparent 70%); }
+.fz-swirl.b { background: conic-gradient(from 120deg, transparent 0 10%, #c77dffcc 20%, transparent 32%, #ff7ad9aa 52%, transparent 64%, #7d5bffcc 80%, transparent 92%);
+  -webkit-mask: radial-gradient(circle, transparent 18%, #000 34%, #000 56%, transparent 68%); mask: radial-gradient(circle, transparent 18%, #000 34%, #000 56%, transparent 68%); }
+.fz-swirl.c { background: conic-gradient(from 40deg, #ffffff00, #ffe0ffcc 12%, #ffffff00 26%, #b6d8ffcc 50%, #ffffff00 64%, #ffd0f0cc 82%, #ffffff00); -webkit-mask: radial-gradient(circle, #000 40%, transparent 70%); mask: radial-gradient(circle, #000 40%, transparent 70%); }
+.fz-glyph { overflow: visible; }
+.fz-glyph .fzr { fill: none; stroke: #e3b6ff; stroke-width: 1.6; opacity: .8; }
+.fz-glyph .fzr.thin { stroke-width: .7; }
+.fz-glyph .fzr.dash { stroke-dasharray: 5 7; stroke: #ffb0d8; }
+.fz-glyph .fzt { fill: #ffd8f4; }
+.fz-arm { width: 0; height: 0; }
+.fz-card, .sy-card, .sm-mon { border-radius: 6px; background: linear-gradient(135deg, #2a1d4a, #120c24) center / cover no-repeat; border: 2px solid #fff; box-shadow: 0 0 14px var(--g), 0 0 34px var(--g); }
+.fz-arm > .fz-card { position: absolute; }
+.fz-core { border-radius: 50%; background: radial-gradient(circle, #fff 0 14%, #ffe0ff 24%, #ff7ad9 40%, #7d5bff88 56%, transparent 70%); }
+.sm-halo { border-radius: 50%; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--c) 55%, transparent) 0 4deg, transparent 4deg 15deg);
+  -webkit-mask: radial-gradient(circle, transparent 28%, #000 32%, #000 60%, transparent 70%); mask: radial-gradient(circle, transparent 28%, #000 32%, #000 60%, transparent 70%); }
+.sm-mon { border-width: 3px; }
+/* Synchro (5D's): green rings stacked in the sky, outlines, stars, the beam */
+.sy-ring { border-radius: 50%; border: 4px solid #8dffb8; box-shadow: 0 0 16px #39ff8a, inset 0 0 14px #39ff8a88, 0 0 2px #fff; background: radial-gradient(ellipse, transparent 60%, #39ff8a22 72%, transparent 76%); }
+.sy-ring::after { content: ""; position: absolute; inset: 18%; border-radius: 50%; border: 1px dashed #c8ffe0aa; }
+.sy-ring.hit { animation: syHit .32s ease-out 1; }
+@keyframes syHit { 40% { box-shadow: 0 0 34px #fff, 0 0 60px #39ff8a, inset 0 0 24px #fff; border-color: #fff; } }
+.sy-card.tuner { box-shadow: 0 0 20px #39ff8a, 0 0 50px #39ff8a; }
+.sy-wire { border: 2px solid #8dffb8; border-radius: 6px; box-shadow: 0 0 14px #39ff8a, inset 0 0 12px #39ff8a88;
+  background: linear-gradient(#8dffb855 1px, transparent 1px) 0 0 / 100% 14%, linear-gradient(90deg, #8dffb855 1px, transparent 1px) 0 0 / 20% 100%; }
+.sy-star { width: 28px; height: 28px; display: grid; place-items: center; color: #fffbe0; font-size: 26px; line-height: 1; text-shadow: 0 0 8px #ffe48a, 0 0 18px #39ff8a, 0 0 2px #fff; }
+.sy-beam { background: linear-gradient(90deg, transparent, #39ff8a66 18%, #d8ffe6 42%, #fff 50%, #d8ffe6 58%, #39ff8a66 82%, transparent); transform-origin: 50% 50%; }
+/* Pendulum (ARC-V): pillars of light, the Scales, the markers, the swing, the portal of runes, the comets */
+.pz-col { transform-origin: 50% 100%; background: linear-gradient(90deg, transparent, var(--pc) 22%, #ffffffdd 50%, var(--pc) 78%, transparent); opacity: .9; }
+.pz-col.b { --pc: #3a8bffaa; }
+.pz-col.r { --pc: #ff3a5aaa; }
+.pz-col::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, #ffffff00 0 22px, #ffffff2a 22px 24px); }
+.pz-bub { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #fff, var(--pc) 60%, transparent); }
+.pz-bub.b { --pc: #7fc0ff; } .pz-bub.r { --pc: #ff8aa0; }
+.pz-num { display: grid; justify-items: center; gap: 2px; text-align: center; font-family: "Chakra Petch", system-ui, sans-serif; text-shadow: none; -webkit-text-stroke: 0; }
+.pz-num small { font: 800 clamp(9px, 1.6vmin, 13px)/1 "Chakra Petch", system-ui, sans-serif; letter-spacing: .22em; padding: 3px 10px; border-radius: 99px; color: #fff; background: var(--pc); box-shadow: 0 0 12px var(--pc); }
+.pz-num b { font-weight: 900; font-style: italic; line-height: .9; color: #fff; -webkit-text-stroke: 3px var(--pd); paint-order: stroke fill; text-shadow: 0 0 18px var(--pc), 0 0 40px var(--pc), 0 6px 0 var(--pd); }
+.pz-num.b { --pc: #3a8bff; --pd: #0a2a7a; } .pz-num.r { --pc: #ff3a5a; --pd: #7a0a22; }
+.pz-marks { display: grid; gap: 8px; justify-items: center; transform-origin: 50% 50%; }
+.pz-ticks { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; width: 100%; }
+.pz-ticks i { display: grid; place-items: center; height: clamp(20px, 4vmin, 32px); font-style: normal; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: #ffffff22; transition: background .25s var(--d), transform .25s var(--d); }
+.pz-ticks i b { font: 800 clamp(8px, 1.6vmin, 12px)/1 "Chakra Petch", system-ui, sans-serif; color: #ffffffaa; }
+.pz-marks.lit .pz-ticks i.on { background: linear-gradient(135deg, #fff, #ffd46b); transform: scale(1.18); }
+.pz-marks.lit .pz-ticks i.on b { color: #3a2400; }
+.pz-ticks i.lo { background: #3a8bff; } .pz-ticks i.hi { background: #ff3a5a; } .pz-ticks i.lo b, .pz-ticks i.hi b { color: #fff; }
+.pz-range { font: 900 italic clamp(11px, 2.4vmin, 18px)/1 "Chakra Petch", system-ui, sans-serif; letter-spacing: .12em; color: #fff; -webkit-text-stroke: 1px #3a1050; paint-order: stroke fill; text-shadow: 0 0 12px #ff8ad8; white-space: nowrap; }
+.pz-arc { border: 0; box-shadow: none; transform-origin: 50% 50%; border-radius: 50%; background: conic-gradient(from calc(180deg - var(--a)), #3a8bffee, #ffffff calc(var(--a) * .9), #ff3a5aee calc(var(--a) * 2), transparent calc(var(--a) * 2 + .5deg));
+  -webkit-mask: radial-gradient(circle closest-side, transparent 90%, #000 92%, #000 98%, transparent 100%); mask: radial-gradient(circle closest-side, transparent 90%, #000 92%, #000 98%, transparent 100%); }
+.pz-swing { width: 5px; transform-origin: 50% 0; background: repeating-linear-gradient(180deg, #fff 0 8px, #ffd0f0 8px 12px); border-radius: 3px; box-shadow: 0 0 8px #ffd0f0; }
+.pz-swing::before { content: ""; position: absolute; left: 50%; top: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: radial-gradient(circle, #fff, #ffd46b 60%, #a86a00); box-shadow: 0 0 12px #ffd46b; }
+.pz-swing::after { content: ""; position: absolute; left: 50%; bottom: -58px; width: 46px; height: 74px; margin-left: -23px; transform: none; border-radius: 0; box-shadow: none; clip-path: polygon(50% 100%, 0 28%, 22% 0, 78% 0, 100% 28%);
+  background: linear-gradient(160deg, #ffffff, #bfe6ff 22%, #ff8ad8 55%, #7a3ad6); filter: drop-shadow(0 0 14px #ff8ad8); }
+.pz-runes { overflow: visible; }
+.pz-runes .pr { fill: none; stroke: #fff; stroke-width: 2; }
+.pz-runes .pr.thin { stroke-width: .8; stroke: #ffd0f0; }
+.pz-runes .pr.dash { stroke-dasharray: 6 5; stroke: #ffb0e2; }
+.pz-runes .pt { fill: #ffe9f6; }
+.pz-comet { width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle, #fff 0 25%, var(--c) 50%, transparent 72%); box-shadow: 0 0 24px var(--c), 0 0 50px var(--c); }
+.sm-ban.fusion, .sm-ban.synchro { top: auto; bottom: 4%; }
+.pz-portal { background: radial-gradient(ellipse, #fff 0 12%, #fff0f8 20%, #ffb0d8aa 34%, transparent 60%), repeating-conic-gradient(from 0deg, #ff7ab8 0 9deg, #7a3ad6 9deg 18deg, #3a8bff 18deg 27deg);
+  -webkit-mask: radial-gradient(ellipse closest-side, #000 72%, transparent 100%); mask: radial-gradient(ellipse closest-side, #000 72%, transparent 100%); box-shadow: none; animation: pzSpin 2.4s linear infinite; }
+@keyframes pzSpin { to { filter: hue-rotate(40deg); } }
+/* card details: materials attached, counters, game rules (KodeX 10.5.8) */
+.info-sec { clear: both; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid #ffffff1f; background: #ffffff08; display: grid; gap: 8px; }
+.info-sec .is-h { font: 800 11px/1 "Chakra Petch", system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.is-mats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.is-mat { flex: none; width: 64px; display: grid; gap: 4px; justify-items: center; padding: 4px; border-radius: 9px; border: 1px solid #ffffff1a; background: #0b0f1e; color: inherit; cursor: pointer; }
+.is-mat:hover { border-color: #ffd46b88; }
+.is-mat img, .is-mat .is-back { width: 54px; aspect-ratio: 59 / 86; height: auto; border-radius: 4px; object-fit: cover; box-shadow: 0 0 0 1px #ffd46b55; }
+.is-mat .is-back { display: block; background: linear-gradient(135deg, #2a3a8a, #10163a); }
+.is-mat small { font-size: 10px; line-height: 1.2; max-width: 56px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-align: center; color: #d6dcf5; }
+.is-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.is-chip { font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: #ffd46b22; color: #ffe6a0; border: 1px solid #ffd46b44; }
+.is-row.info i { background: #5aa8ff; }
+.lpane-body .info-sec { font-size: 11px; }
+.lpane-body .is-mat { width: 52px; } .lpane-body .is-mat img, .lpane-body .is-mat .is-back { width: 44px; }

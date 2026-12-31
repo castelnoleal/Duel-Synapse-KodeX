@@ -171,9 +171,12 @@ export default {
           const status = upstream ? upstream.status : 0;
           return json({ error: "Card image unavailable", upstream: status }, status === 404 ? 404 : 502);
         }
+        // the size lets the app tell a whole picture from one cut short by a dropped connection
+        const size = upstream.headers.get("Content-Length");
         return new Response(upstream.body, {
           status: 200,
           headers: {
+            ...(size && !upstream.headers.get("Content-Encoding") ? { "Content-Length": size } : {}),
             "Content-Type": "image/jpeg",
             "Cache-Control": "public, max-age=2592000, immutable",
             "X-Content-Type-Options": "nosniff",
