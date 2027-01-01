@@ -1,6 +1,6 @@
 /* ---------- KodeX splash screen (v91) ----------
    The splash (#kxSplash, top of <body>, styles in 0025-kx-splash.css) is painted before any script runs. This runs
-   last: it shows the version, the Premium badge (Premium edition, trial or key), mirrors the status line ("Loading
+   last: it shows the version, mirrors the status line ("Loading
    card database…"), and fades the splash out once the cards are ready, or once an error or notice is on screen.
    It stays at least MIN ms after the page started loading so it never just flashes, and never more than MAX ms, so a
    first start that downloads the whole database still opens quickly on the app's own loading screen. A tap skips it. */
@@ -19,7 +19,6 @@
     sp.classList.add('kxs-v');
   }
   try {
-    if (typeof PREMIUM !== 'undefined' && PREMIUM) q('.kxs-ed').hidden = false;
   } catch (e) {}
   const copy = () => {
     const t = st && st.textContent.trim();
