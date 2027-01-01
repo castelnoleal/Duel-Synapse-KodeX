@@ -23,6 +23,7 @@ test('home page loads and opens KodeX Web', async ({ page }) => {
   await expect(page).toHaveTitle(/Duel Synapse KodeX/i);
   await expect(page.locator('a[href="/web/"]').first()).toBeVisible();
   // An old shared link (kodex.meiocg.org/#card=…) opens that card in KodeX Web.
+  await page.goto('about:blank');
   await page.goto(BASE.replace(/\/$/, '') + '/#card=89631139', { waitUntil: 'domcontentloaded' });
   await expect(page).toHaveURL(/\/web\/#card=89631139/);
   expect(pageErrors, pageErrors.join('\n')).toEqual([]);
