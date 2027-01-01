@@ -1,58 +1,254 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07090d"><title>Duel Synapse KodeX — MEIOCG</title><meta name="description" content="Duel Synapse KodeX — Yu-Gi-Oh! card rulings search engine by MEIOCG."><style>
-:root{--bg:#07090d;--panel:#10141b;--panel2:#171d27;--text:#f5f7fb;--muted:#8d98aa;--line:#27303c;--a:#61a8ff;--a2:#8be1ff}*{box-sizing:border-box}html{height:100%;background:var(--bg)}body{margin:0;height:100%;min-height:100%;overflow-x:hidden;background:radial-gradient(circle at 50% -15%,#1c2c48 0,#07090d 46%);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}.wallpaper{position:fixed;inset:0;z-index:0;background:center/cover no-repeat;opacity:0;pointer-events:none;transition:opacity .25s}.shade{position:fixed;inset:0;z-index:1;background:rgba(7,9,13,.50);pointer-events:none}.watermark{position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}.watermark img{width:min(68vw,760px);max-height:68vh;object-fit:contain;opacity:.16;filter:brightness(1.15) contrast(.92);user-select:none}.wrap{position:relative;z-index:3;max-width:1280px;margin:auto;padding:30px 16px 70px}.hero{text-align:center;padding:18px 0 8px}.brand{font-size:14px;font-weight:900;letter-spacing:.13em;color:var(--a2)}h1{font-size:clamp(38px,7vw,68px);line-height:1;margin:10px 0 9px;letter-spacing:-.045em}.sub{color:var(--muted)}.searchbox{position:sticky;top:10px;z-index:20;margin:24px auto 14px;max-width:980px;padding:9px;display:flex;gap:8px;background:#10141bdd;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 60px #0009;backdrop-filter:blur(18px)}input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font-size:18px;padding:13px 14px}.kbd{align-self:center;color:var(--muted);font-size:11px;border:1px solid var(--line);border-radius:7px;padding:4px 7px}.toolbar{max-width:980px;margin:0 auto 16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.chip,.count{background:#111720;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 11px;font-size:12px}.chip{cursor:pointer}.chip.active{color:var(--text);border-color:#4b79a9;background:#17263a}.layout{display:grid;grid-template-columns:minmax(300px,450px) 1fr;gap:16px}.panel{background:#10141bed;border:1px solid var(--line);border-radius:18px;overflow:hidden}.results{height:72vh;overflow:auto}.result{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid #202732;cursor:pointer}.result:hover,.result.active{background:var(--panel2)}.thumb{width:50px;height:70px;object-fit:cover;border-radius:6px;background:#080a0e;flex:none}.rname{font-weight:760;line-height:1.25}.rid{font-size:11px;color:var(--muted);margin-top:5px}.rarchetype{font-size:10px;color:var(--a2);margin-top:5px}.detail{height:72vh;min-height:0;padding:22px;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.empty{text-align:center;color:var(--muted);padding:70px 22px}.cardhead{display:flex;gap:20px}.cardimg{width:190px;max-width:31%;height:auto;object-fit:contain;align-self:flex-start;border-radius:8px}.meta{min-width:0}.meta h2{font-size:29px;line-height:1.12;margin:0 0 9px}.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 8px;font-size:10px;color:var(--muted);margin:2px}.desc{white-space:pre-wrap;color:#d8dde6;line-height:1.55;margin-top:15px}.rulehead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:28px 0 10px;border-top:1px solid var(--line);padding-top:20px}.rulehead h3{margin:0}.status{font-size:11px;color:var(--muted)}.qa{border:1px solid var(--line);border-radius:14px;margin:10px 0;background:#0c1016;overflow:hidden}.qat{display:flex;align-items:center;gap:10px;padding:14px 15px;font-weight:760;cursor:pointer}.qat:hover{background:#111823}.chev{margin-left:auto;color:var(--a);font-size:20px;transition:transform .18s}.qa.open .chev{transform:rotate(90deg)}.qab{display:none;padding:0 15px 16px;color:#d9dee7;line-height:1.6;white-space:pre-wrap;border-top:1px solid #202732}.qa.open .qab{display:block}.tag{font-size:10px;color:var(--a2);margin-left:8px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}.stat{display:flex;flex-direction:column;gap:3px;min-width:0;padding:8px 9px;background:#0b1017;border:1px solid #27303c;border-radius:10px;font-size:12px;color:#e7ebf2;line-height:1.25;word-break:break-word}.stat b{font-size:9px;line-height:1.1;letter-spacing:.06em;text-transform:uppercase;color:var(--a2)}.rstats{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.rstats span{display:inline-flex;align-items:center;padding:3px 6px;border:1px solid #27303c;border-radius:999px;background:#0b1017;color:#b9c4d4;font-size:9px;line-height:1.15}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.btn{cursor:pointer;border:1px solid var(--line);background:#151b24;color:#dfe6ef;border-radius:9px;padding:7px 10px;font-size:11px}.btn:hover{border-color:#527ca7}.translate-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.translate-btn{cursor:pointer;border:1px solid #355b8e;background:#101b29;color:#dfeeff;border-radius:9px;padding:7px 10px;font-size:11px}.translate-btn:disabled{opacity:.65;cursor:wait}.translation-box{display:none;margin-top:10px;padding:12px;border:1px solid #355b8e;border-radius:11px;background:#0c141f;color:#dfe6ef;line-height:1.6;white-space:pre-wrap}.translation-box.show{display:block}.translation-label{font-size:10px;color:var(--a2);font-weight:800;margin-bottom:6px}.settings-fab{position:fixed;right:16px;bottom:16px;z-index:60;width:44px;height:44px;border-radius:50%;border:1px solid #3a4961;background:#111925ee;color:#fff;font-size:20px;cursor:pointer;box-shadow:0 10px 30px #0009;backdrop-filter:blur(14px)}.settings-panel{position:fixed;right:16px;bottom:68px;z-index:59;width:min(310px,calc(100vw - 32px));padding:14px;background:#10141bf2;border:1px solid var(--line);border-radius:15px;box-shadow:0 18px 60px #000b;backdrop-filter:blur(18px);display:none}.settings-panel.open{display:block}.settings-title{font-weight:800;margin-bottom:10px}.settings-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0}.settings-row input[type=range]{width:120px;accent-color:var(--a)}.settings-row input[type=file]{display:none}.settings-note{font-size:10px;color:var(--muted);line-height:1.4}.settings-row button{border:1px solid var(--line);background:#151b24;color:#fff;border-radius:9px;padding:8px 10px;cursor:pointer}
-.settings-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--a)}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0d1c"><title>Duel Synapse KodeX Web — card search and rulings · MEIOCG</title><meta name="description" content="Duel Synapse KodeX — search every Yu-Gi-Oh! card, its text and official rulings, with the MEIOCG Perfect Rulebook."><link rel="canonical" href="https://kodex.meiocg.org/web/"><link rel="icon" href="/app/icons/kodex-192.png"><link rel="apple-touch-icon" href="/app/icons/kodex-180.png"><link rel="preload" href="/duel/assets/fonts/chakra-petch-bold.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="/duel/assets/fonts/plus-jakarta-sans.woff" as="font" type="font/woff" crossorigin><style id="kx-web-3">
+/* KodeX Web · look (Jan 2027). The meiocg.org look (night navy, electric blue, violet and ember glows over a duel-field
+   grid, Chakra Petch over Plus Jakarta Sans, pill controls) with the KodeX app's card colours: every card row and card
+   page is tinted by its frame (monster, spell, trap, fusion, synchro, xyz, link…). Fonts ship with the Arena. */
+@font-face{font-family:"Plus Jakarta Sans";src:url("/duel/assets/fonts/plus-jakarta-sans.woff") format("woff");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Chakra Petch";src:url("/duel/assets/fonts/chakra-petch-medium.woff") format("woff");font-weight:500;font-display:swap}
+@font-face{font-family:"Chakra Petch";src:url("/duel/assets/fonts/chakra-petch-semibold.woff") format("woff");font-weight:600;font-display:swap}
+@font-face{font-family:"Chakra Petch";src:url("/duel/assets/fonts/chakra-petch-bold.woff") format("woff");font-weight:700 900;font-display:swap}
+/* layout: one top bar (brand, search, nav) · filter row · results list beside the open card; phones show one at a time */
+:root{
+  --bg:#0a0d1c;--bg-2:#0e1226;--panel:#121730;--panel-2:#1a2044;--inset:#0c1024;
+  --line:#252c4e;--line-2:#36406c;--text:#f1f3fd;--text-2:#d5daee;--muted:#a0a8c6;--dim:#727a9c;
+  --brand:#7088ff;--brand-2:#a9b2ff;--brand-deep:#3347f0;--violet:#a988ef;--ember:#f39350;--gold:#f0b429;
+  --mon:#e8b25a;--spl:#38c9a6;--trp:#d9729f;
+  --f-display:"Chakra Petch","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;
+  --r:18px;--ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:dark}
+*{box-sizing:border-box}
+html{height:100%;background:var(--bg)}
+body{margin:0;height:100%;min-height:100%;overflow-x:hidden;color:var(--text);font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(760px 460px at 88% -8%,rgba(112,136,255,.26),transparent 70%),radial-gradient(560px 380px at 104% 38%,rgba(243,147,80,.12),transparent 70%),radial-gradient(680px 460px at -8% 104%,rgba(169,136,239,.18),transparent 70%),var(--bg) fixed}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(241,243,253,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(241,243,253,.045) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:linear-gradient(180deg,#000 0,transparent 75%);mask-image:linear-gradient(180deg,#000 0,transparent 75%)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+[hidden]{display:none!important}
+::selection{background:rgba(112,136,255,.35)}
+.wallpaper{position:fixed;inset:0;z-index:0;background:center/cover no-repeat;opacity:0;pointer-events:none;transition:opacity .25s}
+.shade{position:fixed;inset:0;z-index:1;background:rgba(10,13,28,.55);pointer-events:none;opacity:0;transition:opacity .25s}
+#wallpaper[style*="blob:"]+.shade{opacity:1}
+.watermark{position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
+.watermark img{width:min(58vw,640px);max-height:60vh;object-fit:contain;opacity:.05;filter:saturate(.6);user-select:none}
+.wrap{position:relative;z-index:3;max-width:1320px;margin:0 auto;padding:0 20px 18px}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;height:68px;margin:0 -20px;padding:0 20px;background:rgba(10,13,28,.78);border-image:linear-gradient(rgba(10,13,28,.78),rgba(10,13,28,.78)) fill 0/0/0 100vmax;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.topbar::after{content:"";position:absolute;left:calc(50% - 50vw);right:calc(50% - 50vw);bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--brand) 18%,var(--violet) 52%,var(--ember) 84%,transparent);opacity:.55}
+.tb-brand{display:flex;align-items:center;gap:11px;color:var(--text);text-decoration:none;flex:none}
+.tb-brand img{width:38px;height:38px;border-radius:11px;box-shadow:0 0 0 1px rgba(112,136,255,.35),0 6px 20px -6px rgba(112,136,255,.6)}
+.tb-brand small{display:block;font-family:var(--f-display);font-size:10.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--brand-2)}
+.tb-brand b{display:block;font-family:var(--f-display);font-size:21px;font-weight:700;line-height:1;letter-spacing:.01em}
+.tb-brand b em{font-style:normal;color:var(--brand);text-shadow:0 0 18px rgba(112,136,255,.7)}
+.searchbox{position:relative;flex:1;max-width:720px;margin:0 auto;height:46px;padding:0 8px 0 16px;display:flex;align-items:center;gap:10px;border-radius:999px;background:var(--inset);border:1px solid var(--line-2);transition:border-color .15s,box-shadow .15s}
+.searchbox:focus-within{border-color:var(--brand);box-shadow:0 0 0 4px rgba(112,136,255,.18),0 10px 30px -12px rgba(112,136,255,.55)}
+.searchbox input{flex:1;min-width:0;height:100%;background:transparent;border:0;outline:0;color:var(--text);font-size:16px;padding:0 2px}
+.searchbox input::placeholder{color:var(--dim)}
+.searchbox input::-webkit-search-cancel-button{display:none}
+.si,.tb-nav svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.si{color:var(--muted)}
+#qClear{border:0;background:rgba(241,243,253,.08);color:var(--muted);width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:11px;flex:none}
+#qClear:hover{background:rgba(241,243,253,.16);color:var(--text)}
+.kbd{flex:none;color:var(--muted);font-family:var(--f-display);font-size:12px;font-weight:600;border:1px solid var(--line-2);border-radius:8px;padding:2px 8px;margin-right:6px}
+.tb-nav{display:flex;align-items:center;gap:4px;flex:none}
+.tb-nav a,.tb-nav button{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 13px;border-radius:999px;color:var(--text-2);font-size:14px;font-weight:600;text-decoration:none;border:1px solid transparent;background:none;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.tb-nav a:hover,.tb-nav button:hover,.tb-nav button[aria-expanded=true]{background:rgba(112,136,255,.12);border-color:rgba(112,136,255,.3);color:#fff}
+.tb-nav a.tb-app{color:#fff;background:linear-gradient(100deg,var(--brand-deep),var(--brand) 60%,var(--violet));box-shadow:0 8px 22px -10px rgba(112,136,255,.9)}
+.tb-nav a.tb-app:hover{filter:brightness(1.1)}
+
+/* filters */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 14px}
+.chip,.count{font-family:var(--f-display);font-size:14px;font-weight:600;letter-spacing:.02em;border-radius:999px;padding:7px 15px 7px 13px}
+.chip{display:inline-flex;align-items:center;gap:8px;cursor:pointer;background:var(--panel);color:var(--text-2);border:1px solid var(--line);transition:border-color .15s,background .15s,color .15s}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,var(--brand));box-shadow:0 0 10px var(--c,var(--brand))}
+.chip[data-filter=new]{--c:var(--gold)}.chip[data-filter=Monster]{--c:var(--mon)}.chip[data-filter=Spell]{--c:var(--spl)}.chip[data-filter=Trap]{--c:var(--trp)}
+.chip:hover{border-color:var(--line-2);color:#fff}
+.chip.active{color:#fff;border-color:transparent;background:linear-gradient(100deg,var(--brand-deep),var(--brand) 70%,var(--violet));box-shadow:0 8px 24px -12px rgba(112,136,255,.9)}
+.chip.active::before{background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 70%,transparent)}
+.count{margin-left:auto;color:var(--muted);background:none;border:0;font-variant-numeric:tabular-nums}
+
+/* panels */
+.layout{display:grid;grid-template-columns:minmax(320px,420px) minmax(0,1fr);gap:16px}
+.panel{position:relative;background:rgba(18,23,48,.9);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:0 24px 60px -30px rgba(0,0,0,.8)}
+.results,.detail{height:calc(100dvh - 152px)}
+.results{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.result{position:relative;display:flex;gap:13px;align-items:flex-start;padding:12px 14px 12px 16px;border-bottom:1px solid rgba(37,44,78,.7);cursor:pointer;transition:background .12s}
+.result::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--tc,var(--brand));opacity:.75}
+.result:hover{background:rgba(26,32,68,.7)}
+.result.active{background:linear-gradient(90deg,color-mix(in srgb,var(--tc,var(--brand)) 16%,transparent),rgba(26,32,68,.6) 60%)}
+.result.active::before{opacity:1;box-shadow:0 0 12px var(--tc,var(--brand))}
+.thumb{width:50px;height:72px;object-fit:cover;border-radius:5px;background:var(--inset);flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 6px 14px -8px rgba(0,0,0,.9)}
+.rname{font-weight:700;line-height:1.25;color:var(--text)}
+.rid{color:var(--dim);font-variant-numeric:tabular-nums}
+.rarchetype{color:var(--brand-2);font-weight:600}
+.rstats{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.rstats span{display:inline-flex;align-items:center;padding:2px 7px;border:1px solid var(--line);border-radius:999px;background:var(--inset);color:var(--muted);font-size:10.5px;line-height:1.35;font-variant-numeric:tabular-nums}
+.results .rname{font-size:calc(15.5px * var(--info-scale))}
+.results .rid{font-size:calc(12px * var(--info-scale));margin-top:3px}
+.results .rarchetype{font-size:calc(12.5px * var(--info-scale));margin-top:3px}
+.empty{text-align:center;color:var(--muted);padding:64px 22px;line-height:1.6}
+
+/* the open card */
+.detail{min-height:0;padding:26px 28px;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.detail::before{content:"";position:absolute;inset:0 0 auto;height:220px;pointer-events:none;background:radial-gradient(420px 200px at 14% 0,color-mix(in srgb,var(--tc,var(--brand)) 22%,transparent),transparent 72%)}
+.detail>*{position:relative}
+.cardhead{display:flex;gap:24px;align-items:flex-start}
+.cardimg{width:200px;max-width:32%;height:auto;object-fit:contain;border-radius:9px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 50px -18px rgba(0,0,0,.9),0 0 46px -8px color-mix(in srgb,var(--tc,var(--brand)) 55%,transparent)}
+.meta{min-width:0}
+.meta h2{font-family:var(--f-display);font-weight:700;font-size:calc(30px * var(--info-scale));line-height:1.1;margin:2px 0 12px;letter-spacing:.005em;text-wrap:balance}
+.pill{display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:999px;padding:4px 10px;margin:0 4px 6px 0;color:var(--text-2);background:rgba(12,16,36,.7);font-size:calc(11.5px * var(--info-scale));font-weight:600;font-variant-numeric:tabular-nums}
+.pill.pt{color:#fff;border-color:color-mix(in srgb,var(--tc,var(--brand)) 60%,transparent);background:color-mix(in srgb,var(--tc,var(--brand)) 18%,transparent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-top:16px}
+.stat{display:flex;flex-direction:column;gap:3px;min-width:0;padding:9px 11px;background:var(--inset);border:1px solid var(--line);border-radius:12px;font-size:13px;font-weight:600;color:var(--text);line-height:1.25;word-break:break-word;font-variant-numeric:tabular-nums}
+.stat b{font-family:var(--f-display);font-size:10px;font-weight:600;line-height:1.1;letter-spacing:.14em;text-transform:uppercase;color:var(--brand-2)}
+.desc{white-space:pre-wrap;color:var(--text-2);font-size:calc(16px * var(--info-scale));line-height:1.7;margin-top:16px;background:var(--inset);border:1px solid var(--line);border-left:3px solid var(--tc,var(--brand));border-radius:12px;padding:15px 18px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 16px;cursor:pointer;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);border-radius:999px;font-size:13.5px;font-weight:600;text-decoration:none;transition:border-color .15s,background .15s,filter .15s}
+.btn:hover{border-color:var(--brand);background:#20275a}
+.btn.p{border-color:transparent;color:#fff;background:linear-gradient(100deg,var(--brand-deep),var(--brand) 70%,var(--violet));box-shadow:0 10px 24px -12px rgba(112,136,255,.9)}
+.btn.p:hover{filter:brightness(1.1)}
+.back-btn{display:none}
+
+/* rulings */
+.rulehead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:30px 0 12px;border-top:1px solid var(--line);padding-top:22px}
+.rulehead h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:calc(19px * var(--info-scale));letter-spacing:.01em}
+.status{font-size:calc(12px * var(--info-scale));color:var(--muted)}
+.qa{border:1px solid var(--line);border-radius:14px;margin:9px 0;background:rgba(12,16,36,.75);overflow:hidden;transition:border-color .15s}
+.qa:hover{border-color:var(--line-2)}
+.qa.open{border-color:color-mix(in srgb,var(--brand) 55%,var(--line))}
+.qat{display:flex;align-items:center;gap:12px;padding:14px 16px;font-weight:650;cursor:pointer;font-size:calc(15px * var(--info-scale));line-height:1.45}
+.qat:hover{background:rgba(26,32,68,.6)}
+.tag{flex:none;font-family:var(--f-display);font-size:calc(11.5px * var(--info-scale));font-weight:600;color:var(--brand-2);background:rgba(112,136,255,.12);border-radius:999px;padding:2px 8px}
+.chev{margin-left:auto;flex:none;color:var(--brand);font-size:22px;line-height:1;transition:transform .18s var(--ease)}
+.qa.open .chev{transform:rotate(90deg)}
+.qab{display:none;padding:2px 16px 16px;color:var(--text-2);line-height:1.65;white-space:pre-wrap;border-top:1px solid var(--line);font-size:calc(15px * var(--info-scale))}
+.qab b{font-family:var(--f-display);font-weight:600;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--brand-2)}
+.qa.open .qab{display:block;padding-top:14px}
+.qa .qa-link{margin-top:12px;height:32px;font-size:12.5px;padding:0 12px}
+.qa.shared{border-color:var(--gold)!important;box-shadow:0 0 0 2px rgba(240,180,41,.35),0 0 26px rgba(240,180,41,.2);animation:qaFlash 1.6s ease 2}
+@keyframes qaFlash{50%{box-shadow:0 0 0 3px rgba(240,180,41,.8),0 0 34px rgba(240,180,41,.4)}}
+.translate-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.translate-btn{cursor:pointer;border:1px solid rgba(112,136,255,.45);background:rgba(112,136,255,.12);color:#e3e7ff;border-radius:999px;height:34px;padding:0 14px;font-size:12.5px;font-weight:600}
+.translate-btn:hover{background:rgba(112,136,255,.22)}
+.translate-btn:disabled{opacity:.65;cursor:wait}
+.translation-box{display:none;margin-top:10px;padding:12px 14px;border:1px solid rgba(112,136,255,.4);border-radius:12px;background:rgba(51,71,240,.1);color:var(--text-2);line-height:1.6;white-space:pre-wrap}
+.translation-box.show{display:block}
+.translation-label{font-family:var(--f-display);font-size:10.5px;letter-spacing:.16em;color:var(--brand-2);font-weight:600;margin-bottom:6px}
+
+/* Rulebook */
+.rb-box{margin:0 0 12px;padding:12px;border:1px solid rgba(240,180,41,.3);border-radius:14px;background:linear-gradient(160deg,rgba(240,180,41,.08),rgba(12,16,36,.6) 70%)}
+.results .rb-box{margin:10px}
+.rb-box h4{margin:0 0 8px;font-family:var(--f-display);font-weight:700;font-size:13.5px;letter-spacing:.04em;display:flex;gap:8px;align-items:center;color:var(--gold)}
+.rb-box h4 span{color:var(--muted);font-family:var(--f-body);font-weight:500;letter-spacing:0}
+.rb-item{display:block;padding:10px 12px;margin-top:6px;border:1px solid var(--line);border-radius:11px;cursor:pointer;color:inherit;text-decoration:none;background:var(--inset);transition:border-color .12s}
+.rb-item:hover{border-color:var(--gold)}
+.rb-item b{display:block;font-size:14.5px}
+.rb-item small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.rb-all b{color:var(--gold)}
+.rb-view h2{font-family:var(--f-display);font-weight:700;font-size:27px;line-height:1.15;margin:10px 0 8px}
+.rb-view .rb-def{font-size:17px;font-weight:600;line-height:1.5;padding:14px 16px;border-left:3px solid var(--gold);background:rgba(240,180,41,.07);border-radius:11px;margin:12px 0}
+.rb-view h5{margin:18px 0 6px;font-family:var(--f-display);font-weight:600;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--brand-2)}
+.rb-view p{margin:0;line-height:1.6;color:var(--text-2)}
+.rb-view p a{color:var(--brand-2)}
+.rb-cards a,.rb-rel a{display:inline-flex;align-items:center;margin:0 6px 6px 0;padding:6px 12px;border:1px solid var(--line-2);border-radius:999px;color:inherit;text-decoration:none;font-size:13px;background:var(--inset)}
+.rb-cards a:hover,.rb-rel a:hover{border-color:var(--brand)}
+.rb-cards a small{color:var(--muted);margin-left:6px}
+.rb-tag{display:inline-block;margin:0 6px 6px 0;padding:3px 10px;border-radius:999px;background:rgba(240,180,41,.12);color:var(--gold);font-size:11px;font-weight:700;letter-spacing:.02em}
+
+/* welcome (nothing open yet) */
+.welcome{max-width:660px;margin:0 auto;padding:30px 6px}
+.welcome .eb{font-family:var(--f-display);font-size:12px;letter-spacing:.2em;font-weight:600;color:var(--brand-2);text-transform:uppercase}
+.welcome h2{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:8px 0 10px;text-wrap:balance;background:linear-gradient(100deg,#fff 30%,var(--brand-2) 70%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome p{color:var(--muted);margin:0 0 20px;line-height:1.6;max-width:60ch}
+.wl-h{font-family:var(--f-display);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 8px;font-weight:600}
+.wl-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.wl-chips button{cursor:pointer;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text-2);border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:600;transition:border-color .15s,color .15s}
+.wl-chips button:hover{border-color:var(--brand);color:#fff}
+.wl-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.wl-tiles a{display:block;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,var(--panel-2),var(--inset));color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s var(--ease)}
+.wl-tiles a:hover{border-color:var(--brand);transform:translateY(-2px)}
+.wl-tiles b{display:block;font-family:var(--f-display);font-weight:700;font-size:16px}
+.wl-tiles small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.45}
+.wl-tip{font-size:12.5px;color:var(--muted);margin-top:20px}
+.wl-tip kbd{border:1px solid var(--line-2);border-radius:6px;padding:0 6px;font:inherit;font-family:var(--f-display);color:var(--text-2)}
+
+/* settings */
+.settings-fab{display:none!important}
+.settings-panel{position:fixed;top:78px;right:20px;z-index:59;width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 96px);overflow-y:auto;padding:18px;background:rgba(18,23,48,.97);border:1px solid var(--line-2);border-radius:20px;box-shadow:0 30px 70px -20px rgba(0,0,0,.9);display:none}
+.settings-panel.open{display:block}
+.settings-title{font-family:var(--f-display);font-weight:700;font-size:18px;letter-spacing:.01em;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.settings-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;margin:0;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--text-2)}
+.settings-row:last-of-type{border-bottom:0}
+.settings-row label{display:inline-flex;align-items:center}
+.settings-row input[type=range]{width:132px;max-width:38vw;accent-color:var(--brand)}
+.settings-row input[type=checkbox]{width:19px;height:19px;accent-color:var(--brand)}
+.settings-row input[type=file]{display:none}
+.settings-row .btn,.settings-row button{min-width:80px;height:34px;padding:0 14px;text-align:center;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);border-radius:999px;cursor:pointer;font-size:13px;font-weight:600}
+.settings-note{font-size:11px;color:var(--muted);line-height:1.4}
+.settings-note:empty{display:none}
+
+/* share sheet + toast */
+.kx-scrim{position:fixed;inset:0;z-index:90;background:rgba(5,7,16,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.kx-sheet{width:min(440px,100%);background:var(--panel);border:1px solid var(--line-2);border-radius:20px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.8)}
+.kx-sheet h5{margin:0;font-family:var(--f-display);font-weight:700;font-size:18px}
+.kx-sheet .st{color:var(--muted);font-size:13px;margin:2px 0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kx-row{display:flex;gap:8px}
+.kx-row input{flex:1;min-width:0;height:42px;border-radius:999px;border:1px solid var(--line-2);background:var(--inset);color:var(--text-2);padding:0 14px;font-size:13.5px}
+.kx-row .btn{border-radius:999px!important}
+.kx-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.kx-grid a,.kx-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:14px;background:var(--panel-2);color:var(--text-2);font-size:12px;font-weight:600;text-decoration:none;border:0;cursor:pointer}
+.kx-grid a:hover,.kx-grid button:hover{background:#242b5c;color:#fff}
+.kx-grid i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800}
+.kx-x{margin-left:auto;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;width:34px;height:34px;border-radius:50%}
+.kx-x:hover{background:rgba(241,243,253,.08);color:#fff}
+#kxToast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);opacity:0;z-index:95;background:linear-gradient(100deg,var(--brand-deep),var(--brand));color:#fff;font-weight:650;font-size:14px;padding:10px 18px;border-radius:999px;box-shadow:0 12px 30px -10px rgba(112,136,255,.9);transition:.2s;pointer-events:none}
+#kxToast.on{opacity:1;transform:translate(-50%,0)}
+
+/* reader settings */
 body{--info-scale:1}
-.results .rname{font-size:calc(1em * var(--info-scale))}
-.results .rid,.results .rarchetype{font-size:calc(1em * var(--info-scale))}
-.detail .meta h2{font-size:calc(29px * var(--info-scale))}
-.detail .pill{font-size:calc(10px * var(--info-scale))}
-.detail .desc{font-size:calc(16px * var(--info-scale))}
-.detail .rulehead h3{font-size:calc(1.17em * var(--info-scale))}
-.detail .status,.detail .tag{font-size:calc(1em * var(--info-scale))}
-.detail .qat{font-size:calc(1em * var(--info-scale))}
-.detail .qab{font-size:calc(1em * var(--info-scale))}
 .no-search-images .thumb{display:none}
 .no-search-images .result{gap:0}
 .no-card-images .cardimg{display:none}
-.no-card-images .cardhead{gap:0}@media(max-width:820px){
-.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.stat{padding:7px 8px;font-size:11px}.stat b{font-size:8px}.rstats{gap:3px}.rstats span{font-size:8px;padding:3px 5px}
-html,body{height:100%;max-height:100%;overflow:hidden;overscroll-behavior:none}
-.wrap{height:100svh;max-height:100svh;display:flex;flex-direction:column;overflow:hidden;padding:18px 12px 12px}
-.hero{padding:6px 0 4px;flex:none}.hero h1{font-size:42px}
-.searchbox{position:relative;top:auto;margin:14px auto 10px;flex:none}
-.toolbar{margin-bottom:10px;flex:none}
-.layout{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
-.results{height:auto;max-height:none;min-height:0;flex:1 1 auto;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.detail{display:none}
-.has-card .wrap{overflow:hidden}
-.has-card .results{height:24svh;flex:0 0 24svh}
-.has-card .detail{display:block;height:auto;min-height:0;flex:1 1 auto;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin-top:10px}
-.watermark img{width:82vw;max-height:52vh;opacity:.14}.settings-fab{right:10px;bottom:10px}.settings-panel{right:10px;bottom:62px}.cardhead{gap:12px;align-items:flex-start}.cardimg{width:112px}.meta h2{font-size:23px}.meta{padding-top:1px}.empty{padding:45px 18px}}
+.no-card-images .cardhead{gap:0}
 
-/* Compact mobile search and filter controls */
+/* phones: the list, then a card full screen with ‹ Results */
 @media(max-width:820px){
- .searchbox{margin:7px auto 6px!important;min-height:48px!important;padding:0 12px!important;border-radius:20px!important}
- .searchbox input{padding:12px 8px!important;font-size:16px!important}
- .toolbar{display:flex;align-items:center;gap:5px!important;margin-bottom:7px!important;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}
- .toolbar::-webkit-scrollbar{display:none}
- .toolbar .chip{padding:6px 10px!important;min-height:32px!important;font-size:12px!important;flex:0 0 auto}
- .toolbar .count{font-size:11px!important;padding:5px 8px!important;flex:0 0 auto}
+  html,body{height:100%;max-height:100%;overflow:hidden;overscroll-behavior:none}
+  .wrap{height:100svh;max-height:100svh;display:flex;flex-direction:column;overflow:hidden;padding:0 12px 10px}
+  .topbar{height:60px;margin:0 -12px;padding:0 10px;gap:8px;flex:none}
+  .tb-brand span,.tb-nav span,.kbd{display:none}
+  .tb-brand img{width:34px;height:34px;border-radius:10px}
+  .searchbox{height:42px;min-width:0;padding:0 6px 0 13px}
+  .tb-nav{gap:2px}
+  .tb-nav a,.tb-nav button{width:38px;height:38px;padding:0;justify-content:center}
+  .toolbar{flex:none;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:10px 0 9px;scrollbar-width:none}
+  .toolbar::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;font-size:13px;padding:6px 12px 6px 11px}
+  .count{flex:0 0 auto;font-size:12.5px;padding:6px 4px}
+  .layout{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
+  .results{height:auto;flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .detail{display:none}
+  .has-card .results,.has-card .toolbar{display:none!important}
+  .has-card .detail{display:block;height:auto;flex:1 1 auto;min-height:0;margin-top:10px;padding:14px 16px 24px}
+  .back-btn{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);font-size:14px;font-weight:600;height:36px;padding:0 14px 0 10px;border-radius:999px;margin:0 0 14px;cursor:pointer}
+  .cardhead{gap:14px}
+  .cardimg{width:116px}
+  .meta h2{font-size:calc(22px * var(--info-scale))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .stat{padding:8px 9px;font-size:12px}
+  .empty{padding:44px 18px}
+  .results .rb-item small:nth-of-type(2){display:none}
+  .settings-panel{top:68px;right:10px;width:min(360px,calc(100vw - 20px));max-height:min(72svh,540px)}
+  .watermark img{width:82vw;max-height:50vh}
+  .welcome{padding:12px 2px}
+  #kxToast{bottom:22px}
 }
-
-/* App-like settings panel */
-.settings-panel{width:min(360px,calc(100vw - 24px));padding:18px;border-radius:20px}
-.settings-title{font-size:17px;letter-spacing:-.02em;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px}
-.settings-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;margin:0;padding:12px 0;border-bottom:1px solid #202732;font-size:13px}
-.settings-row:last-of-type{border-bottom:0}
-.settings-row input[type=range]{width:128px;max-width:38vw}
-.settings-row label{display:inline-flex;align-items:center}
-.settings-row .btn,.settings-row button{min-width:76px;text-align:center}
-.settings-note:empty{display:none}
-@media(max-width:820px){.settings-panel{right:10px;bottom:64px;width:min(360px,calc(100vw - 20px));max-height:min(70svh,520px);overflow-y:auto;padding:16px}.settings-row{font-size:14px;padding:13px 0}.settings-row input[type=range]{width:136px}.settings-title{font-size:18px}}
-.qa.shared{border-color:#ffd36b!important;box-shadow:0 0 0 2px #ffd36b66,0 0 26px #ffd36b33;animation:qaFlash 1.6s ease 2}@keyframes qaFlash{50%{box-shadow:0 0 0 3px #ffd36bcc,0 0 34px #ffd36b66}}.qa .qa-link{margin-top:10px;font-size:12px;padding:6px 10px}</style><link rel="license" href="https://kodex.meiocg.org/license">
+@media(max-width:480px){.tb-nav a[href="/rulebook/"]{display:none}.count{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><link rel="license" href="https://kodex.meiocg.org/license">
 <meta name="copyright" content="© 2023-2026 Meta Insider OCG (MEIOCG). All rights reserved. Permission required: metainsiderocg@gmail.com">
-</head><body><div id="wallpaper" class="wallpaper"></div><div class="shade"></div><div class="watermark" aria-hidden="true"><img src="./meiocglogo.png" alt=""></div><button id="settingsFab" class="settings-fab" aria-label="Open KodeX settings" aria-expanded="false">⚙</button><div id="settingsPanel" class="settings-panel"><div class="settings-title">KodeX Settings</div><div class="settings-row"><span>Text size</span><input id="textSize" type="range" min="80" max="125" value="100"></div><div class="settings-row"><span>Show search pictures</span><input id="showSearchImages" type="checkbox" checked></div><div class="settings-row"><span>Show card picture</span><input id="showCardImage" type="checkbox" checked></div><div class="settings-row"><span>Wallpaper</span><label><span class="btn">Choose</span><input id="wallFile" type="file" accept="image/*"></label></div><div class="settings-row"><span>Opacity</span><input id="wallOpacity" type="range" min="0" max="100" value="55"></div><div class="settings-row"><span>Saved wallpaper</span><button id="wallClear" type="button">Clear</button></div><div class="settings-note"></div></div><div class="wrap"><header class="topbar"><a class="tb-brand" href="./" aria-label="KodeX home"><img src="./meiocglogo.png" alt=""><span><small>Duel Synapse</small><b>KodeX</b></span></a><div class="searchbox"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search cards and rulings" placeholder="Search cards and rulings…"><button id="qClear" type="button" aria-label="Clear search" hidden>✕</button><span class="kbd">/</span></div><nav class="tb-nav"><a href="/rulebook/" title="The MEIOCG Perfect Rulebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Rulebook</span></a><a href="/duel/" title="Playtest and duel online"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg><span>Arena</span></a><button id="tbSettings" type="button" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></nav></header><div class="toolbar"><button class="chip active" data-filter="new">New</button><button class="chip" data-filter="Monster">Monsters</button><button class="chip" data-filter="Spell">Spells</button><button class="chip" data-filter="Trap">Traps</button><span id="count" class="count">Loading…</span></div><main class="layout"><section class="panel results" id="results"><div class="empty">Loading Kodex index…</div></section><section class="panel detail" id="detail"></section></main></div><script>
-const INDEX='indexes/search.json',RULING=id=>`data/rulings/cards/${encodeURIComponent(id)}.json`;let cards=[],selected=null,filter='new',timer=0;const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const norm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();function score(c,q){let x=norm(q);if(!x)return 0;let n=norm(c.name),a=norm(c.archetype),id=String(c.id),k=String(c.konami_id||'');if(n===x)return 100000;if(id===x||k===x)return 95000;if(n.startsWith(x))return 80000;if(n.includes(x))return 60000;if(a.includes(x))return 40000;let w=x.split(' ').filter(Boolean),h=w.filter(z=>n.includes(z)||a.includes(z)).length;return h?20000+h*100:0}function latestCardDate(c){return [c.tcg_date,c.ocg_date].filter(Boolean).sort().pop()||''}function newestFirst(a,b){const da=latestCardDate(a),db=latestCardDate(b);if(da!==db)return db.localeCompare(da);return Number(b.id||0)-Number(a.id||0)}function isSkillOrNonStandard(c){const t=String(c.type||''),f=String(c.frameType||'');return /skill|token|anime|manga|illegal/i.test(t+' '+f)}function isNewRelease(c){return !isSkillOrNonStandard(c)&&Boolean(c.tcg_date||c.ocg_date)}function isRecentDatabaseEntry(c){return !isSkillOrNonStandard(c)}function pool(){if(filter==='new')return cards.filter(isNewRelease).sort(newestFirst);if(filter==='Monster'||filter==='Spell'||filter==='Trap')return cards.filter(c=>String(c.type||'').toLowerCase().includes(filter.toLowerCase()));return cards.filter(isRecentDatabaseEntry).sort((a,b)=>Number(b.id||0)-Number(a.id||0))}function resultsFor(q){const query=String(q||'').trim();if(query){const matches=cards.map(c=>[score(c,query),c]).filter(x=>x[0]>0);const filtered=filter==='new'?matches.filter(x=>isNewRelease(x[1])):filter==='Monster'||filter==='Spell'||filter==='Trap'?matches.filter(x=>String(x[1].type||'').toLowerCase().includes(filter.toLowerCase())):filter==='default'?matches.filter(x=>isRecentDatabaseEntry(x[1])):matches;return filtered.sort((a,b)=>filter==='default'?Number(b[1].id||0)-Number(a[1].id||0):b[0]-a[0]||a[1].name.localeCompare(b[1].name)).slice(0,100).map(x=>x[1])}return pool().slice(0,100)}function cardStats(c){let a=[];if(c.type)a.push(['Card Type',c.type]);if(c.race)a.push([/Spell|Trap/i.test(String(c.type||''))?'Property':'Monster Type',c.race]);if(c.attribute)a.push(['Attribute',c.attribute]);if(c.level!=null)a.push(['Level',c.level]);if(c.rank!=null)a.push(['Rank',c.rank]);if(c.linkval!=null)a.push(['Link',c.linkval]);if(c.atk!=null)a.push(['ATK',c.atk]);if(c.def!=null)a.push(['DEF',c.def]);if(c.scale!=null)a.push(['Pendulum Scale',c.scale]);if(Array.isArray(c.linkmarkers)&&c.linkmarkers.length)a.push(['Link Arrows',c.linkmarkers.join(', ')]);if(c.frameType)a.push(['Frame',c.frameType]);return "<div class=\"stats\">"+a.map(x=>"<span class=\"stat\"><b>"+esc(x[0])+"</b>"+esc(x[1])+"</span>").join('')+"</div>"}function cardSummary(c){let a=[];if(c.attribute)a.push(c.attribute);if(c.level!=null)a.push('Lv '+c.level);if(c.rank!=null)a.push('Rank '+c.rank);if(c.linkval!=null)a.push('Link '+c.linkval);if(c.atk!=null)a.push('ATK '+c.atk);if(c.def!=null)a.push('DEF '+c.def);if(c.race)a.push(c.race);if(c.scale!=null)a.push('Scale '+c.scale);return a.length?"<div class=\"rstats\">"+a.map(x=>"<span>"+esc(x)+"</span>").join('')+"</div>":''}function render(list){let q=$('q').value.trim();$('count').textContent=q?`${list.length} matches`:`${cards.length.toLocaleString()} cards`;$('results').innerHTML=list.length?list.map(c=>`<div class="result ${selected?.id===c.id?'active':''}"><img class="thumb" loading="lazy" src="${esc(c.image_small||c.image||'')}" onerror="this.style.visibility='hidden'"><div><div class="rname">${esc(c.name)}</div><div class="rid">ID ${esc(c.id)}${c.konami_id?` · Konami DB ${esc(c.konami_id)}`:''}</div>${c.archetype?`<div class="rarchetype">${esc(c.archetype)}</div>`:''}${cardSummary(c)}</div></div>`).join(''):'<div class="empty">No matching cards.<br><br>Try a card name, passcode, Konami DB ID, or archetype.</div>';document.querySelectorAll('.result').forEach((e,i)=>e.onclick=()=>openCard(list[i]))}function search(){clearTimeout(timer);timer=setTimeout(()=>render(resultsFor($('q').value)),20)}function refs(s){return String(s||'').replace(/<<([0-9]+)>>/g,(_,id)=>{let c=cards.find(x=>String(x.id)===id||String(x.konami_id)===id);return c?c.name:`#${id}`})}function textOf(x){let e=x?.qaData?.en||{},j=x?.qaData?.ja||{};return{title:e.title||j.title||'',question:e.question||j.question||'',answer:e.answer||j.answer||'',jaTitle:j.title||'',jaQuestion:j.question||'',jaAnswer:j.answer||''}}async function openCard(c){if(!c)return;selected=c;document.body.classList.add('has-card');render(resultsFor($('q').value));$('detail').innerHTML=`<button class="back-btn" type="button" data-back>‹ Results</button><div class="cardhead"><img class="cardimg" src="${esc(c.image||'')}" onerror="this.style.display='none'"><div class="meta"><h2>${esc(c.name)}</h2><span class="pill">ID ${esc(c.id)}</span>${c.konami_id?`<span class="pill">Konami DB ${esc(c.konami_id)}</span>`:''}${c.type?`<span class="pill">${esc(c.type)}</span>`:''}${c.archetype?`<span class="pill">${esc(c.archetype)}</span>`:''} </div></div>${cardStats(c)}<div class="desc">${esc(c.desc||'')}</div><div class="actions"><button class="btn p" id="share" type="button">Share</button><button class="btn" id="link" type="button">Copy link</button><button class="btn" id="copy" type="button">Copy name</button></div></div></div><div class="rulehead"><h3>Rulings / Q&A</h3><span id="status" class="status">Loading…</span></div><div id="qas"></div>`;$('copy').onclick=()=>kxCopy(c.name,'Name copied');$('link').onclick=()=>kxCopy(kxCardUrl(c),'Link copied');$('share').onclick=()=>kxShare({title:c.name,text:c.name+' — card text and official rulings on KodeX',url:kxCardUrl(c)});if(!c.konami_id){$('status').textContent='No Konami DB ID in index';return}try{let r=await fetch(RULING(c.konami_id),{cache:'force-cache'});if(!r.ok)throw 0;renderQAs(await r.json())}catch(e){$('status').textContent='No ruling file available for this card'}}function decodeHTMLText(value){if(value==null)return '';let x=String(value);x=x.replace(/<\s*br\s*\/?\s*>/gi,'\n').replace(/<\s*\/p\s*>/gi,'\n').replace(/<\s*\/div\s*>/gi,'\n').replace(/<\s*\/li\s*>/gi,'\n').replace(/<\s*li[^>]*>/gi,'• ');x=x.replace(/<<\s*([^<>]+?)\s*>>/g,'$1');x=x.replace(/<[^>]*>/g,'');const ta=document.createElement('textarea');ta.innerHTML=x;x=ta.value;return x.replace(/["'“”‘’]\s*>\s*>\s*["'“”‘’]/g,'this effect').replace(/["'“”‘’]\s*>\s*["'“”‘’]/g,'this effect').replace(/\r/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
+</head><body><div id="wallpaper" class="wallpaper"></div><div class="shade"></div><div class="watermark" aria-hidden="true"><img src="/meiocglogo.png" alt=""></div><button id="settingsFab" class="settings-fab" aria-label="Open KodeX settings" aria-expanded="false">⚙</button><div id="settingsPanel" class="settings-panel"><div class="settings-title">KodeX Settings</div><div class="settings-row"><span>Text size</span><input id="textSize" type="range" min="80" max="125" value="100"></div><div class="settings-row"><span>Show search pictures</span><input id="showSearchImages" type="checkbox" checked></div><div class="settings-row"><span>Show card picture</span><input id="showCardImage" type="checkbox" checked></div><div class="settings-row"><span>Wallpaper</span><label><span class="btn">Choose</span><input id="wallFile" type="file" accept="image/*"></label></div><div class="settings-row"><span>Opacity</span><input id="wallOpacity" type="range" min="0" max="100" value="55"></div><div class="settings-row"><span>Saved wallpaper</span><button id="wallClear" type="button">Clear</button></div><div class="settings-note"></div></div><div class="wrap"><header class="topbar"><a class="tb-brand" href="/web/" aria-label="KodeX Web, new search"><img src="/app/icons/kodex-192.png" alt=""><span><small>Duel Synapse</small><b>Kode<em>X</em></b></span></a><div class="searchbox"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search cards and rulings" placeholder="Search cards and rulings…"><button id="qClear" type="button" aria-label="Clear search" hidden>✕</button><span class="kbd">/</span></div><nav class="tb-nav"><a href="/rulebook/" title="The MEIOCG Perfect Rulebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Rulebook</span></a><a href="/duel/" title="Playtest and duel online"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg><span>Arena</span></a><a class="tb-app" href="/" title="Get the KodeX app"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span>Get the app</span></a><button id="tbSettings" type="button" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></nav></header><div class="toolbar"><button class="chip active" data-filter="new">New</button><button class="chip" data-filter="Monster">Monsters</button><button class="chip" data-filter="Spell">Spells</button><button class="chip" data-filter="Trap">Traps</button><span id="count" class="count">Loading…</span></div><main class="layout"><section class="panel results" id="results"><div class="empty">Loading Kodex index…</div></section><section class="panel detail" id="detail"></section></main></div><script>
+const INDEX='/indexes/search.json',RULING=id=>`/data/rulings/cards/${encodeURIComponent(id)}.json`;let cards=[],selected=null,filter='new',timer=0;const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const norm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();function score(c,q){let x=norm(q);if(!x)return 0;let n=norm(c.name),a=norm(c.archetype),id=String(c.id),k=String(c.konami_id||'');if(n===x)return 100000;if(id===x||k===x)return 95000;if(n.startsWith(x))return 80000;if(n.includes(x))return 60000;if(a.includes(x))return 40000;let w=x.split(' ').filter(Boolean),h=w.filter(z=>n.includes(z)||a.includes(z)).length;return h?20000+h*100:0}function latestCardDate(c){return [c.tcg_date,c.ocg_date].filter(Boolean).sort().pop()||''}function newestFirst(a,b){const da=latestCardDate(a),db=latestCardDate(b);if(da!==db)return db.localeCompare(da);return Number(b.id||0)-Number(a.id||0)}function isSkillOrNonStandard(c){const t=String(c.type||''),f=String(c.frameType||'');return /skill|token|anime|manga|illegal/i.test(t+' '+f)}function isNewRelease(c){return !isSkillOrNonStandard(c)&&Boolean(c.tcg_date||c.ocg_date)}function isRecentDatabaseEntry(c){return !isSkillOrNonStandard(c)}function pool(){if(filter==='new')return cards.filter(isNewRelease).sort(newestFirst);if(filter==='Monster'||filter==='Spell'||filter==='Trap')return cards.filter(c=>String(c.type||'').toLowerCase().includes(filter.toLowerCase()));return cards.filter(isRecentDatabaseEntry).sort((a,b)=>Number(b.id||0)-Number(a.id||0))}function resultsFor(q){const query=String(q||'').trim();if(query){const matches=cards.map(c=>[score(c,query),c]).filter(x=>x[0]>0);const filtered=filter==='new'?matches.filter(x=>isNewRelease(x[1])):filter==='Monster'||filter==='Spell'||filter==='Trap'?matches.filter(x=>String(x[1].type||'').toLowerCase().includes(filter.toLowerCase())):filter==='default'?matches.filter(x=>isRecentDatabaseEntry(x[1])):matches;return filtered.sort((a,b)=>filter==='default'?Number(b[1].id||0)-Number(a[1].id||0):b[0]-a[0]||a[1].name.localeCompare(b[1].name)).slice(0,100).map(x=>x[1])}return pool().slice(0,100)}function cardStats(c){let a=[];if(c.type)a.push(['Card Type',c.type]);if(c.race)a.push([/Spell|Trap/i.test(String(c.type||''))?'Property':'Monster Type',c.race]);if(c.attribute)a.push(['Attribute',c.attribute]);if(c.level!=null)a.push(['Level',c.level]);if(c.rank!=null)a.push(['Rank',c.rank]);if(c.linkval!=null)a.push(['Link',c.linkval]);if(c.atk!=null)a.push(['ATK',c.atk]);if(c.def!=null)a.push(['DEF',c.def]);if(c.scale!=null)a.push(['Pendulum Scale',c.scale]);if(Array.isArray(c.linkmarkers)&&c.linkmarkers.length)a.push(['Link Arrows',c.linkmarkers.join(', ')]);if(c.frameType)a.push(['Frame',c.frameType]);return "<div class=\"stats\">"+a.map(x=>"<span class=\"stat\"><b>"+esc(x[0])+"</b>"+esc(x[1])+"</span>").join('')+"</div>"}function cardSummary(c){let a=[];if(c.attribute)a.push(c.attribute);if(c.level!=null)a.push('Lv '+c.level);if(c.rank!=null)a.push('Rank '+c.rank);if(c.linkval!=null)a.push('Link '+c.linkval);if(c.atk!=null)a.push('ATK '+c.atk);if(c.def!=null)a.push('DEF '+c.def);if(c.race)a.push(c.race);if(c.scale!=null)a.push('Scale '+c.scale);return a.length?"<div class=\"rstats\">"+a.map(x=>"<span>"+esc(x)+"</span>").join('')+"</div>":''}function kxTone(c){const f=String(c?.frameType||'').toLowerCase().replace('_pendulum',''),t=String(c?.type||'').toLowerCase();return({normal:'#e8c46a',effect:'#f39350',ritual:'#6fa8ff',fusion:'#a988ef',synchro:'#dfe3f2',xyz:'#8d94b4',link:'#4f8dff',spell:'#38c9a6',trap:'#d9729f',token:'#b0b6c8',skill:'#4aa3df'})[f]||(t.includes('spell')?'#38c9a6':t.includes('trap')?'#d9729f':'#e8b25a')}function render(list){let q=$('q').value.trim();$('count').textContent=q?`${list.length} matches`:`${cards.length.toLocaleString()} cards`;$('results').innerHTML=list.length?list.map(c=>`<div class="result ${selected?.id===c.id?'active':''}" style="--tc:${kxTone(c)}"><img class="thumb" loading="lazy" src="${esc(c.image_small||c.image||'')}" onerror="this.style.visibility='hidden'"><div><div class="rname">${esc(c.name)}</div><div class="rid">ID ${esc(c.id)}${c.konami_id?` · Konami DB ${esc(c.konami_id)}`:''}</div>${c.archetype?`<div class="rarchetype">${esc(c.archetype)}</div>`:''}${cardSummary(c)}</div></div>`).join(''):'<div class="empty">No matching cards.<br><br>Try a card name, passcode, Konami DB ID, or archetype.</div>';document.querySelectorAll('.result').forEach((e,i)=>e.onclick=()=>openCard(list[i]))}function search(){clearTimeout(timer);timer=setTimeout(()=>render(resultsFor($('q').value)),20)}function refs(s){return String(s||'').replace(/<<([0-9]+)>>/g,(_,id)=>{let c=cards.find(x=>String(x.id)===id||String(x.konami_id)===id);return c?c.name:`#${id}`})}function textOf(x){let e=x?.qaData?.en||{},j=x?.qaData?.ja||{};return{title:e.title||j.title||'',question:e.question||j.question||'',answer:e.answer||j.answer||'',jaTitle:j.title||'',jaQuestion:j.question||'',jaAnswer:j.answer||''}}async function openCard(c){if(!c)return;selected=c;document.body.classList.add('has-card');render(resultsFor($('q').value));$('detail').innerHTML=`<button class="back-btn" type="button" data-back>‹ Results</button><div class="cardhead"><img class="cardimg" src="${esc(c.image||'')}" onerror="this.style.display='none'"><div class="meta"><h2>${esc(c.name)}</h2><span class="pill">ID ${esc(c.id)}</span>${c.konami_id?`<span class="pill">Konami DB ${esc(c.konami_id)}</span>`:''}${c.type?`<span class="pill pt">${esc(c.type)}</span>`:''}${c.archetype?`<span class="pill">${esc(c.archetype)}</span>`:''} </div></div>${cardStats(c)}<div class="desc">${esc(c.desc||'')}</div><div class="actions"><button class="btn p" id="share" type="button">Share</button><button class="btn" id="link" type="button">Copy link</button><button class="btn" id="copy" type="button">Copy name</button></div></div></div><div class="rulehead"><h3>Rulings / Q&A</h3><span id="status" class="status">Loading…</span></div><div id="qas"></div>`;$('detail').style.setProperty('--tc',kxTone(c));$('detail').scrollTop=0;$('copy').onclick=()=>kxCopy(c.name,'Name copied');$('link').onclick=()=>kxCopy(kxCardUrl(c),'Link copied');$('share').onclick=()=>kxShare({title:c.name,text:c.name+' — card text and official rulings on KodeX',url:kxCardUrl(c)});if(!c.konami_id){$('status').textContent='No Konami DB ID in index';return}try{let r=await fetch(RULING(c.konami_id),{cache:'force-cache'});if(!r.ok)throw 0;renderQAs(await r.json())}catch(e){$('status').textContent='No ruling file available for this card'}}function decodeHTMLText(value){if(value==null)return '';let x=String(value);x=x.replace(/<\s*br\s*\/?\s*>/gi,'\n').replace(/<\s*\/p\s*>/gi,'\n').replace(/<\s*\/div\s*>/gi,'\n').replace(/<\s*\/li\s*>/gi,'\n').replace(/<\s*li[^>]*>/gi,'• ');x=x.replace(/<<\s*([^<>]+?)\s*>>/g,'$1');x=x.replace(/<[^>]*>/g,'');const ta=document.createElement('textarea');ta.innerHTML=x;x=ta.value;return x.replace(/["'“”‘’]\s*>\s*>\s*["'“”‘’]/g,'this effect').replace(/["'“”‘’]\s*>\s*["'“”‘’]/g,'this effect').replace(/\r/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
 function looksNonEnglish(text){return /[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/.test(String(text||''))}
 function detectTranslationSource(text){const s=String(text||'');if(/[\u3040-\u30FF]/.test(s))return 'ja';if(/[\uAC00-\uD7AF]/.test(s))return 'ko';if(/[\u4E00-\u9FFF]/.test(s))return 'zh-CN';return 'auto'}
 function splitTranslationChunks(text,max=360){const s=String(text||'').trim();if(!s)return [];const parts=s.split(/(?<=[。！？.!?])\s+|\n+/).map(x=>x.trim()).filter(Boolean);const chunks=[];let current='';for(const part of parts){if(part.length>max){if(current){chunks.push(current);current=''}for(let i=0;i<part.length;i+=max)chunks.push(part.slice(i,i+max))}else if(!current)current=part;else if((current+' '+part).length<=max)current+=' '+part;else{chunks.push(current);current=part}}if(current)chunks.push(current);return chunks}
@@ -69,20 +265,15 @@ const wall=$('wallpaper'),wf=$('wallFile'),wo=$('wallOpacity'),wc=$('wallClear')
 function applyTextSize(){let v=Number(ts.value||100);document.body.style.setProperty('--info-scale',String(v/100));localStorage.setItem('kodex:text:size',String(v))}
 function applySearchImages(){document.body.classList.toggle('no-search-images',!ssi.checked);localStorage.setItem('kodex:show:search:images',ssi.checked?'1':'0')}
 function applyCardImage(){document.body.classList.toggle('no-card-images',!sci.checked);localStorage.setItem('kodex:show:card:image',sci.checked?'1':'0')}
-ts.oninput=applyTextSize;ssi.onchange=applySearchImages;sci.onchange=applyCardImage;function openDB(){return new Promise((res,rej)=>{let r=indexedDB.open('KodexSettings',1);r.onupgradeneeded=()=>r.result.createObjectStore('settings');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}async function saveWallpaper(blob){try{let db=await openDB();await new Promise((res,rej)=>{let t=db.transaction('settings','readwrite');t.objectStore('settings').put(blob,'wallpaper');t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}}async function getWallpaper(){try{let db=await openDB();return await new Promise((res,rej)=>{let t=db.transaction('settings');let r=t.objectStore('settings').get('wallpaper');r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})}catch(e){return null}}async function clearWallpaper(){try{let db=await openDB();await new Promise((res,rej)=>{let t=db.transaction('settings','readwrite');t.objectStore('settings').delete('wallpaper');t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}}function applyWall(blob){if(wallUrl)URL.revokeObjectURL(wallUrl);wallUrl=blob?URL.createObjectURL(blob):null;wall.style.backgroundImage=wallUrl?`url("${wallUrl}")`:'none';wall.style.opacity=wallUrl?(Number(wo.value)/100):0}wf.onchange=async e=>{let f=e.target.files?.[0];if(!f)return;await saveWallpaper(f);applyWall(f)};wo.oninput=()=>{localStorage.setItem('kodex:wall:opacity',wo.value);wall.style.opacity=wallUrl?(Number(wo.value)/100):0};wc.onclick=async()=>{await clearWallpaper();wf.value='';applyWall(null)};sf.onclick=e=>{e.stopPropagation();let o=sp.classList.toggle('open');sf.setAttribute('aria-expanded',o?'true':'false')};sp.onclick=e=>e.stopPropagation();document.addEventListener('click',()=>{sp.classList.remove('open');sf.setAttribute('aria-expanded','false')});(async()=>{wo.value=localStorage.getItem('kodex:wall:opacity')||55;ts.value=localStorage.getItem('kodex:text:size')||100;ssi.checked=localStorage.getItem('kodex:show:search:images')!=='0';sci.checked=localStorage.getItem('kodex:show:card:image')!=='0';applyTextSize();applySearchImages();applyCardImage();let w=await getWallpaper();if(w)applyWall(w)})();init();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=10').catch(()=>{});
-</script><style>
-.rb-box{margin:0 0 12px;padding:10px;border:1px solid var(--line);border-radius:14px;background:#ffffff06}.rb-box h4{margin:0 0 8px;font-size:13px;display:flex;gap:8px;align-items:center}.rb-box h4 span{color:var(--muted,#9aa4b8);font-weight:500}
-.rb-item{display:block;padding:9px 11px;margin-top:6px;border:1px solid var(--line);border-radius:10px;cursor:pointer;color:inherit;text-decoration:none}.rb-item:hover{border-color:var(--a2,#86c0ff)}.rb-item b{display:block;font-size:14px}.rb-item small{display:block;font-size:12px;opacity:.75;margin-top:2px}
-.rb-view h2{margin:2px 0 6px}.rb-view .rb-def{font-size:15px;font-weight:600;padding:12px 14px;border-left:3px solid var(--a2,#86c0ff);background:#ffffff08;border-radius:10px;margin:10px 0}.rb-view h5{margin:14px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}.rb-view p{margin:0;line-height:1.55}
-.rb-cards a,.rb-rel a{display:inline-block;margin:0 6px 6px 0;padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:inherit;text-decoration:none;font-size:13px}.rb-cards a small{opacity:.7;margin-left:6px}.rb-view p a{color:var(--a2,#86c0ff)}.rb-tag{display:inline-block;margin:0 6px 6px 0;padding:3px 9px;border-radius:999px;background:#ffffff12;font-size:11px;font-weight:700}
-</style>
+ts.oninput=applyTextSize;ssi.onchange=applySearchImages;sci.onchange=applyCardImage;function openDB(){return new Promise((res,rej)=>{let r=indexedDB.open('KodexSettings',1);r.onupgradeneeded=()=>r.result.createObjectStore('settings');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}async function saveWallpaper(blob){try{let db=await openDB();await new Promise((res,rej)=>{let t=db.transaction('settings','readwrite');t.objectStore('settings').put(blob,'wallpaper');t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}}async function getWallpaper(){try{let db=await openDB();return await new Promise((res,rej)=>{let t=db.transaction('settings');let r=t.objectStore('settings').get('wallpaper');r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})}catch(e){return null}}async function clearWallpaper(){try{let db=await openDB();await new Promise((res,rej)=>{let t=db.transaction('settings','readwrite');t.objectStore('settings').delete('wallpaper');t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}}function applyWall(blob){if(wallUrl)URL.revokeObjectURL(wallUrl);wallUrl=blob?URL.createObjectURL(blob):null;wall.style.backgroundImage=wallUrl?`url("${wallUrl}")`:'none';wall.style.opacity=wallUrl?(Number(wo.value)/100):0}wf.onchange=async e=>{let f=e.target.files?.[0];if(!f)return;await saveWallpaper(f);applyWall(f)};wo.oninput=()=>{localStorage.setItem('kodex:wall:opacity',wo.value);wall.style.opacity=wallUrl?(Number(wo.value)/100):0};wc.onclick=async()=>{await clearWallpaper();wf.value='';applyWall(null)};sf.onclick=e=>{e.stopPropagation();let o=sp.classList.toggle('open');sf.setAttribute('aria-expanded',o?'true':'false')};sp.onclick=e=>e.stopPropagation();document.addEventListener('click',()=>{sp.classList.remove('open');sf.setAttribute('aria-expanded','false')});(async()=>{wo.value=localStorage.getItem('kodex:wall:opacity')||55;ts.value=localStorage.getItem('kodex:text:size')||100;ssi.checked=localStorage.getItem('kodex:show:search:images')!=='0';sci.checked=localStorage.getItem('kodex:show:card:image')!=='0';applyTextSize();applySearchImages();applyCardImage();let w=await getWallpaper();if(w)applyWall(w)})();init();if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{try{if(new URL(r.scope).pathname==='/')r.unregister()}catch(e){}})).catch(()=>{});
+</script>
 <script>
 /* The MEIOCG Perfect Rulebook on kodex.meiocg.org (data/rulebook.json, built from rulebook/index.html): rulings come
    up in search above the cards, a card shows the rulings about it, and #rule=KD-007 opens a ruling. Card links inside
    a ruling open the card here (#card=ID, and its Q&A with &qa=N). */
 (()=>{let RB=null,byId=new Map();const nz=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim();
 const main=e=>e&&e.aliasOf?byId.get(e.aliasOf)||e:e;
-fetch('data/rulebook.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.entries)return;RB=j;j.entries.forEach(e=>byId.set(e.id,e));try{search()}catch(e){}openRule()}).catch(()=>{});
+fetch('/data/rulebook.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.entries)return;RB=j;j.entries.forEach(e=>byId.set(e.id,e));try{search()}catch(e){}openRule()}).catch(()=>{});
 function find(q){const s=nz(q);if(!RB||s.length<2)return[];const w=s.split(' '),best=new Map();for(const e of RB.entries){const t=nz(e.term),al=(e.aliases||[]).map(nz),body=nz([e.definition,e.use,e.technical,e.category].join(' '));let sc=t===s?100:al.includes(s)?92:t.startsWith(s)?75:al.some(a=>a.startsWith(s))?65:t.includes(s)?55:w.every(x=>t.includes(x)||al.some(a=>a.includes(x)))?45:w.every(x=>body.includes(x)||t.includes(x))?20:(e.cardExamples||[]).some(x=>nz(x.name).includes(s))?30:0;if(!sc)continue;const m=main(e),o=best.get(m.id);if(!o||sc>o.sc)best.set(m.id,{e:m,sc,via:m===e?'':e.term})}return[...best.values()].sort((a,b)=>b.sc-a.sc||a.e.term.localeCompare(b.e.term))}
 const item=h=>`<a class="rb-item" href="#rule=${encodeURIComponent(h.e.id)}"><b>${esc(h.e.term)}</b><small>${esc(h.e.category)} · ${esc(h.e.kind)}${h.via?' · also “'+esc(h.via)+'”':''}</small><small>${esc(String(h.e.definition).slice(0,140))}</small></a>`;
 const r0=render;render=function(list){r0.apply(this,arguments);const q=$('q').value.trim(),hits=find(q);if(!hits.length)return;const b=document.createElement('div');b.className='rb-box';const n=matchMedia('(max-width:820px)').matches?2:4;b.innerHTML=`<h4>📖 Rulebook <span>${hits.length} ruling${hits.length===1?'':'s'}</span></h4>${hits.slice(0,n).map(item).join('')}${hits.length>n?`<a class="rb-item rb-all" href="#rulebook=${encodeURIComponent(q)}"><b>See all ${hits.length} rulings</b></a>`:''}`;const rows=[...$('results').querySelectorAll('.result')],nq=norm(q),cardFirst=hits[0].sc<90&&rows.length&&list.slice(0,3).some(c=>norm(c.name).startsWith(nq)||norm(c.name)===nq);let k=0;while(k<3&&k<rows.length&&norm(list[k].name).includes(nq))k++;if(cardFirst&&k)rows[k-1].after(b);else $('results').prepend(b)};
@@ -92,68 +283,11 @@ document.body.classList.add('has-card');$('detail').innerHTML=`<button class="ba
 function openRule(){const h=new URLSearchParams(location.hash.slice(1));if(!RB)return;if(h.get('rule')){const e=byId.get(h.get('rule'));if(e)view(e)}else if(h.has('rulebook')){const q=h.get('rulebook')||'';if(q){$('q').value=q;search()}const hits=q?find(q):RB.entries.filter(e=>!e.aliasOf).map(e=>({e}));$('detail').innerHTML=`<button class="back-btn" type="button" data-back>‹ Results</button><div class="rb-view"><h2>📖 Rulebook${q?': '+esc(q):''}</h2>${hits.map(item).join('')}</div>`;document.body.classList.add('has-card')}}
 addEventListener('hashchange',openRule);
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rbshare]');if(!b)return;const e=main(byId.get(b.dataset.rbshare));if(e)kxShare({title:e.term,text:e.term+' — '+e.definition,url:'https://kodex.meiocg.org/rulebook/'+e.id})});window.kxRbFind=find;})();
-</script><style id="kx-ui-2">
-/* KodeX website · look and navigation (Dec 2026): one top bar with the search, Rulebook, Arena and Settings; card and
-   ruling pages with Share; on phones a card opens full screen with a back button. */
-.wrap{padding:0 16px 18px}
-.watermark img{opacity:.07}
-.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;height:66px;margin:0 -16px;padding:0 16px;background:#07090dcc;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid #ffffff10}
-.tb-brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;flex:none}.tb-brand img{width:36px;height:36px;border-radius:9px}
-.tb-brand small{display:block;font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--a2);font-weight:800}.tb-brand b{display:block;font-size:19px;line-height:1.05;letter-spacing:-.03em}
-.topbar .searchbox{position:relative;top:auto;flex:1;max-width:720px;margin:0 auto!important;height:46px;min-height:46px!important;padding:0 12px!important;display:flex;align-items:center;gap:8px;border-radius:13px!important;background:#0e141d;border:1px solid #33435a;box-shadow:none;backdrop-filter:none;transition:border-color .15s,box-shadow .15s}
-.topbar .searchbox:focus-within{border-color:var(--a);box-shadow:0 0 0 4px #61a8ff22}
-.topbar .searchbox input{font-size:16px!important;padding:0 4px!important;height:100%}.topbar .searchbox input::-webkit-search-cancel-button{display:none}
-.si,.tb-nav svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.si{color:var(--muted)}
-#qClear{border:0;background:#ffffff12;color:var(--muted);width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:11px}
-.tb-nav{display:flex;align-items:center;gap:4px;flex:none}.tb-nav a,.tb-nav button{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 12px;border-radius:11px;color:#c3cddc;font-size:14px;font-weight:600;text-decoration:none;border:0;background:none;cursor:pointer}
-.tb-nav a:hover,.tb-nav button:hover,.tb-nav button[aria-expanded=true]{background:#ffffff0e;color:#fff}
-.settings-fab{display:none!important}.settings-panel{top:72px;bottom:auto!important;right:16px}
-.toolbar{max-width:none;justify-content:flex-start;margin:14px 0 12px}.chip,.count{font-size:13px;padding:7px 13px}.count{margin-left:auto;background:none;border-color:transparent}
-.layout{grid-template-columns:minmax(320px,420px) 1fr}
-.results,.detail{height:calc(100dvh - 148px)}.panel{background:#10141bf2;border-radius:16px}
-.result{padding:12px 14px;align-items:flex-start;transition:background .12s}.results .rname{font-size:calc(15.5px * var(--info-scale))}.results .rid{font-size:calc(12px * var(--info-scale));margin-top:3px}.results .rarchetype{font-size:calc(12.5px * var(--info-scale));margin-top:3px}.result.active{box-shadow:inset 3px 0 var(--a)}.rid{font-size:11.5px}.rarchetype{font-size:11px}
-.detail{padding:24px 26px}
-.meta h2{letter-spacing:-.02em}.pill{font-size:11px;padding:4px 9px}
-.stats{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
-.desc{font-size:16px;line-height:1.65;background:#0b1017;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.actions{gap:8px;margin-top:14px}.actions .btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 14px;font-size:13.5px;font-weight:600;border-radius:10px;text-decoration:none}.btn.p{background:var(--a);border-color:var(--a);color:#04111f}.btn.p:hover{background:#7cb8ff}.btn:hover{border-color:#41587a}
-.rulehead h3{font-size:18px;margin:0}.qa{border-radius:12px}
-.back-btn{display:none}
-.rb-box{border-radius:14px;padding:12px;background:#61a8ff0c;border-color:#61a8ff33}.rb-box h4{font-size:13px;letter-spacing:.02em}
-.rb-item{background:#0c1118;transition:border-color .12s}.results .rb-box{margin:10px}.rb-all b{color:var(--a2)}.rb-item b{font-size:14.5px}
-.rb-view h2{font-size:26px;letter-spacing:-.02em;margin:8px 0}.rb-view .rb-def{font-size:17px;padding:14px 16px}
-/* welcome */
-.welcome{max-width:640px;margin:0 auto;padding:26px 6px}.welcome .eb{font-size:11px;letter-spacing:.16em;font-weight:800;color:var(--a2);text-transform:uppercase}
-.welcome h2{font-size:clamp(24px,3vw,32px);line-height:1.15;letter-spacing:-.03em;margin:6px 0 8px}.welcome p{color:var(--muted);margin:0 0 16px;line-height:1.55}
-.wl-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}.wl-chips button{cursor:pointer;border:1px solid var(--line);background:#111720;color:#c9d3e1;border-radius:99px;padding:7px 13px;font-size:13.5px}.wl-chips button:hover{border-color:#4b79a9;color:#fff}
-.wl-h{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:700}
-.wl-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.wl-tiles a{display:block;padding:14px;border:1px solid var(--line);border-radius:14px;background:#0c1118;color:var(--text);text-decoration:none}.wl-tiles a:hover{border-color:#4b79a9}.wl-tiles b{display:block;font-size:15px}.wl-tiles small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.4}
-.wl-tip{font-size:12.5px;color:var(--muted);margin-top:20px}.wl-tip kbd{border:1px solid var(--line);border-radius:5px;padding:0 6px;font:inherit}
-/* share sheet + toast */
-.kx-scrim{position:fixed;inset:0;z-index:90;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
-.kx-sheet{width:min(430px,100%);background:#10141b;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 30px 80px #000c}
-.kx-sheet h5{margin:0;font-size:17px}.kx-sheet .st{color:var(--muted);font-size:13px;margin:2px 0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kx-row{display:flex;gap:8px}.kx-row input{flex:1;min-width:0;height:42px;border-radius:11px;border:1px solid var(--line);background:#0b1017;color:#c3cddc;padding:0 12px;font-size:13.5px}
-.kx-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.kx-grid a,.kx-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:12px;background:#171d27;color:#c3cddc;font-size:12px;font-weight:600;text-decoration:none;border:0;cursor:pointer}.kx-grid a:hover,.kx-grid button:hover{background:#1f2734;color:#fff}
-.kx-grid i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800}
-.kx-x{margin-left:auto;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;width:34px;height:34px;border-radius:9px}.kx-x:hover{background:#ffffff10;color:#fff}
-#kxToast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);opacity:0;z-index:95;background:#e9f2ff;color:#06121f;font-weight:650;font-size:14px;padding:10px 16px;border-radius:99px;transition:.2s;pointer-events:none}#kxToast.on{opacity:1;transform:translate(-50%,0)}
-@media(max-width:820px){
- .wrap{padding:0 12px 10px!important}.topbar{height:58px;margin:0 -12px;padding:0 10px;gap:8px;flex:none}.tb-brand span,.tb-nav span,.kbd{display:none}.tb-brand img{width:32px;height:32px}.tb-nav a,.tb-nav button{padding:0 9px}
- .topbar .searchbox{height:42px;min-height:42px!important;min-width:0}.tb-brand{flex:none}.tb-nav{gap:0}.tb-nav a,.tb-nav button{padding:0 7px}
- .results .rb-item small:nth-of-type(2){display:none}
- .toolbar{margin:9px 0 8px!important}.count{margin-left:0}
- .results,.has-card .results{height:auto}.has-card .results,.has-card .toolbar{display:none!important}
- .has-card .detail{margin-top:10px;padding:14px 16px 24px}.detail{padding:16px}
- .back-btn{display:inline-flex;align-items:center;gap:4px;border:0;background:#ffffff0e;color:#dce6f3;font-size:14px;font-weight:600;height:36px;padding:0 13px 0 9px;border-radius:99px;margin:0 0 12px;cursor:pointer}
- .settings-panel{top:64px;right:10px}
- #kxToast{bottom:22px}.welcome{padding:10px 2px}
-}
-</style>
+</script>
 <div id="kxToast" role="status"></div>
 <script>
 /* KodeX website · sharing, the welcome panel and navigation (Back closes a card or ruling). */
-const KX_SITE=/(^|\.)kodex\.meiocg\.org$/.test(location.hostname)?location.origin+'/':'https://kodex.meiocg.org/';
+const KX_SITE=/(^|\.)kodex\.meiocg\.org$/.test(location.hostname)?location.origin+'/web/':'https://kodex.meiocg.org/web/';
 const kxCardUrl=c=>KX_SITE+'#card='+encodeURIComponent(c.id);
 function kxToast(t){const e=$('kxToast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
 async function kxCopy(t,msg){try{await navigator.clipboard.writeText(t);kxToast(msg||'Copied')}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');kxToast(msg||'Copied')}catch{kxToast('Copy is blocked here')}a.remove()}}
@@ -168,7 +302,7 @@ function kxWelcome(){const n=cards.length?cards.length.toLocaleString():'';const
  $('detail').innerHTML=`<div class="welcome"><div class="eb">Duel Synapse · MEIOCG</div><h2>Every card, its text and its official rulings</h2><p>Search ${n?n+' ':''}cards by name, passcode, Konami ID or archetype. Rules and rulings from the MEIOCG Perfect Rulebook show up in the same search.</p>
  <div class="wl-h">Try a card</div><div class="wl-chips">${pop.map(t=>`<button type="button" data-try="${esc(t)}">${esc(t)}</button>`).join('')}</div>
  <div class="wl-h">Or a rule</div><div class="wl-chips">${rules.map(t=>`<button type="button" data-try="${esc(t)}">${esc(t)}</button>`).join('')}</div>
- <div class="wl-tiles"><a href="/rulebook/"><b>📖 Perfect Rulebook</b><small>Every rule, term and ruling case, by chapter.</small></a><a href="/duel/"><b>⚔️ Duel Arena</b><small>Playtest a deck or duel online.</small></a></div>
+ <div class="wl-tiles"><a href="/rulebook/"><b>📖 Perfect Rulebook</b><small>Every rule, term and ruling case, by chapter.</small></a><a href="/duel/"><b>⚔️ Duel Arena</b><small>Playtest a deck or duel online.</small></a><a href="/"><b>📱 KodeX app</b><small>Card scanner, decks and the Arena on your phone.</small></a></div>
  <div class="wl-tip">Tip: press <kbd>/</kbd> to search from anywhere. Every card, Q&amp;A and ruling has its own link to share.</div></div>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-try]');if(t){$('q').value=t.dataset.try;search();$('q').dispatchEvent(new Event('input'));const r=resultsFor(t.dataset.try)[0];if(r&&r.name===t.dataset.try)openCard(r)}});
 /* Back: a card or ruling opened here goes into the browser history, so Back (and ‹ Results) closes it */

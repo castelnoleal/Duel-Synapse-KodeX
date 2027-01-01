@@ -1,10 +1,34 @@
 import { test, expect, devices } from '@playwright/test';
 
 const BASE = process.env.KODEX_BASE_URL || 'https://kodex.meiocg.org';
+// KodeX Web, the card search, lives at /web/; the home page at / links to it.
+const WEB = BASE.replace(/\/$/, '') + '/web/';
 
 test.describe.configure({ mode: 'serial' });
 
-test('production root loads and initializes without page errors', async ({ page }) => {
+// Right after a push the Worker may still be deploying: wait (up to 4 minutes) until /web/ serves KodeX Web.
+test.beforeAll(async ({ request }) => {
+  test.setTimeout(300000);
+  for (let i = 0; i < 24; i++) {
+    const r = await request.get(WEB, { failOnStatusCode: false }).catch(() => null);
+    if (r && r.ok() && (await r.text()).includes('id="q"')) return;
+    await new Promise(res => setTimeout(res, 10000));
+  }
+});
+
+test('home page loads and opens KodeX Web', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await expect(page).toHaveTitle(/Duel Synapse KodeX/i);
+  await expect(page.locator('a[href="/web/"]').first()).toBeVisible();
+  // An old shared link (kodex.meiocg.org/#card=…) opens that card in KodeX Web.
+  await page.goto(BASE.replace(/\/$/, '') + '/#card=89631139', { waitUntil: 'domcontentloaded' });
+  await expect(page).toHaveURL(/\/web\/#card=89631139/);
+  expect(pageErrors, pageErrors.join('\n')).toEqual([]);
+});
+
+test('KodeX Web loads and initializes without page errors', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
@@ -17,7 +41,7 @@ test('production root loads and initializes without page errors', async ({ page 
     }
   });
 
-  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await page.goto(WEB, { waitUntil: 'domcontentloaded' });
   await expect(page).toHaveTitle(/Duel Synapse KodeX/i);
   await expect(page.locator('#q')).toBeVisible();
   await expect(page.locator('#count')).toContainText(/cards/i, { timeout: 20000 });
@@ -31,7 +55,7 @@ test('search, card opening, ruling Q&A, and filters work', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
-  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await page.goto(WEB, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#count')).toContainText(/cards/i, { timeout: 20000 });
 
   await page.locator('#q').fill('8076');
@@ -60,7 +84,7 @@ test('settings panel opens and mobile card view works', async ({ browser }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
-  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await page.goto(WEB, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#count')).toContainText(/cards/i, { timeout: 20000 });
 
   // Settings open from the gear in the top bar.

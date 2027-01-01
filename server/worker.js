@@ -122,11 +122,31 @@ export default {
         return json({ ok: true, service: "Duel Synapse KodeX private origin" });
       }
 
-      if (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/kodex" || url.pathname === "/kodex/") {
+      // kodex.meiocg.org: the KodeX home page (home.html) at /, and KodeX Web, the card search (index.html), at /web/.
+      if (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/home.html") {
+        const response = await githubFile("home.html", env, 120);
+        return withHeaders(response, {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "public, max-age=120, stale-while-revalidate=600",
+        });
+      }
+      if (url.pathname === "/web" || url.pathname === "/kodex" || url.pathname === "/kodex/") {
+        return Response.redirect(new URL("/web/" + url.search, url).toString(), 301);
+      }
+      if (url.pathname === "/web/" || url.pathname === "/web/index.html") {
         const response = await githubFile("index.html", env, 120);
         return withHeaders(response, {
           "Content-Type": "text/html; charset=utf-8",
           "Cache-Control": "public, max-age=120, stale-while-revalidate=600",
+        });
+      }
+      // The old site-wide service worker is replaced by one that removes itself (see sw.js).
+      if (url.pathname === "/sw.js") {
+        const response = await githubFile("sw.js", env, 300);
+        return withHeaders(response, {
+          "Content-Type": "text/javascript; charset=utf-8",
+          "Cache-Control": "no-cache",
+          "Service-Worker-Allowed": "/",
         });
       }
 
