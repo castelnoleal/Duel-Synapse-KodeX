@@ -59,6 +59,7 @@ const cardFile = (buf) => { const j = parse(buf); need(j && typeof j === "object
 /** Every guarded file and what "healthy" means for it. */
 export const RULES = {
   "index.html": html(15000, "Duel Synapse KodeX"),
+  "home.html": html(15000, "Duel Synapse KodeX"),
   "deck.html": html(5000, "KodeX"),
   "players.html": html(12000, "MEIOCG Players"),
   "license.html": html(3000, "Duel Synapse: KodeX"),
@@ -177,7 +178,7 @@ export async function live(base, { tries = 5, wait = 30000 } = {}) {
   const page = (p, marker) => [p, (r) => need(r.status === 200 && r.type.includes("text/html") && r.body.includes(marker), `answers ${r.status} ${r.type}`)];
   const same = (p, file) => [p, (r) => { need(r.status === 200, `answers ${r.status}`); need(sha(r.body) === sha(fs.readFileSync(file)), "is not the file in GitHub"); }];
   const tests = [
-    page("/", "Duel Synapse KodeX"), page("/duel/", "Duel Synapse"), page("/app/", "Duel Synapse: KodeX"), page("/control/", "KodeX Control"),
+    page("/", "Duel Synapse KodeX"), page("/web/", "Duel Synapse KodeX"), page("/duel/", "Duel Synapse"), page("/app/", "Duel Synapse: KodeX"), page("/control/", "KodeX Control"),
     page("/deck.html", "KodeX"), page("/players.html", "MEIOCG Players"), page("/privacy-policy.html", "Duel Synapse: KodeX"),
     same("/duel/app.js", "duel/app.js"), same("/duel/deck.js", "duel/deck.js"), same("/duel/net.js", "duel/net.js"), same("/duel/host-worker.js", "duel/host-worker.js"),
     same("/duel/engine/ocgcore.wasm", "duel/engine/ocgcore.wasm"), same("/app/sw.js", "app/sw.js"), same("/live/kodex-live.json", "live/kodex-live.json"),

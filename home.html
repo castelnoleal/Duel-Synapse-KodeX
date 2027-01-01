@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Duel Synapse KodeX — Yu-Gi-Oh! OCG card rulings app by MEIOCG</title>
+<script>
+/* Old KodeX links (kodex.meiocg.org/#card=…, #rule=…, #rulebook=…, ?q=…) open the web version, which moved to /web/ */
+(function(){var h=location.hash,s=location.search;if(/^#(card|rule|rulebook|qa)=?/.test(h)||/[?&]q=/.test(s)){location.replace('/web/'+s+h)}})();
+</script>
+<meta name="description" content="Duel Synapse KodeX by MEIOCG — the Yu-Gi-Oh! card and rulings app. Search every card, read rulings, scan cards with your camera. Get it on Google Play.">
+<meta property="og:title" content="Duel Synapse KodeX — Get it on Google Play">
+<meta property="og:description" content="Yu-Gi-Oh! card search, rulings and card scanner in your pocket. By Meta Insider OCG.">
+<meta property="og:image" content="https://kodex.meiocg.org/og/why-kodex.png">
+<meta property="og:url" content="https://kodex.meiocg.org/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://kodex.meiocg.org/">
+<link rel="icon" href="/app/icons/kodex-192.png">
+<link rel="apple-touch-icon" href="/app/icons/kodex-180.png">
+<link rel="license" href="https://kodex.meiocg.org/license">
+<meta name="theme-color" content="#07090d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+#kdx{background:#07090d;color:#eef2f8;font-family:Inter,system-ui,sans-serif;line-height:1.55;overflow:hidden;position:relative;-webkit-font-smoothing:antialiased}
+#kdx *{box-sizing:border-box;margin:0;padding:0}
+/* builder-proofing: full width + neutralise theme styles */
+#kdx{display:block!important;width:100%!important;text-align:left}
+html,body{overflow-x:hidden;margin:0!important;padding:0!important;background:#07090d}
+html{scroll-behavior:smooth}
+#kdx{min-height:100vh}
+#kdx h1,#kdx h2,#kdx h3,#kdx p,#kdx li,#kdx span,#kdx b,#kdx small,#kdx div{color:inherit;text-transform:none;background-clip:border-box}
+#kdx h1,#kdx h2,#kdx h3{color:#eef2f8;font-family:"Chakra Petch",sans-serif!important}
+#kdx p,#kdx li,#kdx a,#kdx div,#kdx span{font-family:Inter,system-ui,sans-serif}
+#kdx ul{padding:0!important;margin:0}
+#kdx a:hover{text-decoration:none}
+#kdx svg{display:inline-block;max-width:none}
+
+#kdx a{color:inherit;text-decoration:none}
+#kdx img{max-width:100%;display:block}
+#kdx .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+#kdx h1,#kdx h2,#kdx h3{font-family:"Chakra Petch",sans-serif;line-height:1.1;letter-spacing:.01em}
+#kdx .eyebrow,#kdx span.eyebrow{font-family:"Chakra Petch",sans-serif;font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase!important;color:#3ee6ff}
+#kdx .grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%);pointer-events:none}
+#kdx .glow{position:absolute;width:620px;height:620px;border-radius:50%;filter:blur(120px);opacity:.28;pointer-events:none}
+
+/* top bar */
+#kdx .top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+#kdx .brand{display:flex;align-items:center;gap:10px;font-family:"Chakra Petch",sans-serif;font-weight:600;font-size:15px;letter-spacing:.06em}
+#kdx .brand img{width:34px;height:34px;object-fit:contain}
+#kdx .top a.ghost{font-size:14px;color:#93a0b4;border:1px solid rgba(255,255,255,.08);padding:8px 14px;border-radius:10px;transition:.2s}
+#kdx .top a.ghost:hover{color:#eef2f8;border-color:#3ee6ff}
+
+/* hero */
+#kdx .hero{position:relative;z-index:1;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:40px 0 90px}
+#kdx .hero h1{font-size:clamp(44px,7vw,84px);font-weight:700;margin:14px 0 8px}
+#kdx .hero h1 .x{color:#3ee6ff;text-shadow:0 0 28px rgba(62,230,255,.55)}
+#kdx .hero .sub{font-family:"Chakra Petch",sans-serif;font-size:clamp(18px,2.2vw,22px);color:#f2c14e;font-weight:500;margin-bottom:18px}
+#kdx .hero p.lead{font-size:17px;color:#93a0b4;max-width:520px;margin-bottom:30px}
+#kdx .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+#kdx .play{position:relative;display:inline-flex;align-items:center;gap:12px;background:#000;border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:11px 22px 11px 16px;transition:transform .2s,box-shadow .2s,border-color .2s}
+#kdx .play:hover{transform:translateY(-2px);border-color:#3ee6ff;box-shadow:0 10px 30px -8px rgba(62,230,255,.45)}
+#kdx .play svg{width:28px;height:30px;flex:none}
+#kdx .play small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#cfd6e2}
+#kdx .play b{display:block;font-family:"Chakra Petch",sans-serif;font-size:21px;font-weight:600;line-height:1.05;color:#fff}
+#kdx .play .soon{position:absolute;top:-10px;right:-10px;background:#f2c14e;color:#111;font:700 10px/1 "Chakra Petch",sans-serif;letter-spacing:.12em;padding:5px 8px;border-radius:6px;text-transform:uppercase;display:none}
+#kdx.is-soon .play .soon{display:block}
+#kdx .btn-web{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:14px 20px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);transition:.2s}
+#kdx .btn-web:hover{border-color:#f2c14e;color:#f2c14e}
+#kdx .trust{display:flex;gap:22px;margin-top:30px;color:#93a0b4;font-size:13px;flex-wrap:wrap}
+#kdx .trust span{display:flex;align-items:center;gap:7px}
+#kdx .trust i{width:7px;height:7px;border-radius:50%;background:#3ee6ff;box-shadow:0 0 10px #3ee6ff}
+
+/* phone mockup */
+#kdx .phone-wrap{position:relative;display:flex;justify-content:center}
+#kdx .phone{position:relative;width:300px;height:610px;border-radius:44px;padding:12px;background:linear-gradient(160deg,#2a3242,#0b0e14);box-shadow:0 0 0 1px rgba(255,255,255,.1),0 40px 80px -20px rgba(0,0,0,.8),0 0 90px -10px rgba(62,230,255,.25);transform:rotate(-3deg);animation:kdxFloat 6s ease-in-out infinite}
+@keyframes kdxFloat{50%{transform:rotate(-3deg) translateY(-12px)}}
+#kdx .screen{position:relative;height:100%;border-radius:34px;overflow:hidden;background:#07090d;padding:40px 14px 14px}
+#kdx .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:90px;height:22px;border-radius:12px;background:#000}
+#kdx .s-title{text-align:center;margin-bottom:12px}
+#kdx .s-title small{font-size:9px;letter-spacing:.3em;color:#93a0b4;text-transform:uppercase}
+#kdx .s-title div{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:26px}
+#kdx .s-title div em{font-style:normal;color:#3ee6ff}
+#kdx .s-search{display:flex;align-items:center;gap:8px;background:#111723;border:1px solid rgba(62,230,255,.35);border-radius:12px;padding:10px 12px;font-size:12px;color:#eef2f8;margin-bottom:10px}
+#kdx .s-search .caret{width:1px;height:14px;background:#3ee6ff;animation:kdxBlink 1s steps(1) infinite}
+@keyframes kdxBlink{50%{opacity:0}}
+#kdx .s-tabs{display:flex;gap:6px;margin-bottom:10px}
+#kdx .s-tabs span{font-size:10px;padding:5px 9px;border-radius:20px;border:1px solid rgba(255,255,255,.08);color:#93a0b4}
+#kdx .s-tabs span.on{background:#3ee6ff;color:#06222a;border-color:#3ee6ff;font-weight:600}
+#kdx .s-card{display:flex;gap:10px;align-items:center;background:#111723;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px;margin-bottom:8px}
+#kdx .s-art{width:38px;height:54px;border-radius:5px;flex:none;position:relative;overflow:hidden}
+#kdx .s-art::after{content:"";position:absolute;inset:5px 5px 18px;border-radius:2px;background:rgba(0,0,0,.25)}
+#kdx .a-m{background:linear-gradient(160deg,#c98a3a,#7a4a14)}
+#kdx .a-s{background:linear-gradient(160deg,#1fa58f,#0d5b50)}
+#kdx .a-t{background:linear-gradient(160deg,#b0437f,#5c1940)}
+#kdx .a-e{background:linear-gradient(160deg,#6e5bd8,#33267a)}
+#kdx .s-card b{display:block;font-size:11.5px;font-weight:600;margin-bottom:3px}
+#kdx .s-card small{font-size:9.5px;color:#93a0b4}
+#kdx .s-card .tag{margin-left:auto;font-size:8.5px;color:#f2c14e;border:1px solid rgba(242,193,78,.4);padding:3px 6px;border-radius:6px;white-space:nowrap}
+#kdx .s-rule{margin-top:10px;border-radius:12px;padding:10px;background:linear-gradient(135deg,rgba(62,230,255,.12),rgba(139,108,255,.12));border:1px solid rgba(62,230,255,.25);font-size:10px;color:#cfe9f0}
+#kdx .s-rule strong{display:block;font-family:"Chakra Petch",sans-serif;font-size:11px;color:#3ee6ff;margin-bottom:3px;letter-spacing:.06em}
+#kdx .chip-float{position:absolute;background:rgba(17,23,35,.92);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 14px;font-size:12px;display:flex;gap:10px;align-items:center;box-shadow:0 18px 40px -12px rgba(0,0,0,.7)}
+#kdx .chip-float .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px}
+#kdx .chip-float b{display:block;font-size:12.5px}
+#kdx .chip-float small{color:#93a0b4;font-size:11px}
+#kdx .cf1{left:-30px;top:250px;animation:kdxFloat2 7s ease-in-out infinite}
+#kdx .cf2{right:-14px;bottom:120px;animation:kdxFloat2 7s ease-in-out infinite reverse}
+@keyframes kdxFloat2{50%{transform:translateY(-10px)}}
+
+/* sections */
+#kdx section{position:relative;z-index:1;padding:90px 0;border-top:1px solid rgba(255,255,255,.08)}
+#kdx .head{max-width:640px;margin-bottom:46px}
+#kdx .head h2{font-size:clamp(30px,4vw,46px);margin:12px 0 14px}
+#kdx .head p{color:#93a0b4;font-size:16.5px}
+#kdx .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+#kdx .feat{background:linear-gradient(180deg,#111723,#0d1118);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:26px;transition:border-color .25s,transform .25s}
+#kdx .feat:hover{border-color:rgba(62,230,255,.4);transform:translateY(-4px)}
+#kdx .feat .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:18px;background:rgba(62,230,255,.1);color:#3ee6ff}
+#kdx .feat .ic svg{width:24px;height:24px}
+#kdx .feat h3{font-size:20px;margin-bottom:8px}
+#kdx .feat p{color:#93a0b4;font-size:14.5px}
+#kdx .feat .only{display:inline-block;margin-top:14px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#f2c14e}
+
+/* scanner spotlight */
+#kdx .spot{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+#kdx .scan-box{position:relative;aspect-ratio:4/5;max-width:380px;margin:0 auto;width:100%;border-radius:26px;background:radial-gradient(circle at 50% 40%,#16202f,#07090d 70%);border:1px solid rgba(255,255,255,.08);display:grid;place-items:center;overflow:hidden}
+#kdx .scan-card{width:56%;aspect-ratio:59/86;border-radius:10px;background:linear-gradient(160deg,#c98a3a,#6e3f10);box-shadow:0 20px 50px -10px rgba(0,0,0,.8);position:relative}
+#kdx .scan-card::before{content:"";position:absolute;inset:12% 9% 34%;background:linear-gradient(135deg,#2b1a48,#7b4bd6 60%,#e8b85a);border-radius:3px}
+#kdx .scan-card::after{content:"";position:absolute;left:9%;right:9%;bottom:9%;height:18%;background:rgba(0,0,0,.22);border-radius:3px}
+#kdx .corner{position:absolute;width:34px;height:34px;border:3px solid #3ee6ff}
+#kdx .c1{top:16%;left:14%;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
+#kdx .c2{top:16%;right:14%;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+#kdx .c3{bottom:16%;left:14%;border-right:0;border-top:0;border-radius:0 0 0 8px}
+#kdx .c4{bottom:16%;right:14%;border-left:0;border-top:0;border-radius:0 0 8px 0}
+#kdx .beam{position:absolute;left:12%;right:12%;height:2px;background:#3ee6ff;box-shadow:0 0 18px 4px rgba(62,230,255,.6);animation:kdxScan 2.6s ease-in-out infinite}
+@keyframes kdxScan{0%,100%{top:18%}50%{top:80%}}
+#kdx .match{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(7,9,13,.9);border:1px solid rgba(62,230,255,.4);border-radius:30px;padding:8px 16px;font-size:12.5px;display:flex;gap:8px;align-items:center}
+#kdx .match i{width:8px;height:8px;border-radius:50%;background:#3dff9a;box-shadow:0 0 10px #3dff9a}
+#kdx .ticks{list-style:none;display:grid;gap:14px;margin:26px 0 30px}
+#kdx .ticks li{display:flex;gap:12px;color:#93a0b4;font-size:15.5px}
+#kdx .ticks li::before{content:"";flex:none;width:20px;height:20px;margin-top:2px;border-radius:6px;background:rgba(62,230,255,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233ee6ff' stroke-width='3'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/13px no-repeat}
+#kdx .ticks b{color:#eef2f8;font-weight:600}
+
+/* premium + final */
+#kdx .prem{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#kdx .pcard{border-radius:22px;padding:30px;border:1px solid rgba(255,255,255,.08);background:#111723;position:relative;overflow:hidden}
+#kdx .pcard.gold{border-color:rgba(242,193,78,.35);background:linear-gradient(150deg,rgba(242,193,78,.12),#111723 55%)}
+#kdx .pcard h3{font-size:24px;margin-bottom:6px}
+#kdx .pcard .price{font-family:"Chakra Petch",sans-serif;color:#3ee6ff;font-size:15px;font-weight:600;margin-bottom:16px}
+#kdx .pcard.gold .price{color:#f2c14e}
+#kdx .pcard ul{list-style:none;display:grid;gap:9px;color:#93a0b4;font-size:14.5px}
+#kdx .pcard ul li::before{content:"◆";color:#3ee6ff;font-size:9px;margin-right:10px;vertical-align:2px}
+#kdx .pcard.gold ul li::before{color:#f2c14e}
+#kdx .ribbon{position:absolute;top:20px;right:20px;font:700 10px/1 "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:6px 9px;border-radius:6px;background:rgba(242,193,78,.15);color:#f2c14e;border:1px solid rgba(242,193,78,.4)}
+#kdx .final{text-align:center}
+#kdx .final .box{position:relative;border-radius:30px;padding:64px 24px;border:1px solid rgba(62,230,255,.25);background:radial-gradient(ellipse at 50% 0%,rgba(62,230,255,.16),transparent 65%),#0d1118;overflow:hidden}
+#kdx .final h2{font-size:clamp(32px,5vw,56px);margin:12px 0 14px}
+#kdx .final p{color:#93a0b4;max-width:520px;margin:0 auto 30px;font-size:16.5px}
+#kdx .final .cta-row{justify-content:center}
+#kdx .qr-wrap{display:none;margin:34px auto 0;align-items:center;justify-content:center;gap:16px;color:#93a0b4;font-size:13.5px;text-align:left}
+#kdx .qr{background:#fff;padding:8px;border-radius:12px;width:112px;height:112px}
+#kdx .qr img,#kdx .qr canvas{width:96px!important;height:96px!important}
+#kdx .foot{position:relative;z-index:1;text-align:center;padding:34px 0 44px;color:#93a0b4;font-size:12.5px}
+#kdx .foot a{color:#3ee6ff}
+#kdx .legal{max-width:720px;margin:10px auto 0;opacity:.7;font-size:11px}
+
+/* sticky android prompt */
+#kdx-bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:18px;background:rgba(13,17,24,.96);backdrop-filter:blur(12px);border:1px solid rgba(62,230,255,.35);box-shadow:0 20px 50px -10px rgba(0,0,0,.8);font-family:Inter,system-ui,sans-serif;color:#eef2f8;transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}
+#kdx-bar.show{transform:none}
+#kdx-bar img{width:42px;height:42px;border-radius:11px;background:#07090d;object-fit:contain;flex:none}
+#kdx-bar .t{flex:1;min-width:0}
+#kdx-bar .t b{display:block;font-size:14px;font-family:"Chakra Petch",sans-serif}
+#kdx-bar .t small{display:block;font-size:12px;color:#93a0b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kdx-bar a.get{flex:none;background:#3ee6ff;color:#06222a;font-weight:700;font-size:14px;padding:10px 16px;border-radius:12px;text-decoration:none}
+#kdx-bar button{flex:none;background:none;border:0;color:#93a0b4;font-size:22px;line-height:1;padding:4px;cursor:pointer}
+
+/* reveal */
+#kdx.kdx-js .rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+#kdx.kdx-js .rv.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  #kdx .hero,#kdx .spot{grid-template-columns:1fr;gap:56px}
+  #kdx .hero{text-align:center;padding-top:20px}
+  #kdx .hero p.lead{margin-left:auto;margin-right:auto}
+  #kdx .hero .cta-row,#kdx .trust{justify-content:center}
+  #kdx .feats{grid-template-columns:1fr 1fr}
+  #kdx .prem{grid-template-columns:1fr}
+  #kdx .spot .scan-box{order:2}
+}
+@media (max-width:600px){
+  #kdx .feats{grid-template-columns:1fr}
+  #kdx section{padding:70px 0}
+  #kdx .phone{width:260px;height:530px}
+  #kdx .cf1{left:0;top:70px}#kdx .cf2{right:0;bottom:70px}
+  #kdx .top a.ghost{display:none}
+}
+@media (min-width:901px){#kdx .qr-wrap.on{display:flex}}
+@media (prefers-reduced-motion:reduce){#kdx *,#kdx-bar{animation:none!important;transition:none!important}#kdx.kdx-js .rv{opacity:1;transform:none}}
+
+/* Duel Synapse Arena section: the live Arena duel (duel/showcase.html) plays itself in a frame */
+#kdx .arena{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+#kdx .arena-demo{position:relative;border-radius:24px;padding:10px;background:linear-gradient(160deg,#2a3242,#0b0e14);box-shadow:0 0 0 1px rgba(255,255,255,.1),0 40px 80px -20px rgba(0,0,0,.8),0 0 90px -10px rgba(139,108,255,.3)}
+#kdx .arena-demo .frame{position:relative;aspect-ratio:16/11;border-radius:16px;overflow:hidden;background:#0a0d1a}
+#kdx .arena-demo iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#kdx .arena-demo .cap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 6px 2px;font-size:12px;color:#93a0b4}
+#kdx .arena-demo .cap a{color:#3ee6ff;word-break:break-all}
+#kdx .live-dot{display:inline-flex;align-items:center;gap:7px;font-family:"Chakra Petch",sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:11px;color:#eef2f8}
+#kdx .live-dot i{width:8px;height:8px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 10px #ff4d6d;animation:kdxBlink 1.4s steps(1) infinite}
+#kdx .btn-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+@media (max-width:900px){#kdx .arena{grid-template-columns:1fr;gap:40px}}
+</style>
+</head>
+<body>
+<div id="kdx">
+  <div class="grid-bg"></div>
+  <div class="glow" style="background:#3ee6ff;top:-260px;right:-180px"></div>
+  <div class="glow" style="background:#8b6cff;top:420px;left:-320px"></div>
+
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="https://meiocg.org"><img src="/meiocglogo.png" alt="" onerror="this.style.display='none'">META INSIDER OCG</a>
+      <a class="ghost" href="/web/">Open KodeX Web →</a>
+    </header>
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="rv">
+        <span class="eyebrow">Duel Synapse · by MEIOCG</span>
+        <h1>Kode<span class="x">X</span></h1>
+        <div class="sub">Every card. Every ruling. In your pocket.</div>
+        <p class="lead">The Yu-Gi-Oh! card and rulings app from Meta Insider OCG. Search any card in seconds, settle table disputes with official rulings, and scan cards straight from your camera.</p>
+        <div class="cta-row">
+          <a class="play kdx-play" href="/web/" aria-label="Get KodeX on Google Play">
+            <span class="soon">Coming soon</span>
+            <svg viewBox="0 0 28 30" aria-hidden="true"><path fill="#00d7fe" d="M1 1.2 15.3 15 1 28.8c-.4-.3-.6-.8-.6-1.4V2.6c0-.6.2-1.1.6-1.4z"/><path fill="#ffce00" d="m20.1 19.8-4.8-4.8 4.8-4.8 5.6 3.2c1.6.9 1.6 2.4 0 3.3z"/><path fill="#ff3a44" d="M20.1 19.8 15.3 15 1 28.8c.5.5 1.4.6 2.4 0z"/><path fill="#00f076" d="M20.1 10.2 3.4 .7C2.4.1 1.5.2 1 .7L15.3 15z"/></svg>
+            <span><small class="kdx-play-top">Get it on</small><b>Google Play</b></span>
+          </a>
+          <a class="btn-web" href="/web/">Try it on the web <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="trust">
+          <span><i></i>Free to download</span>
+          <span><i></i>OCG &amp; TCG cards</span>
+          <span><i></i>Made in the Philippines</span>
+        </div>
+      </div>
+
+      <div class="phone-wrap rv">
+        <div class="phone">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="s-title"><small>Duel Synapse</small><div>Kode<em>X</em></div></div>
+            <div class="s-search">🔍 ash blossom<span class="caret"></span></div>
+            <div class="s-tabs"><span class="on">All</span><span>Monsters</span><span>Spells</span><span>Traps</span></div>
+            <div class="s-card"><div class="s-art a-m"></div><div><b>Ash Blossom &amp; Joyous Spring</b><small>Tuner · FIRE · Lv 3</small></div><span class="tag">12 rulings</span></div>
+            <div class="s-card"><div class="s-art a-s"></div><div><b>Called by the Grave</b><small>Quick-Play Spell</small></div><span class="tag">8 rulings</span></div>
+            <div class="s-card"><div class="s-art a-t"></div><div><b>Infinite Impermanence</b><small>Normal Trap</small></div><span class="tag">15 rulings</span></div>
+            <div class="s-card"><div class="s-art a-e"></div><div><b>Effect Veiler</b><small>Tuner · LIGHT · Lv 1</small></div><span class="tag">9 rulings</span></div>
+            <div class="s-rule"><strong>RULING</strong>Can be chained to any effect that adds a card from the Deck to the hand…</div>
+          </div>
+        </div>
+        <div class="chip-float cf1"><span class="ic" style="background:rgba(62,230,255,.15)">📷</span><div><b>Card scanned</b><small>Matched by artwork</small></div></div>
+        <div class="chip-float cf2"><span class="ic" style="background:rgba(242,193,78,.15)">⚖️</span><div><b>Ruling found</b><small>in 0.2 seconds</small></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section>
+    <div class="wrap">
+      <div class="head rv">
+        <span class="eyebrow">Why duelists use KodeX</span>
+        <h2>Built for the table, not the textbook.</h2>
+        <p>Everything you need between rounds, at locals or at regionals — fast, clean and made for your phone.</p>
+      </div>
+      <div class="feats">
+        <div class="feat rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div><h3>Instant card search</h3><p>Find any Monster, Spell or Trap by name or text. Filter by type and jump straight to the details.</p></div>
+        <div class="feat rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M5 7h14M5 7l-3 7a4 4 0 0 0 6 0zm14 0-3 7a4 4 0 0 0 6 0z"/></svg></div><h3>Rulings that settles</h3><p>Read card rulings and interactions in one place, so the judge call is clear before the argument starts.</p></div>
+        <div class="feat rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/></svg></div><h3>Card scanner</h3><p>Point your camera at a card and KodeX identifies it — even Japanese cards, recognised by their artwork.</p><span class="only">App exclusive</span></div>
+        <div class="feat rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="7" height="14" rx="1.5"/><rect x="14" y="5" width="7" height="14" rx="1.5"/><path d="M10 12h4"/></svg></div><h3>Arena playtesting (And MORE)</h3><p>Test your deck or duel online in the KodeX Arena — perfect for tuning your list before the next event.</p></div>
+        <div class="feat rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></div><h3>Always up to date</h3><p>Kept current by Meta Insider OCG — the team behind PH's leading Yu-Gi-Oh! OCG publication.</p></div>
+        <div class="feat rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div><h3>Make it yours</h3><p>Adjust text size, toggle card pictures and set your own wallpaper for a KodeX that feels like your deck box.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCANNER SPOTLIGHT -->
+  <section>
+    <div class="wrap spot">
+      <div class="scan-box rv">
+        <div class="scan-card"></div>
+        <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+        <div class="beam"></div>
+        <div class="match"><i></i>Card identified</div>
+      </div>
+      <div class="rv">
+        <span class="eyebrow">Only in the app</span>
+        <div class="head" style="margin-bottom:0"><h2>Scan it. Know it. Play it.</h2>
+        <p>The KodeX scanner is the fastest way to look up a card you're holding — no typing, no guessing the English name.</p></div>
+        <ul class="ticks">
+          <li><span><b>Recognises artwork</b>, not just printed text</span></li>
+          <li><span><b>Works with Japanese cards</b> — ideal for OCG players</span></li>
+          <li><span><b>Jumps straight to rulings</b> for the card you scanned</span></li>
+        </ul>
+        <a class="play kdx-play" href="/web/" aria-label="Get KodeX on Google Play">
+          <span class="soon">Coming soon</span>
+          <svg viewBox="0 0 28 30" aria-hidden="true"><path fill="#00d7fe" d="M1 1.2 15.3 15 1 28.8c-.4-.3-.6-.8-.6-1.4V2.6c0-.6.2-1.1.6-1.4z"/><path fill="#ffce00" d="m20.1 19.8-4.8-4.8 4.8-4.8 5.6 3.2c1.6.9 1.6 2.4 0 3.3z"/><path fill="#ff3a44" d="M20.1 19.8 15.3 15 1 28.8c.5.5 1.4.6 2.4 0z"/><path fill="#00f076" d="M20.1 10.2 3.4 .7C2.4.1 1.5.2 1 .7L15.3 15z"/></svg>
+          <span><small class="kdx-play-top">Get it on</small><b>Google Play</b></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- DUEL SYNAPSE ARENA -->
+  <section id="arena">
+    <div class="wrap arena">
+      <div class="rv">
+        <span class="eyebrow">New · Duel Synapse Arena</span>
+        <div class="head" style="margin-bottom:0"><h2>Build it. Test it. Duel it.</h2>
+        <p>Playtest your deck with real cards — draw your opening hand, set the turn timer and play a best of three, solo or against a friend.</p></div>
+        <ul class="ticks">
+          <li><span><b>Deck builder</b> — paste a list or open a deck link, with an OCG legality check</span></li>
+          <li><span><b>Playtest with real cards</b> — opening hands, turn timer and match log</span></li>
+          <li><span><b>Ace cut-ins and finishers</b> that make every big play feel big</span></li>
+        </ul>
+        <div class="btn-row">
+          <a class="btn-web" href="/duel/">Open the Arena <span aria-hidden="true">→</span></a>
+          <a class="btn-web" href="/web/">Search cards</a>
+        </div>
+      </div>
+      <figure class="arena-demo rv" style="margin:0">
+        <div class="frame"><iframe src="/duel/showcase.html" title="Duel Synapse Arena, playing a real duel" loading="lazy"></iframe></div>
+        <figcaption class="cap"><span class="live-dot"><i></i>Live Arena duel</span><a href="/duel/showcase.html" target="_blank" rel="noopener">Watch full screen ↗</a></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- PREMIUM -->
+  <section>
+    <div class="wrap">
+      <div class="head rv">
+        <span class="eyebrow">Free to start</span>
+        <h2>Download free. Go Premium when you're ready.</h2>
+        <p>KodeX is free on Google Play. Duel Synapse Premium is on the way for players who want more.</p>
+      </div>
+      <div class="prem">
+        <div class="pcard rv">
+          <h3>KodeX Free</h3>
+          <div class="price">₱0 · Google Play</div>
+          <ul><li>Full card search and rulings</li><li>Camera card scanner</li><li>Arena deck playtesting</li><li>Custom wallpaper &amp; display settings</li></ul>
+        </div>
+        <div class="pcard gold rv">
+          <span class="ribbon">Coming soon</span>
+          <h3>Duel Synapse Premium</h3>
+          <div class="price">Subscription · in-app</div>
+          <ul><li>Remove all ads</li><li>Exclusive premium features</li><li>Support MEIOCG and the PH community</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section>
+    <div class="wrap final">
+      <div class="box rv">
+        <span class="eyebrow">Step up your game</span>
+        <h2>Get KodeX on your phone.</h2>
+        <p class="kdx-final-copy">Your next ruling is one tap away. Download Duel Synapse KodeX from Google Play.</p>
+        <div class="cta-row">
+          <a class="play kdx-play" href="/web/" aria-label="Get KodeX on Google Play">
+            <span class="soon">Coming soon</span>
+            <svg viewBox="0 0 28 30" aria-hidden="true"><path fill="#00d7fe" d="M1 1.2 15.3 15 1 28.8c-.4-.3-.6-.8-.6-1.4V2.6c0-.6.2-1.1.6-1.4z"/><path fill="#ffce00" d="m20.1 19.8-4.8-4.8 4.8-4.8 5.6 3.2c1.6.9 1.6 2.4 0 3.3z"/><path fill="#ff3a44" d="M20.1 19.8 15.3 15 1 28.8c.5.5 1.4.6 2.4 0z"/><path fill="#00f076" d="M20.1 10.2 3.4 .7C2.4.1 1.5.2 1 .7L15.3 15z"/></svg>
+            <span><small class="kdx-play-top">Get it on</small><b>Google Play</b></span>
+          </a>
+          <a class="btn-web" href="/web/">Use the web version</a>
+        </div>
+        <div class="qr-wrap"><div class="qr" id="kdx-qr"></div><div><b style="color:#eef2f8;font-size:15px">On your computer?</b><br>Scan with your phone to<br>open KodeX on Google Play.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div>© <span id="kdx-yr"></span> <a href="https://meiocg.org">Meta Insider OCG</a> · Duel Synapse KodeX · <a href="/web/">KodeX Web</a> · <a href="/license">License</a> · <a href="/privacy-policy">Privacy</a></div>
+    <div class="legal">Yu-Gi-Oh! is a trademark of Konami Digital Entertainment. KodeX is a fan-made companion app and is not affiliated with or endorsed by Konami. Google Play and the Google Play logo are trademarks of Google LLC.</div>
+  </footer>
+</div>
+
+<!-- Sticky "Get the app" prompt (shows on Android phones) -->
+<div id="kdx-bar" role="dialog" aria-label="Get the KodeX app">
+  <img src="/meiocglogo.png" alt="" onerror="this.style.visibility='hidden'">
+  <div class="t"><b>Duel Synapse KodeX</b><small class="kdx-bar-sub">Free on Google Play</small></div>
+  <a class="get kdx-play" href="/web/">Get</a>
+  <button type="button" aria-label="Dismiss">×</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+  /* ============ EDIT THESE WHEN KODEX GOES LIVE ============ */
+  var KDX = {
+    packageId: "",   // e.g. "org.meiocg.kodex"  — your app's package name from Play Console
+    webUrl: "https://kodex.meiocg.org/web/"
+  };
+  /* ========================================================= */
+
+  var live = !!KDX.packageId;
+  var playUrl = live ? "https://play.google.com/store/apps/details?id=" + KDX.packageId : KDX.webUrl;
+  /* links inside this site stay in the same tab */
+  var root = document.getElementById("kdx");
+  root.classList.add("kdx-js");
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
+
+  if (!live) root.classList.add("is-soon");
+
+  // Point every Play button at the store (or the web app until the listing is live)
+  document.querySelectorAll(".kdx-play").forEach(function(a){
+    a.href = (live && isAndroid) ? "market://details?id=" + KDX.packageId : playUrl;
+    if (live && isAndroid) a.removeAttribute("target");
+    if (live && !isAndroid) { a.target = "_blank"; a.rel = "noopener"; }
+    if (!live){
+      var top = a.querySelector(".kdx-play-top"); if (top) top.textContent = "Coming soon to";
+      a.setAttribute("aria-label","KodeX is coming soon to Google Play — open the web version");
+    }
+    a.addEventListener("click", function(){
+      try { if (window.gtag) gtag("event","kodex_play_click",{live:live}); } catch(e){}
+    });
+  });
+  if (!live){
+    var fc = root.querySelector(".kdx-final-copy");
+    if (fc) fc.textContent = "KodeX is landing on Google Play soon. Until then, use the full web version — it's free.";
+    var bs = document.querySelector(".kdx-bar-sub"); if (bs) bs.textContent = "Coming soon to Google Play";
+    var bg = document.querySelector("#kdx-bar .get"); if (bg) bg.textContent = "Open";
+  }
+
+  // QR code for desktop visitors
+  if (!isMobile && window.QRCode){
+    try {
+      new QRCode(document.getElementById("kdx-qr"), {text: playUrl, width:96, height:96, colorDark:"#07090d", colorLight:"#ffffff"});
+      root.querySelector(".qr-wrap").classList.add("on");
+    } catch(e){}
+  }
+
+  // Sticky prompt on phones (Android first; iPhone users only see it as a web link)
+  var bar = document.getElementById("kdx-bar"), dismissed = false;
+  try { dismissed = sessionStorage.getItem("kdxBarClosed") === "1"; } catch(e){}
+  if (isMobile && !(live && !isAndroid) && !dismissed){
+    setTimeout(function(){ bar.classList.add("show"); }, 1800);
+  } else { bar.style.display = "none"; }
+  bar.querySelector("button").addEventListener("click", function(){
+    bar.classList.remove("show");
+    try { sessionStorage.setItem("kdxBarClosed","1"); } catch(e){}
+  });
+
+  // Scroll reveal
+  var els = root.querySelectorAll(".rv");
+  if ("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }); }, {threshold:.12});
+    els.forEach(function(el){ io.observe(el); });
+  } else { els.forEach(function(el){ el.classList.add("in"); }); }
+
+  document.getElementById("kdx-yr").textContent = new Date().getFullYear();
+})();
+</script>
+<script>
+/* The old site-wide service worker (it kept copies of the search page) is no longer used: remove it */
+if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{if(new URL(r.scope).pathname==='/')r.unregister()}catch(e){}})}).catch(function(){});
+</script>
+</body>
+</html>
