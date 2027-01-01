@@ -1,0 +1,376 @@
+/* ---------- KodeX splash screen (v91) ----------
+   The first thing painted: it sits at the very top of <body>, so it shows while the rest of the page (about 1.5 MB)
+   is still loading. 1040-kx-v91-splash.js fades it out once the card list is ready (or after a few seconds).
+   Sizes follow the smaller side of the screen, so it fits phones, notched and tall screens, foldables, tablets,
+   landscape and desktop. It respects the safe areas. No color-mix() or inset (older Android WebViews). */
+#kxSplash {
+  --kt: env(safe-area-inset-top, 0px);
+  --kr: env(safe-area-inset-right, 0px);
+  --kb: env(safe-area-inset-bottom, 0px);
+  --kl: env(safe-area-inset-left, 0px);
+  --L: 150px;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--kt) var(--kr) var(--kb) var(--kl);
+  overflow: hidden;
+  background: #080a10;
+  color: #eef2ff;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  text-align: center;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+  transition:
+    opacity 0.5s ease,
+    visibility 0.5s;
+  /* safety net: never stays up, even if a script fails */
+  animation: kxsAuto 0.5s 12s forwards;
+}
+@supports (width: clamp(1px, 2px, 3px)) {
+  #kxSplash {
+    --L: clamp(92px, min(38vw, 27vh), 240px);
+  }
+}
+#kxSplash.kxs-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#kxSplash .kxs-bg,
+#kxSplash .kxs-bg i {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+}
+#kxSplash .kxs-g1 {
+  background: radial-gradient(
+    ellipse 75vmax 60vmax at 50% 40%,
+    rgba(32, 86, 190, 0.5) 0,
+    rgba(14, 30, 70, 0.35) 38%,
+    rgba(8, 10, 16, 0) 72%
+  );
+}
+#kxSplash .kxs-g2 {
+  background:
+    radial-gradient(circle 40vmax at 100% 100%, rgba(54, 148, 249, 0.12), rgba(54, 148, 249, 0) 70%),
+    radial-gradient(circle 36vmax at 0 0, rgba(103, 80, 255, 0.1), rgba(103, 80, 255, 0) 70%);
+}
+#kxSplash .kxs-grid {
+  opacity: 0.55;
+  background:
+    repeating-linear-gradient(60deg, rgba(103, 168, 255, 0.07) 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(-60deg, rgba(103, 168, 255, 0.07) 0 1px, transparent 1px 34px);
+  -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 42%, #000 0, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 55% at 50% 42%, #000 0, transparent 75%);
+}
+#kxSplash .kxs-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 20px calc(var(--L) * 0.18);
+  transition: transform 0.5s ease;
+}
+#kxSplash.kxs-out .kxs-main {
+  transform: scale(1.06);
+}
+#kxSplash .kxs-mark {
+  position: relative;
+  width: calc(var(--L) * 1.42);
+  height: calc(var(--L) * 1.42);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+#kxSplash .kxs-halo,
+#kxSplash .kxs-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+#kxSplash .kxs-halo {
+  background: radial-gradient(
+    circle,
+    rgba(54, 148, 249, 0.5) 0,
+    rgba(54, 148, 249, 0.16) 40%,
+    rgba(54, 148, 249, 0) 68%
+  );
+  animation: kxsPulse 2.4s ease-in-out infinite;
+}
+#kxSplash .kxs-r1 {
+  border: 2px solid transparent;
+  border-top-color: #67a8ff;
+  border-right-color: rgba(103, 168, 255, 0.35);
+  animation: kxsSpin 2.2s linear infinite;
+}
+#kxSplash .kxs-r2 {
+  top: 9%;
+  left: 9%;
+  width: 82%;
+  height: 82%;
+  border: 1px solid rgba(103, 168, 255, 0.16);
+  border-bottom-color: #9fd0ff;
+  animation: kxsSpin 3.4s linear infinite reverse;
+}
+#kxSplash .kxs-logo {
+  position: relative;
+  width: var(--L);
+  height: var(--L);
+  filter: drop-shadow(0 0 calc(var(--L) * 0.07) rgba(54, 148, 249, 0.7));
+  animation: kxsIn 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+#kxSplash .kxs-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  animation: kxsUp 0.7s 0.15s ease-out both;
+}
+#kxSplash .kxs-kicker {
+  margin-top: calc(var(--L) * 0.12);
+  font-size: 11px;
+  font-size: max(10px, calc(var(--L) * 0.075));
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #8fb8ff;
+  padding-left: 0.32em;
+}
+#kxSplash .kxs-word {
+  position: relative;
+  margin-top: 2px;
+  font-size: 48px;
+  font-size: calc(var(--L) * 0.34);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+#kxSplash .kxs-kx {
+  color: #eef2ff;
+}
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  #kxSplash .kxs-kx {
+    background: linear-gradient(100deg, #ffffff 0, #d7e8ff 38%, #67a8ff 50%, #ffffff 62%, #ffffff 100%) 0 0 / 260% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: kxsSheen 2.8s 0.6s ease-in-out infinite;
+  }
+}
+#kxSplash .kxs-ed {
+  position: absolute;
+  top: 0.35em;
+  left: 100%;
+  margin-left: 0.45em;
+  padding: 0.28em 0.6em;
+  border-radius: 999px;
+  font-size: 11px;
+  font-size: max(9px, calc(var(--L) * 0.07));
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: #1c1306;
+  background: linear-gradient(135deg, #fff0c2 0, #f2c46b 45%, #c68a2a 100%);
+  box-shadow: 0 0 14px rgba(242, 196, 107, 0.45);
+}
+#kxSplash .kxs-tag {
+  margin-top: calc(var(--L) * 0.05);
+  font-size: 13px;
+  font-size: max(12px, calc(var(--L) * 0.085));
+  color: #9aa4bd;
+}
+#kxSplash .kxs-load {
+  position: relative;
+  width: calc(var(--L) * 1.3);
+  max-width: 240px;
+  height: 3px;
+  margin-top: calc(var(--L) * 0.16);
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+}
+#kxSplash .kxs-load i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(103, 168, 255, 0), #67a8ff 40%, #bfe0ff 60%, rgba(103, 168, 255, 0));
+  animation: kxsLoad 1.3s ease-in-out infinite;
+}
+#kxSplash .kxs-st {
+  max-width: 80vw;
+  max-width: min(80vw, 360px);
+  min-height: 1.5em;
+  margin-top: 10px;
+  overflow: hidden;
+  font-size: 12px;
+  font-size: max(12px, calc(var(--L) * 0.072));
+  line-height: 1.5;
+  color: #7e89a5;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#kxSplash .kxs-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  bottom: max(16px, calc(var(--kb) + 10px));
+  padding: 0 calc(var(--kr) + 16px) 0 calc(var(--kl) + 16px);
+  font-size: 10.5px;
+  font-size: max(10.5px, calc(var(--L) * 0.055));
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #6f7a96;
+}
+#kxSplash .kxs-ver {
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+#kxSplash .kxs-ver:before {
+  content: '·';
+  margin: 0 0.6em;
+}
+#kxSplash.kxs-v .kxs-ver {
+  opacity: 1;
+}
+/* phones held sideways, and other short, wide screens: logo beside the name */
+@media (orientation: landscape) and (max-height: 540px) {
+  #kxSplash {
+    --L: 120px;
+  }
+  @supports (width: clamp(1px, 2px, 3px)) {
+    #kxSplash {
+      --L: clamp(76px, 38vh, 170px);
+    }
+  }
+  #kxSplash .kxs-main {
+    flex-direction: row;
+    padding: 0 24px calc(var(--L) * 0.1);
+  }
+  #kxSplash .kxs-text {
+    align-items: flex-start;
+    margin-left: calc(var(--L) * 0.18);
+    text-align: left;
+  }
+  #kxSplash .kxs-kicker {
+    margin-top: 0;
+    padding-left: 0;
+  }
+  #kxSplash .kxs-load {
+    margin-top: calc(var(--L) * 0.14);
+  }
+}
+@media (max-height: 360px) {
+  #kxSplash .kxs-tag,
+  #kxSplash .kxs-foot {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #kxSplash .kxs-halo,
+  #kxSplash .kxs-ring,
+  #kxSplash .kxs-logo,
+  #kxSplash .kxs-text,
+  #kxSplash .kxs-kx,
+  #kxSplash .kxs-load i {
+    animation: none;
+  }
+  #kxSplash .kxs-r2 {
+    display: none;
+  }
+  #kxSplash .kxs-load i {
+    left: 30%;
+  }
+  #kxSplash .kxs-main {
+    transition: none;
+  }
+}
+@keyframes kxsAuto {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+@keyframes kxsSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes kxsPulse {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+@keyframes kxsIn {
+  from {
+    opacity: 0;
+    transform: scale(0.82) rotate(-6deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kxsUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kxsSheen {
+  0% {
+    background-position: 100% 0;
+  }
+  60%,
+  100% {
+    background-position: 0 0;
+  }
+}
+@keyframes kxsLoad {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
