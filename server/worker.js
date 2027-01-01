@@ -106,6 +106,45 @@ async function handleDuel(request, url, env) {
   }
 }
 
+
+// Compact server-side results for older Safari, sourced from the same live KodeX index.
+let legacyIndex = null, legacyIndexAt = 0, legacyPending = null;
+async function legacyCards(env) {
+  if (legacyIndex && Date.now() - legacyIndexAt < 300000) return legacyIndex;
+  if (!legacyPending) legacyPending = githubFile("indexes/search.json", env, 300).then(r => r.json()).then(rows => {
+    if (!Array.isArray(rows)) throw new Error("Invalid card index");
+    legacyIndex = rows; legacyIndexAt = Date.now(); return rows;
+  }).finally(() => { legacyPending = null; });
+  return legacyPending;
+}
+function legacyNorm(v) { return String(v || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim(); }
+function legacyScore(c,q) {
+  const n=legacyNorm(c.name),a=legacyNorm(c.archetype),d=legacyNorm(c.desc), words=q.split(" ");
+  if(n===q) return 100000;
+  if(String(c.id)===q || String(c.konami_id)===q) return 95000;
+  if(n.startsWith(q)) return 80000;
+  if(n.includes(q)) return 60000;
+  if(words.every(x=>n.includes(x))) return 50000;
+  if(a.includes(q)) return 40000;
+  if(d.includes(q)) return 30000;
+  return 0;
+}
+async function handleLegacySearch(url,env) {
+  const raw=(url.searchParams.get("q")||"").slice(0,100), q=legacyNorm(raw), type=url.searchParams.get("type")||"all";
+  const limit=Math.max(1,Math.min(50,parseInt(url.searchParams.get("limit")||"20",10)||20));
+  const offset=Math.max(0,Math.min(25000,parseInt(url.searchParams.get("offset")||"0",10)||0));
+  const rows=await legacyCards(env), hits=[];
+  for(const card of rows) {
+    if(/skill|token|anime|manga|illegal/i.test(String(card.type||"")+" "+String(card.frameType||""))) continue;
+    if(["Monster","Spell","Trap"].includes(type) && !String(card.type||"").toLowerCase().includes(type.toLowerCase())) continue;
+    const s=q?legacyScore(card,q):1;
+    if(s) hits.push({card,s});
+  }
+  const date=c=>[c.tcg_date,c.ocg_date].filter(Boolean).sort().pop()||"";
+  hits.sort((a,b)=>q?b.s-a.s||String(a.card.name).localeCompare(String(b.card.name)):date(b.card).localeCompare(date(a.card))||Number(b.card.id)-Number(a.card.id));
+  return json({data:hits.slice(offset,offset+limit).map(x=>x.card),total:hits.length,offset,limit,source:"KodeX live index"});
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -118,6 +157,7 @@ export default {
     if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
 
     try {
+      if (url.pathname === "/api/legacy/search") return await handleLegacySearch(url, env);
       if (url.pathname === "/health" || url.pathname === "/api/health") {
         return json({ ok: true, service: "Duel Synapse KodeX private origin" });
       }
