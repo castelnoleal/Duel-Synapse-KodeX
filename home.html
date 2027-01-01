@@ -6,7 +6,7 @@
 <title>Duel Synapse KodeX — Yu-Gi-Oh! OCG card rulings app by MEIOCG</title>
 <script>
 /* Old KodeX links (kodex.meiocg.org/#card=…, #rule=…, #rulebook=…, ?q=…) open the web version, which moved to /web/ */
-(function(){var h=location.hash,s=location.search;if(/^#(card|rule|rulebook|qa)=?/.test(h)||/[?&]q=/.test(s)){location.replace('/web/'+s+h)}})();
+(function(){function go(){var h=location.hash,s=location.search;if(/^#(card|rule|rulebook|qa)=?/.test(h)||/[?&]q=/.test(s)){location.replace('/web/'+s+h)}}go();addEventListener('hashchange',go)})();
 </script>
 <meta name="description" content="Duel Synapse KodeX by MEIOCG — the Yu-Gi-Oh! card and rulings app. Search every card, read rulings, scan cards with your camera. Get it on Google Play.">
 <meta property="og:title" content="Duel Synapse KodeX — Get it on Google Play">
