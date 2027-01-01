@@ -43,6 +43,7 @@ the main script (`core-…`) is cut at its section comments. Later modules may r
 |---|---|
 | `0010-head.html` | `<head>`: meta (edition, build, author), licence comment |
 | `0020-base-styles.css` | All base styles: layout, theme variables, lists, sheets, settings |
+| `0025-kx-splash.css` | Splash screen styles (the splash markup is the first thing in `0030`; `1040-kx-v91-splash.js` fades it out) |
 | `0030-app-markup.html` | The page: header, search, card list, nav, layers (Decks, Settings, Arena) |
 | `0040-kx-v55-js.js` | Premium entrances, attacks, emotes (8.8) |
 | `0060-kx-v56-js.js` | Winning-attack finale, Ace cards (8.9) |
