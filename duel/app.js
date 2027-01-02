@@ -21,6 +21,7 @@ import { playFx, playOpening, OPENING_MS } from "./cbfx.js";
 import { cleanCombo, comboPackets, lineText, replayTurns, comboFromReplay } from "./combo.js";
 import DeckStats from "./deckstats.js";
 import { LocalRoom, qrSvg, canScan, scanCode } from "./local.js";
+import { Coach, BEGINNER, OPENING } from "./tutorial.js";
 
 const M = C.MSG;
 const $ = (s) => document.querySelector(s);
@@ -171,7 +172,7 @@ async function boot() {
   else if (S.decks.length) selectDeck(load("duel:current", 0));
   renderSaved();
 
-  startWorker().then((v) => { status.textContent = "Duel Synapse Server Ready"; $("#engineDot").className = "dot ready"; refreshButtons(); })
+  startWorker().then((v) => { status.textContent = "Duel Synapse Server Ready"; $("#engineDot").className = "dot ready"; refreshButtons(); if (hash.has("tutorial") || S.tutPending) startTutorial(); })
     .catch((e) => { console.error(e); status.textContent = "Duel Synapse Server unavailable"; $("#engineDot").className = "dot fail"; });
 
   applyRoomHash(hash);
@@ -179,6 +180,7 @@ async function boot() {
     const h = new URLSearchParams(location.hash.slice(1));
     if (h.get("deck")) { try { useDeck(decodeKodex(h.get("deck")), true); } catch (e) { toast("That deck link could not be read."); } }
     if (h.get("combo")) comboFromLink(h.get("combo"));
+    if (h.has("tutorial")) startTutorial();
     applyRoomHash(h);
   });
   refreshButtons();
@@ -417,6 +419,7 @@ function bindLobby() {
     }
   });
   $("#soloStart").addEventListener("click", startSolo);
+  const learn = $("#learnBtn"); if (learn) learn.addEventListener("click", startTutorial);
   $("#hostOpen").addEventListener("click", openRoom);
   $("#hostClose").addEventListener("click", closeRoom);
   $("#nearbyHost").addEventListener("click", nearbyHost);
@@ -1443,7 +1446,31 @@ function enterTable() {
   $("#loading").hidden = false; $("#loadingText").textContent = "Preparing duel…";
   window.scrollTo(0, 0);
 }
+// ----- How to play: a guided duel with the beginner deck against Synapse AI, coached step by step (tutorial.js) -----
+async function startTutorial() {
+  S.tutPending = false;
+  if (!S.db || !S.workerReady) { S.tutPending = true; return; }
+  if (S.packet && !S.packet.ended && !$("#table").hidden) { toast("Finish this duel first, then start How to play."); return; }
+  if (!$("#table").hidden) leaveTable();
+  if (S.coach) S.coach.stop();
+  try { await S.workerReady; } catch { toast("The Duel Arena isn't ready yet."); return; }
+  useDeck({ name: BEGINNER.name, main: BEGINNER.main.map((id) => ({ id })), extra: [], side: [], ban: "none" }, true);
+  // the duel: me first against Synapse AI with the same deck, no timer, no limits; the first hand set for the lesson
+  const keep = {}, set = { "#soloOpp": "smart", "#soloOppDeck": "same", "#soloFirst": "me", "#soloOrder": "shuffle", "#soloTimer": "0", "#optBan": "none" };
+  for (const [q, v] of Object.entries(set)) { const e = $(q); if (e) { keep[q] = e.value; e.value = v; } }
+  const match = $("#soloMatch"), wasMatch = match && match.checked; if (match) match.checked = false;
+  const chain = S.chainMode; setChainMode("all", true);
+  S.testHand = new Set(OPENING.filter((c) => S.deck.main.includes(c)));
+  await startSolo();
+  for (const [q, v] of Object.entries(keep)) $(q).value = v;
+  if (match) match.checked = wasMatch;
+  S.testHand.clear();
+  S.coach = new Coach(S);
+  S.coach.onAgain = () => { S.coach = null; startTutorial(); };
+  S.coach.onStop = () => { S.coach = null; setChainMode(chain, true); };
+}
 function leaveTable() {
+  if (S.coach) S.coach.stop();
   duelState(false);
   $("#replayBar").hidden = true; document.body.classList.remove("replaying", "combo-play", "combo-opp"); cbStep(null); speedMenu(false);
   if (S.replay && S.replay.combo) { clearTimeout(S.replay.timer); S.replay = null; const ci = $("#comboIntro"); if (ci) ci.remove(); }
@@ -3906,7 +3933,7 @@ function saveFile(fileName, dataUrl) {
 if (window.parent === window) addEventListener("beforeunload", (e) => { if (S.active && S.packet && !S.packet.ended) { e.preventDefault(); e.returnValue = ""; } });
 
 window.__duel = S; // for automated tests and debugging
-window.__arena = { render: (p) => render(p), summonPlan, summonFirst, lpHold, leftPane, openSheet, sheetButton, closeSheet, showInfo, openPile, addLog, fly: (p) => { const l = flyCapture(p); if (l) flyRun(l); return l; }, actBtn, applyTargets, finishEmote, options, chainPrompt, toast, kxClear, kxBoxGet: () => kxBox, fxEvents: (p) => { fxEvents(p); try { bigFx(p); } catch (e) { console.warn(e); } return fxStart(); }, showReveal, toggleSide, watchCombo, restartDuel, tossShow };
+window.__arena = { startTutorial, render: (p) => render(p), summonPlan, summonFirst, lpHold, leftPane, openSheet, sheetButton, closeSheet, showInfo, openPile, addLog, fly: (p) => { const l = flyCapture(p); if (l) flyRun(l); return l; }, actBtn, applyTargets, finishEmote, options, chainPrompt, toast, kxClear, kxBoxGet: () => kxBox, fxEvents: (p) => { fxEvents(p); try { bigFx(p); } catch (e) { console.warn(e); } return fxStart(); }, showReveal, toggleSide, watchCombo, restartDuel, tossShow };
 window.__arenaFx = (p) => bigFx(p);
 window.__arenaCombo = (r) => rpToCombo(r || {});
 window.__arenaLeave = (fx, id, code) => { const z = document.getElementById(id), r = z && visRect(z.querySelector(".card") || z); if (r) flyRun([{ r, fx, code: code || 0, op: /^op/.test(id) }]); return !!r; };

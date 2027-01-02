@@ -913,7 +913,7 @@ function kxGoSetting(el) {
 const kxInArena = () => L.includes('arena') && $('Larena').classList.contains('open');
 function kxRun(f) {
   closeModal();
-  if (kxInArena() && f !== kxBanlist && f !== kxpView) {
+  if (kxInArena() && f !== kxBanlist && f !== kxpView && f !== kxLearn) {
     setTimeout(() => {
       arenaMin = true;
       history.back();
@@ -928,6 +928,7 @@ function kxHelp() {
     `<div class="dk-hd"><h3>Help &amp; quick settings</h3><button class="ibtn" data-close aria-label="Close">${ic('x')}</button></div>
  <div class="kh-s">${ic('search', 18)}<input id="khQ" type="search" placeholder="Search cards, decks, combos, features, settings" autocomplete="off" aria-label="Search anything in KodeX"></div>
  <div id="khR" class="kh-r" hidden></div>
+ <div class="kh-learn"><button data-kh="tour">${ic('star', 22)}<span><b>Quick tour</b><small>The main buttons, one by one</small></span></button><button data-kh="learn">${ic('play', 22)}<span><b>How to play</b><small>A guided duel vs Synapse AI</small></span></button></div>
  <div id="khT" class="kh-t">
   <button data-kh="ban">${ic('list', 22)}<b>Banlist</b><small>${esc(KX_BAN_NAME[kxBanList()])} Forbidden &amp; Limited</small></button>
   <button data-kh="pf">${ic('star', 22)}<b>Profile</b><small>Icon, frame, banner</small></button>
@@ -1006,7 +1007,9 @@ function kxHelp() {
       fil: () => kxRun(() => $('bFil').click()),
       deck: () => kxRun(() => $('nDeck').click()),
       arena: () => kxRun(() => openArena('')),
-      set: () => kxRun(() => $('bSet').click())
+      set: () => kxRun(() => $('bSet').click()),
+      tour: () => kxRun(kxTour),
+      learn: () => kxRun(kxLearn)
     })[t.dataset.kh]();
   });
   setTimeout(() => {

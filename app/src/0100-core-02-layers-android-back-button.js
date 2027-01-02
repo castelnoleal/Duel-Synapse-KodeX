@@ -333,7 +333,7 @@ const ARENA_HOME = ARENA_URL + '?app=1&embed=1';
     if (
       f.dataset.ready &&
       String(f.dataset.url || '').split('#')[0] === ARENA_HOME &&
-      (!arenaHash || /^(deck|join|watch)=/.test(arenaHash))
+      (!arenaHash || /^(deck=|join=|watch=|tutorial)/.test(arenaHash))
     ) {
       if (arenaHash) {
         f.dataset.url = want;
