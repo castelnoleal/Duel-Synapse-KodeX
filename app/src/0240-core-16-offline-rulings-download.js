@@ -50,7 +50,7 @@ $('bDl').onclick = async () => {
     for (let a = 0; a < 3 && dl; a++) {
       try {
         const c = await kv('get', 'r:' + id);
-        if (!c || !c.data) await getRul(id, true);
+        if (!c || !c.data) await getRul(id, 'bulk');
         return true;
       } catch (e) {
         if (/404/.test(e.message)) {

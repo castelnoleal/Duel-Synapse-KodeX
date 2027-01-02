@@ -19,8 +19,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KodeX">
 <link rel="apple-touch-icon" href="icons/kodex-180.png">
-<meta name="kodex-build" content="KODEX-10.5.9">
-<meta name="kodex-release" content="91">
+<meta name="kodex-build" content="KODEX-10.5.10">
+<meta name="kodex-release" content="92">
 <meta name="kodex-edition" content="free">
 <meta name="copyright" content="© 2023-2026 Meta Insider OCG (MEIOCG). All rights reserved. Permission required: metainsiderocg@gmail.com">
 <link rel="license" href="https://kodex.meiocg.org/license">
@@ -5690,7 +5690,9 @@ function nameIx() {
     (nix = (async () => {
       let m = await kv('get', 'nameix');
       if (m && m.byName) return m.byName;
-      const raw = await fj(NAMEIX, 40000),
+      const raw = await fj(NAMEIX, 40000).catch(() =>
+          fetchSure('https://cdn.jsdelivr.net/gh/castelnoleal/Duel-Synapse-KodeX@main/data/rulings/card-name-index.json', { idle: 20000 })
+        ),
         by = {};
       const walk = n => {
         if (!n || typeof n !== 'object') return;
@@ -5783,7 +5785,7 @@ async function rulings(c, targetId = 'rul') {
     if (cur !== c) return;
     box.innerHTML = /404/.test(e.message)
       ? 'No Q&amp;A rulings are recorded for this card.'
-      : `Couldn’t load rulings. Check your connection. <button class="btn" id="rr">Retry</button>`;
+      : `${navigator.onLine ? 'Couldn’t reach the rulings right now.' : 'You’re offline and this card’s rulings aren’t saved yet.'} <button class="btn" id="rr">Retry</button>`;
     const b = box.querySelector('#rr');
     if (b)
       b.onclick = () => {
@@ -8592,7 +8594,7 @@ $('bDl').onclick = async () => {
     for (let a = 0; a < 3 && dl; a++) {
       try {
         const c = await kv('get', 'r:' + id);
-        if (!c || !c.data) await getRul(id, true);
+        if (!c || !c.data) await getRul(id, 'bulk');
         return true;
       } catch (e) {
         if (/404/.test(e.message)) {
@@ -14993,6 +14995,39 @@ async function kxImgErr(im) {
   return kxImgErr0(im);
 }
 /** Rulings: the copy in the rulings folder counts as saved. Downloads are copied there too. */
+/**
+ * A card's rulings from the internet: kodex.meiocg.org, else the repository's public copies (jsDelivr, GitHub), so
+ * rulings still load when one of them is down or busy. The download of all rulings starts with jsDelivr, a CDN made
+ * for many requests, to spare kodex.meiocg.org. Slow connections are fine (only a stalled one is given up).
+ * Throws "HTTP 404" only when no copy has the file.
+ */
+const RUL_MIRRORS = [
+  id => RUL + encodeURIComponent(id) + '.json',
+  id => 'https://cdn.jsdelivr.net/gh/castelnoleal/Duel-Synapse-KodeX@main/data/rulings/cards/' + encodeURIComponent(id) + '.json',
+  id => 'https://raw.githubusercontent.com/castelnoleal/Duel-Synapse-KodeX/main/data/rulings/cards/' + encodeURIComponent(id) + '.json'
+];
+async function rulFetch(id, bulk) {
+  const order = bulk ? [1, 0, 2] : [0, 1, 2];
+  let last = null,
+    missing = 0;
+  for (const k of order) {
+    try {
+      const d = await fetchSure(RUL_MIRRORS[k](id), { idle: 15000 });
+      if (d && Array.isArray(d.records)) return d;
+      last = Error('bad');
+    } catch (e) {
+      if (e && e.status === 404) {
+        missing++;
+        // the repository's own copy says there is no such file: the card has no rulings
+        if (k === 2) throw Error('HTTP 404');
+      }
+      last = e;
+      if (!navigator.onLine) break;
+    }
+  }
+  if (missing === order.length) throw Error('HTTP 404');
+  throw last || Error('unavailable');
+}
 async function getRul(id, force) {
   let c = await kv('get', 'r:' + id);
   if (!c && KXF) {
@@ -15009,8 +15044,7 @@ async function getRul(id, force) {
   }
   if (c && c.data && !force && Date.now() - c.t < TTL) return c;
   try {
-    const d = await fj(RUL + encodeURIComponent(id) + '.json', 15000);
-    if (!d || !Array.isArray(d.records)) throw Error('bad');
+    const d = await rulFetch(id, force === 'bulk');
     const r = { t: Date.now(), data: d };
     await kv('put', 'r:' + id, r);
     if (KXF)
@@ -29735,11 +29769,13 @@ setTimeout(() => {
 /** What is new in this version, shown when the version card in Settings is opened. */
 function kxNotes() {
   return {
-    version: '10.5.9',
+    version: '10.5.10',
     date: 'January 2027',
     items: [
-      'A new KodeX splash screen: the KodeX logo, a loading bar and what is loading, shown the moment the app opens and fading out as soon as your cards are ready. It fits every phone, tall and notched screens, foldables, tablets, landscape and computers. Tap it to skip.',
-      'Also in 10.5.8: downloads of pictures and rulings carry on by themselves after a dropped connection, the card database loads on slow connections with progress, and new Fusion, Synchro and Pendulum Summon animations in the Duel Arena.'
+      'Rulings load reliably again. If kodex.meiocg.org is busy or can’t be reached, KodeX loads a card’s rulings from a backup copy, and rulings you have downloaded always open, even offline.',
+      'Cards with no recorded rulings now say so, instead of showing a connection error.',
+      'Downloading all rulings is faster and no longer slows down everyone else’s rulings.',
+      'Also in 10.5.9: the new KodeX splash screen.'
     ]
   };
 }
