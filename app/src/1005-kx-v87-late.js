@@ -13,13 +13,13 @@
 /** What is new in this version, shown when the version card in Settings is opened. */
 function kxNotes() {
   return {
-    version: '10.5.10',
+    version: '10.5.11',
     date: 'January 2027',
     items: [
-      'Rulings load reliably again. If kodex.meiocg.org is busy or can’t be reached, KodeX loads a card’s rulings from a backup copy, and rulings you have downloaded always open, even offline.',
-      'Cards with no recorded rulings now say so, instead of showing a connection error.',
-      'Downloading all rulings is faster and no longer slows down everyone else’s rulings.',
-      'Also in 10.5.9: the new KodeX splash screen.'
+      'New to KodeX? A quick animated tour shows the main buttons one by one. Replay it any time from Help (?) or Settings › Learn KodeX.',
+      'How to play Yu-Gi-Oh!: a guided duel in the Duel Arena with the beginner deck against Synapse AI. A coach shows the table, then points at what to tap next and explains why: summoning, Setting Traps, attacking, chaining and the phases.',
+      'A beginner deck, Harpie Ladies by MEIOCG, is ready in Decks.',
+      'Also in 10.5.10: rulings load reliably, with a backup when the server is busy.'
     ]
   };
 }

@@ -225,3 +225,11 @@ Card data comes from Project Ignis. MEIOCG is not affiliated with or endorsed by
 * The Fusion and Synchro banners come up as the monster comes out (the screen is busy with the materials before).
 * **Card details** (`fillInfo()`): the materials attached, each with its picture and name (`materialsBlock()`, tap one to read it); counters as chips; *Status effects* (what card effects do to it, with the card they come from); and *Game rules on this card*: how it was summoned, summoned or Set this turn, battle position already changed, attacked this turn, Gemini, equipped to / with, the cards it targets, controlled by the other player. The status probe (`STATUS_PROBE` in `engine/host.js`) reads these for every card on the field (entries with `rule: true`).
 * A tapped card is read fresh from the latest state (`onCardClick()`), since cards keep their element between updates.
+
+### How to play: the guided duel (10.5.11)
+
+`tutorial.js` (`Coach`, `BEGINNER`, `OPENING`) and `startTutorial()` in `app.js`. Opened with `#tutorial` (at start or on a hash change; KodeX's Help and Settings use it), or *New to Yu-Gi-Oh!? Learn to play* in the lobby. The duel: the beginner deck (Harpie Ladies, 40 cards, no limits) against Synapse AI with the same deck, you go first, no timer, chain prompts always on (put back after); the first hand is Harpie Lady 1, Pot of Greed, Rising Air Current, Elegant Egotist and Mirror Force, the rest shuffled. The coach reads the duel state every 300 ms and never plays for you:
+* a tour of the table first (Life Points, hand, Monster and Spell & Trap Zones, Deck/GY/Field, the phases), with Next / Back / Skip and the rest dimmed;
+* then, from the prompt: in Main Phase what to play first (cards that draw, the Field Spell), the strongest Normal Summon, Special Summons, other Spells ("Not now" skips one), Traps to Set, BP when a monster can attack, EP; the menu (what Normal Summon / Set / Activate mean); attacks (direct or which monster to attack); chains (Mirror Force when attacked); picking cards, Tributes, zones, positions, yes/no; the opponent's turn;
+* a ring and a tapping hand on what to tap, the coach card placed where it doesn't cover it; hide it (🎓 Coach brings it back) or exit any time;
+* at the end: won or lost, with *Play the guided duel again* / *Finish*.
