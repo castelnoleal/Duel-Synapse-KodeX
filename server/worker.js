@@ -29,12 +29,31 @@ function json(data, status = 200) {
   });
 }
 
+const RAW_TYPES = { json: "application/json; charset=utf-8", html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", png: "image/png", jpg: "image/jpeg", webp: "image/webp", svg: "image/svg+xml", wasm: "application/wasm", md: "text/plain; charset=utf-8", txt: "text/plain; charset=utf-8", webmanifest: "application/manifest+json" };
 async function githubFile(path, env, cacheSeconds = 300) {
   if (!env.GITHUB_TOKEN) throw new Error("GITHUB_TOKEN is not configured");
   const cache = await caches.open(CACHE_NAME);
   const cacheKey = new Request(`https://kodex-private-cache.invalid/${path}`);
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
+  // The repository's public copy first: it doesn't use the token's GitHub API allowance (about 5,000 requests an
+  // hour for everything), which rulings downloads used up, making every ruling fail until the hour was over.
+  // The API with the token is the fallback (and the only way if the repository is private).
+  try {
+    const pub = await fetch(`https://raw.githubusercontent.com/${REPO}/${BRANCH}/${path}`, { cf: { cacheTtl: cacheSeconds, cacheEverything: true } });
+    if (pub.ok) {
+      const ext = path.split(".").pop().toLowerCase();
+      const copy = new Response(pub.body, {
+        status: 200,
+        headers: {
+          "Content-Type": RAW_TYPES[ext] || "application/octet-stream",
+          "Cache-Control": `public, max-age=${cacheSeconds}, stale-while-revalidate=1800`,
+        },
+      });
+      await cache.put(cacheKey, copy.clone());
+      return copy;
+    }
+  } catch (error) { /* fall back to the API */ }
   const url = `https://api.github.com/repos/${REPO}/contents/${path}?ref=${encodeURIComponent(BRANCH)}`;
   const response = await fetch(url, {
     headers: {
@@ -44,7 +63,7 @@ async function githubFile(path, env, cacheSeconds = 300) {
       "User-Agent": "MEIOCG-KodeX-Private-Origin/8.0",
     },
   });
-  if (!response.ok) throw new Error(`Private KodeX origin returned ${response.status}`);
+  if (!response.ok) throw Object.assign(new Error(`Private KodeX origin returned ${response.status}`), { status: response.status });
   const copy = new Response(response.body, {
     status: 200,
     headers: {
@@ -286,10 +305,10 @@ export default {
       // Rulings: one file per card, plus the name index the Duel Arena uses to find a card's file.
       const ruling = url.pathname.match(/^\/data\/rulings\/(cards\/[0-9]{1,12}|card-name-index)\.json$/);
       if (ruling) {
-        const response = await githubFile(`data/rulings/${ruling[1]}.json`, env, 300);
+        const response = await githubFile(`data/rulings/${ruling[1]}.json`, env, 1800);
         return withHeaders(response, {
           "Content-Type": "application/json; charset=utf-8",
-          "Cache-Control": "public, max-age=300, stale-while-revalidate=1800",
+          "Cache-Control": "public, max-age=1800, stale-while-revalidate=86400",
         });
       }
 
@@ -388,6 +407,8 @@ export default {
       return json({ error: "Not found" }, 404);
     } catch (error) {
       console.error(error);
+      // a file that isn't in the repository (say, a card with no rulings) is "not found", not "unavailable"
+      if (error && error.status === 404) return json({ error: "Not found" }, 404);
       return json({ error: "KodeX service unavailable" }, 503);
     }
   },

@@ -13,11 +13,13 @@
 /** What is new in this version, shown when the version card in Settings is opened. */
 function kxNotes() {
   return {
-    version: '10.5.9',
+    version: '10.5.10',
     date: 'January 2027',
     items: [
-      'A new KodeX splash screen: the KodeX logo, a loading bar and what is loading, shown the moment the app opens and fading out as soon as your cards are ready. It fits every phone, tall and notched screens, foldables, tablets, landscape and computers. Tap it to skip.',
-      'Also in 10.5.8: downloads of pictures and rulings carry on by themselves after a dropped connection, the card database loads on slow connections with progress, and new Fusion, Synchro and Pendulum Summon animations in the Duel Arena.'
+      'Rulings load reliably again. If kodex.meiocg.org is busy or can’t be reached, KodeX loads a card’s rulings from a backup copy, and rulings you have downloaded always open, even offline.',
+      'Cards with no recorded rulings now say so, instead of showing a connection error.',
+      'Downloading all rulings is faster and no longer slows down everyone else’s rulings.',
+      'Also in 10.5.9: the new KodeX splash screen.'
     ]
   };
 }

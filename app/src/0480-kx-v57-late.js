@@ -620,6 +620,39 @@ async function kxImgErr(im) {
   return kxImgErr0(im);
 }
 /** Rulings: the copy in the rulings folder counts as saved. Downloads are copied there too. */
+/**
+ * A card's rulings from the internet: kodex.meiocg.org, else the repository's public copies (jsDelivr, GitHub), so
+ * rulings still load when one of them is down or busy. The download of all rulings starts with jsDelivr, a CDN made
+ * for many requests, to spare kodex.meiocg.org. Slow connections are fine (only a stalled one is given up).
+ * Throws "HTTP 404" only when no copy has the file.
+ */
+const RUL_MIRRORS = [
+  id => RUL + encodeURIComponent(id) + '.json',
+  id => 'https://cdn.jsdelivr.net/gh/castelnoleal/Duel-Synapse-KodeX@main/data/rulings/cards/' + encodeURIComponent(id) + '.json',
+  id => 'https://raw.githubusercontent.com/castelnoleal/Duel-Synapse-KodeX/main/data/rulings/cards/' + encodeURIComponent(id) + '.json'
+];
+async function rulFetch(id, bulk) {
+  const order = bulk ? [1, 0, 2] : [0, 1, 2];
+  let last = null,
+    missing = 0;
+  for (const k of order) {
+    try {
+      const d = await fetchSure(RUL_MIRRORS[k](id), { idle: 15000 });
+      if (d && Array.isArray(d.records)) return d;
+      last = Error('bad');
+    } catch (e) {
+      if (e && e.status === 404) {
+        missing++;
+        // the repository's own copy says there is no such file: the card has no rulings
+        if (k === 2) throw Error('HTTP 404');
+      }
+      last = e;
+      if (!navigator.onLine) break;
+    }
+  }
+  if (missing === order.length) throw Error('HTTP 404');
+  throw last || Error('unavailable');
+}
 async function getRul(id, force) {
   let c = await kv('get', 'r:' + id);
   if (!c && KXF) {
@@ -636,8 +669,7 @@ async function getRul(id, force) {
   }
   if (c && c.data && !force && Date.now() - c.t < TTL) return c;
   try {
-    const d = await fj(RUL + encodeURIComponent(id) + '.json', 15000);
-    if (!d || !Array.isArray(d.records)) throw Error('bad');
+    const d = await rulFetch(id, force === 'bulk');
     const r = { t: Date.now(), data: d };
     await kv('put', 'r:' + id, r);
     if (KXF)

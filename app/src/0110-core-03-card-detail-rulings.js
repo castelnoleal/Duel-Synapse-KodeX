@@ -45,7 +45,9 @@ function nameIx() {
     (nix = (async () => {
       let m = await kv('get', 'nameix');
       if (m && m.byName) return m.byName;
-      const raw = await fj(NAMEIX, 40000),
+      const raw = await fj(NAMEIX, 40000).catch(() =>
+          fetchSure('https://cdn.jsdelivr.net/gh/castelnoleal/Duel-Synapse-KodeX@main/data/rulings/card-name-index.json', { idle: 20000 })
+        ),
         by = {};
       const walk = n => {
         if (!n || typeof n !== 'object') return;
@@ -138,7 +140,7 @@ async function rulings(c, targetId = 'rul') {
     if (cur !== c) return;
     box.innerHTML = /404/.test(e.message)
       ? 'No Q&amp;A rulings are recorded for this card.'
-      : `Couldn’t load rulings. Check your connection. <button class="btn" id="rr">Retry</button>`;
+      : `${navigator.onLine ? 'Couldn’t reach the rulings right now.' : 'You’re offline and this card’s rulings aren’t saved yet.'} <button class="btn" id="rr">Retry</button>`;
     const b = box.querySelector('#rr');
     if (b)
       b.onclick = () => {
